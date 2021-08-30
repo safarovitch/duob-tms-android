@@ -1,0 +1,87 @@
+package tj.abad.duobtms.app.inject
+
+import android.content.Context
+import androidx.datastore.preferences.core.stringPreferencesKey
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.runBlocking
+import okhttp3.Cache
+import okhttp3.Interceptor
+import okhttp3.OkHttpClient
+import okhttp3.Response
+import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import retrofit2.http.Header
+import timber.log.Timber
+import tj.abad.duobtms.BuildConfig
+import tj.abad.duobtms.data.local.store.DataStoreManager
+import tj.abad.duobtms.data.local.store.DataStoreManager.Companion.USER_JWT
+import tj.abad.duobtms.data.remote.api.IncomeApi
+import tj.abad.duobtms.data.remote.api.LoginApi
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object NetworkModule {
+
+    @Provides
+    @Singleton
+    fun provideOkHttpClient(@ApplicationContext context: Context, dataStoreManager: DataStoreManager): OkHttpClient =
+        OkHttpClient.Builder()
+            .apply {
+                if (!BuildConfig.DEBUG) return@apply
+                addInterceptor(
+                    HttpLoggingInterceptor { Timber.tag("OkHttp##\t").d(it) }
+                        .apply { level = HttpLoggingInterceptor.Level.BODY }
+                )
+            }
+            .cache(Cache(context.cacheDir, 5L * 1024 * 1024))
+            .addInterceptor { forceCache(it, getT(dataStoreManager)) }
+            .build()
+
+    private fun forceCache(it: Interceptor.Chain, token: String): Response {
+
+        val request = it.request().newBuilder().header(
+            "Authorization",
+            "Bearer $token"
+        ).build()
+        Timber.d("TOOOKKKKKKKKKKKEEENN $token")
+        val response = it.proceed(if (token.length > 10) request else it.request())
+        Timber.d("provideOkHttpClient: response: $response")
+        Timber.i("provideOkHttpClient: cacheControl: ${response.cacheControl}")
+        Timber.i("provideOkHttpClient: networkResponse: ${response.networkResponse}")
+        return response
+    }
+
+    fun getT(dataStoreManager: DataStoreManager): String {
+        var a = ""
+        runBlocking(Dispatchers.IO) {
+            a = dataStoreManager.userToken.first()
+        }
+        return a
+    }
+
+    @Provides
+    @Singleton
+    fun provideRetrofitBuilder(okHttpClient: OkHttpClient): Retrofit.Builder =
+        Retrofit.Builder()
+            .client(okHttpClient)
+            .addConverterFactory(GsonConverterFactory.create())
+            .baseUrl("http://192.168.1.225:8085/")
+
+    @Provides
+    @Singleton
+    fun provideIncomeApi(retrofit: Retrofit.Builder): IncomeApi =
+        retrofit.build().create(IncomeApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideLoginApi(retrofit: Retrofit.Builder): LoginApi =
+        retrofit.build().create(LoginApi::class.java)
+}
