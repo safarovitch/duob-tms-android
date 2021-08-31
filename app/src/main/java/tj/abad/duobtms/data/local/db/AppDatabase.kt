@@ -19,9 +19,7 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import tj.abad.duobtms.data.local.db.AppDatabase.Companion.DB_VERSION
-import tj.abad.duobtms.data.local.model.CustomsCodeEntity
-import tj.abad.duobtms.data.local.model.ProductEntity
-import tj.abad.duobtms.data.local.model.WarehouseEntity
+import tj.abad.duobtms.data.local.model.*
 import java.security.Provider
 
 @Database(
@@ -30,6 +28,11 @@ import java.security.Provider
         WarehouseEntity::class,
         CustomsCodeEntity::class,
         Provider::class,
+        TariffEntity::class,
+        EmployeeEntity::class,
+        ClientEntity::class,
+        IncomeCargoEntity::class,
+        CargoTypeEntity::class
     ],
     version = DB_VERSION,
     exportSchema = false
@@ -46,4 +49,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun cargoTypeDao(): CargoTypeDao
     abstract fun providerDao(): ProviderDao
     abstract fun customsCodeDao(): CustomsCodeDao
+    abstract fun tariffDao(): TariffDao
+    abstract fun employeeDao(): EmployeeDao
+    abstract fun incomeCargoWithCargosDao(): IncomeCargoWithCargosDao
 }
