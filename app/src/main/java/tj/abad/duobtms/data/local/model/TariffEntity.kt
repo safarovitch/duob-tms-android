@@ -5,6 +5,7 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import tj.abad.duobtms.data.local.model.TariffEntity.Companion.TABLE_NAME
+import java.util.*
 
 @Immutable
 @Entity(tableName = TABLE_NAME, indices = [(Index(value = ["id"], unique = true))])
@@ -29,6 +30,8 @@ data class TariffEntity(
     val totalMass: Double,
     val cargoTypeId: Long,
     val warehouseId: Long,
+    val createdDate: Date,
+    val updatedDate: Date
     ) {
     companion object {
         const val TABLE_NAME = "tariffs"

@@ -6,7 +6,7 @@ import tj.abad.duobtms.data.local.model.ProductWithCargoTypes
 import tj.abad.duobtms.data.local.model.ProviderEntity
 
 @Dao
-interface ProductWithCargoTyoesDao {
+interface ProductWithCargoTypesDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insert(entity: ProviderEntity): Long
 

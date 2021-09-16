@@ -5,13 +5,16 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import tj.abad.duobtms.data.local.model.ProductEntity.Companion.TABLE_NAME
+import java.util.*
 
 @Immutable
 @Entity(tableName = TABLE_NAME, indices = [(Index(value = ["id"], unique = true))])
 data class ProductEntity(
     @PrimaryKey
     val id: Long,
-    val name: String
+    val name: String,
+    val createdDate: Date,
+    val updatedDate: Date
 ) {
     companion object {
         const val TABLE_NAME = "products"

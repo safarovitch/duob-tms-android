@@ -1,0 +1,128 @@
+package tj.abad.duobtms.ui.income.survey.questions
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.toLowerCase
+import androidx.compose.ui.unit.dp
+import timber.log.Timber
+import tj.abad.duobtms.R
+import tj.abad.duobtms.data.remote.model.Client
+import tj.abad.duobtms.data.remote.model.Provider
+import tj.abad.duobtms.ui.income.survey.Answer
+import tj.abad.duobtms.ui.income.survey.SurveyViewModel
+import tj.abad.duobtms.ui.theme.primaryColor
+
+@Composable
+fun SingleChoiceProvider(
+    answer: Answer.ProviderAnswer?,
+    onAnswerSelected: (Provider) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: SurveyViewModel
+) {
+    val options by viewModel.providerList.observeAsState()
+    val focusMng = LocalFocusManager.current
+    val selected = answer?.answer
+
+    val (selectedOption, onOptionSelected) = remember(answer) { mutableStateOf(selected) }
+    val (searchTxt, onSearchTxtChanged) = remember { mutableStateOf("") }
+    val (searchedOptions, onOptionsSearched) = remember { mutableStateOf(options) }
+
+    Column(modifier = modifier) {
+        OutlinedTextField(
+            value = searchTxt,
+            onValueChange = {
+                onSearchTxtChanged(it)
+                onOptionsSearched(options?.filter { v -> v.code.contains(it, true) })
+            },
+            leadingIcon = {
+                Icon(
+                    painter = painterResource(id = R.drawable.search_icon),
+                    contentDescription = "",
+                    tint = Color.Gray
+                )
+            },
+            placeholder = { Text(text = "Поиск") },
+            singleLine = true,
+            modifier = Modifier
+                .fillMaxWidth(),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = {
+                onOptionsSearched(options?.filter { v -> v.code.contains(searchTxt, true) })
+                focusMng.clearFocus()
+            })
+
+        )
+        searchedOptions?.forEach { text ->
+            val onClickHandle = {
+                onOptionSelected(text)
+                val index = options!!.indexOf(text)
+                onAnswerSelected(options!![index])
+                Unit
+            }
+            val optionSelected = text == selectedOption
+
+            val answerBorderColor = if (optionSelected) {
+                MaterialTheme.colors.primary.copy(alpha = 0.5f)
+            } else {
+                MaterialTheme.colors.onSurface.copy(alpha = 0.12f)
+            }
+            val answerBackgroundColor = if (optionSelected) {
+                MaterialTheme.colors.primary.copy(alpha = 0.12f)
+            } else {
+                MaterialTheme.colors.background
+            }
+            Surface(
+                shape = MaterialTheme.shapes.small,
+                border = BorderStroke(
+                    width = 1.dp,
+                    color = answerBorderColor
+                ),
+                modifier = Modifier.padding(vertical = 8.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .selectable(
+                            selected = optionSelected,
+                            onClick = onClickHandle
+                        )
+                        .background(answerBackgroundColor)
+                        .padding(vertical = 16.dp, horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = text.code
+                    )
+
+                    RadioButton(
+                        selected = optionSelected,
+                        onClick = onClickHandle,
+                        colors = RadioButtonDefaults.colors(
+                            selectedColor = MaterialTheme.colors.primary
+                        )
+                    )
+                }
+            }
+        }
+    }
+}

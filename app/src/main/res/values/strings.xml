@@ -1,3 +1,18 @@
 <resources>
     <string name="app_name">DuobTMS</string>
+
+    <string name="income_cargo_list">Остаток склада</string>
+    <string name="income_create">Оформление груза</string>
+    <string name="logout">Выйти</string>
+    <string name="previous">Назад</string>
+    <string name="next">Далее</string>
+    <string name="done">Завершить</string>
+    <string name="close">Закрыт</string>
+    <string name="question_count">\u00A0из %d</string>
+
+    //income questions
+    <string name="choose_warehouse">Выберите филиал</string>
+    <string name="survey_result">Congratulations, you are %s</string>
+    <string name="survey_result_description">You are a curious developer, always willing to try
+        something new. You want to stay up to date with the trends to Compose is your middle name</string>
 </resources>

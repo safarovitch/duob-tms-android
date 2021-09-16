@@ -1,4 +1,4 @@
-package tj.abad.duobtms.login
+package tj.abad.duobtms.ui.login
 
 import android.widget.Toast
 import androidx.compose.foundation.*
@@ -32,12 +32,13 @@ import timber.log.Timber
 import tj.abad.duobtms.MainActions
 import tj.abad.duobtms.NavScreens
 import tj.abad.duobtms.R
+import tj.abad.duobtms.ui.login.LoginViewModel
 import tj.abad.duobtms.ui.theme.primaryColor
 import tj.abad.duobtms.ui.theme.whiteBackground
 
 
 @Composable
-fun LoginPage(loginViewModel: LoginViewModel, actions: MainActions) {
+fun LoginPage(loginViewModel: LoginViewModel) {
 
 
     Timber.d(loginViewModel.username.observeAsState("").value)
@@ -61,9 +62,9 @@ fun LoginPage(loginViewModel: LoginViewModel, actions: MainActions) {
         Toast.makeText(LocalContext.current, "Неверные имя пользователя или пароль.", Toast.LENGTH_LONG).show()
     }
 
-    if (isLoggedIn.value) {
-        actions.moveDetail.invoke(NavScreens.MAIN)
-    }
+//    if (isLoggedIn.value) {
+//        actions.moveDetail.invoke(NavScreens.MAIN)
+//    }
 
     Box(
         modifier = Modifier

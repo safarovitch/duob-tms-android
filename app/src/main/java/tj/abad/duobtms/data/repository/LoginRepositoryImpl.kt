@@ -8,7 +8,5 @@ import tj.abad.duobtms.domain.model.UserRequest
 import tj.abad.duobtms.domain.repository.LoginRepository
 
 open class LoginRepositoryImpl(private val api: LoginApi): LoginRepository {
-    override fun loginUser(username: String, password: String): Flow<User> = flow { emit(api.login(
-        UserRequest(username, password)
-    )) }
+    override fun loginUser(username: String, password: String): Flow<User> = flow { emit(api.login(username, password)) }
 }

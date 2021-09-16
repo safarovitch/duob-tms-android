@@ -10,5 +10,5 @@ data class IncomeCargoWithCargos(
         parentColumn = "id",
         entityColumn = "incomeCargoId"
     )
-    val cargoTypes: List<CargoEntity>
+    val cargo: List<CargoEntity>
 )

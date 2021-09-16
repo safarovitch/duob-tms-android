@@ -4,9 +4,10 @@ import androidx.compose.runtime.Immutable
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import java.util.*
 
 @Immutable
-@Entity(tableName = WarehouseEntity.TABLE_NAME, indices = [(Index(value = ["id"], unique = true))])
+@Entity(tableName = IncomeCargoEntity.TABLE_NAME, indices = [(Index(value = ["id"], unique = true))])
 data class IncomeCargoEntity(
     @PrimaryKey
     val id: Long,
@@ -29,7 +30,9 @@ data class IncomeCargoEntity(
     val clientId: Long,
     val providerId: Long,
     val cargoTypeId: Long,
-    val tariffId: Long
+    val tariffId: Long,
+    val createdDate: Date,
+    val updatedDate: Date
 
 ) {
     companion object {
