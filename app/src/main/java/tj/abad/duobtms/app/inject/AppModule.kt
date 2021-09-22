@@ -1,35 +1,57 @@
 package tj.abad.duobtms.app.inject
 
 import android.content.Context
+import androidx.room.Room
 //import androidx.room.Room
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
-import dagger.hilt.android.scopes.ViewModelScoped
 import dagger.hilt.components.SingletonComponent
+import tj.abad.duobtms.data.local.db.*
 import tj.abad.duobtms.data.local.store.DataStoreManager
-//import io.github.shinhyo.brba.data.local.db.AppDatabase
-//import io.github.shinhyo.brba.data.local.db.CharacterDao
 import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
 object AppModule {
 
-//    @Provides
-//    @Singleton
-//    fun provideAppDatabase(@ApplicationContext appContext: Context): AppDatabase {
-//        return Room.databaseBuilder(
-//            appContext,
-//            AppDatabase::class.java,
-//            AppDatabase.NAME
-//        ).build()
-//    }
-//
-//    @Provides
-//    @Singleton
-//    fun provideCharacterDao(appDatabase: AppDatabase): CharacterDao = appDatabase.characterDao()
+    @Provides
+    @Singleton
+    fun provideAppDatabase(@ApplicationContext appContext: Context): AppDatabase {
+        return Room.databaseBuilder(
+            appContext,
+            AppDatabase::class.java,
+            AppDatabase.NAME
+        ).build()
+    }
+
+    @[Provides Singleton]
+    fun provideWarehouseDao(appDatabase: AppDatabase): WarehouseDao = appDatabase.warehouseDao()
+
+    @[Provides Singleton]
+    fun provideProductDao(appDatabase: AppDatabase): ProductDao = appDatabase.productDao()
+
+    @[Provides Singleton]
+    fun provideProviderDao(appDatabase: AppDatabase): ProviderDao = appDatabase.providerDao()
+
+    @[Provides Singleton]
+    fun provideCargoTypeDao(appDatabase: AppDatabase): CargoTypeDao = appDatabase.cargoTypeDao()
+
+    @[Provides Singleton]
+    fun provideCustomsCodeDao(appDatabase: AppDatabase): CustomsCodeDao = appDatabase.customsCodeDao()
+
+    @[Provides Singleton]
+    fun provideTariffDao(appDatabase: AppDatabase): TariffDao = appDatabase.tariffDao()
+
+    @[Provides Singleton]
+    fun provideEmployeeDao(appDatabase: AppDatabase): EmployeeDao = appDatabase.employeeDao()
+
+    @[Provides Singleton]
+    fun provideCargoDao(appDatabase: AppDatabase): CargoDao = appDatabase.cargoDao()
+
+    @[Provides Singleton]
+    fun provideIncomeCargoWithCargosDao(appDatabase: AppDatabase): IncomeCargoWithCargosDao = appDatabase.incomeCargoWithCargosDao()
 
     @Provides
     @Singleton

@@ -1,18 +1,13 @@
 package tj.abad.duobtms.data.local.store
 
 import android.content.Context
+import androidx.compose.runtime.key
 import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.emptyPreferences
-import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.*
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.Provides
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.*
 import timber.log.Timber
 import java.io.IOException
 import javax.inject.Inject
@@ -48,6 +43,9 @@ class DataStoreManager @Inject constructor(@ApplicationContext private val conte
 
     suspend fun <T> readValue(key: Preferences.Key<T>, responseFunc: T.() -> Unit) {
         context.datastore.getFromLocalStorage(key) {
+            if (key == booleanPreferencesKey(IS_USER_LOGGED_IN) && this == null) {
+                responseFunc.invoke(false as T)
+            }
             responseFunc.invoke(this)
         }
     }
@@ -56,9 +54,10 @@ class DataStoreManager @Inject constructor(@ApplicationContext private val conte
         preferences[stringPreferencesKey(USER_JWT)].toString()
     }
 
-    val isUserLoggedIn: Flow<Boolean> = context.datastore.data.map { preferences ->
-        preferences[stringPreferencesKey(IS_USER_LOGGED_IN)].toBoolean()
+    val isUserLoggedIn: Flow<Boolean?> = context.datastore.data.map { preferences ->
+        preferences[booleanPreferencesKey(IS_USER_LOGGED_IN)]
     }
+
 
     companion object {
         const val APP_STORE = "settings"

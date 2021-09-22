@@ -5,7 +5,11 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import tj.abad.duobtms.data.local.db.AppDatabase
+import tj.abad.duobtms.data.remote.api.IncomeApi
 import tj.abad.duobtms.data.remote.api.LoginApi
+import tj.abad.duobtms.data.remote.api.SyncApi
+import tj.abad.duobtms.data.repository.IncomeRepository
 import tj.abad.duobtms.data.repository.LoginRepositoryImpl
 import tj.abad.duobtms.domain.repository.LoginRepository
 import javax.inject.Singleton
@@ -17,4 +21,12 @@ object RepositoryModule {
     @Provides
     @Singleton
     fun provideLoginRepository(api: LoginApi): LoginRepository = LoginRepositoryImpl(api)
+
+    @Provides
+    @Singleton
+    fun provideIncomeRepository(api: IncomeApi, db: AppDatabase): IncomeRepository = IncomeRepository(api, db)
+
+//    @Provides
+//    @Singleton
+//    fun provideSyncRepository(api: SyncApi, worker: ConstantsWorker): SyncRepository = SyncRepository(api, worker)
 }

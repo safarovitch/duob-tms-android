@@ -1,7 +1,6 @@
 package tj.abad.duobtms.app.inject
 
 import android.content.Context
-import androidx.datastore.preferences.core.stringPreferencesKey
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -17,13 +16,12 @@ import okhttp3.Response
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
-import retrofit2.http.Header
 import timber.log.Timber
 import tj.abad.duobtms.BuildConfig
 import tj.abad.duobtms.data.local.store.DataStoreManager
-import tj.abad.duobtms.data.local.store.DataStoreManager.Companion.USER_JWT
 import tj.abad.duobtms.data.remote.api.IncomeApi
 import tj.abad.duobtms.data.remote.api.LoginApi
+import tj.abad.duobtms.data.remote.api.SyncApi
 import javax.inject.Singleton
 
 @Module
@@ -46,12 +44,10 @@ object NetworkModule {
             .build()
 
     private fun forceCache(it: Interceptor.Chain, token: String): Response {
-
         val request = it.request().newBuilder().header(
             "Authorization",
             "Bearer $token"
         ).build()
-        Timber.d("TOOOKKKKKKKKKKKEEENN $token")
         val response = it.proceed(if (token.length > 10) request else it.request())
         Timber.d("provideOkHttpClient: response: $response")
         Timber.i("provideOkHttpClient: cacheControl: ${response.cacheControl}")
@@ -59,12 +55,12 @@ object NetworkModule {
         return response
     }
 
-    fun getT(dataStoreManager: DataStoreManager): String {
-        var a = ""
+    private fun getT(dataStoreManager: DataStoreManager): String {
+        var token = ""
         runBlocking(Dispatchers.IO) {
-            a = dataStoreManager.userToken.first()
+            token = dataStoreManager.userToken.first()
         }
-        return a
+        return token
     }
 
     @Provides
@@ -73,12 +69,17 @@ object NetworkModule {
         Retrofit.Builder()
             .client(okHttpClient)
             .addConverterFactory(GsonConverterFactory.create())
-            .baseUrl("http://192.168.1.225:8085/")
+            .baseUrl("http://109.74.73.69:8085/")
 
     @Provides
     @Singleton
     fun provideIncomeApi(retrofit: Retrofit.Builder): IncomeApi =
         retrofit.build().create(IncomeApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideSyncApi(retrofit: Retrofit.Builder): SyncApi =
+        retrofit.build().create(SyncApi::class.java)
 
     @Provides
     @Singleton
