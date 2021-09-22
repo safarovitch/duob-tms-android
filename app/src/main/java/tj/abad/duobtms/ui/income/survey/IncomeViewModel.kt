@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import tj.abad.duobtms.BaseViewModel
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.remote.model.*
@@ -22,7 +23,7 @@ import tj.abad.duobtms.data.repository.IncomeRepository
 import javax.inject.Inject
 
 @HiltViewModel
-class SurveyViewModel @Inject constructor(
+class IncomeViewModel @Inject constructor(
     private val incomeRepository: IncomeRepository,
     dataStoreManager: DataStoreManager
 ) : BaseViewModel(dataStoreManager) {
@@ -35,13 +36,16 @@ class SurveyViewModel @Inject constructor(
     val result: LiveData<List<Answer<*>>>
         get() = _result
 
-    var askForPermissions by mutableStateOf(true)
-        private set
-
     private lateinit var surveyInitialState: SurveyState
+    private val _isLoading = MutableLiveData<Boolean>()
+    val isLoading: LiveData<Boolean> = _isLoading
+    val _moveToIncomeList = MutableLiveData(false)
+    val moveToIncomeList: LiveData<Boolean> = _moveToIncomeList
 
-    // Uri used to save photos taken with the camera
-    private var uri: Uri? = null
+    val _manualPriceEnabled = MutableLiveData<Boolean>()
+    val manualPriceEnabled: LiveData<Boolean> = _manualPriceEnabled
+    val _manualPrice = MutableLiveData<String>()
+    val manualPrice: LiveData<String> = _manualPrice
 
     private val _warehouseList = MutableLiveData<List<Warehouse>>()
     val warehouseList: LiveData<List<Warehouse>> = _warehouseList
@@ -198,6 +202,22 @@ class SurveyViewModel @Inject constructor(
 
     fun setResult(surveyQuestions: SurveyState.Questions) {
         _result.value = surveyQuestions.questionsState.mapNotNull { it.answer }
+    }
+
+    fun postIncomeCargo() {
+        _isLoading.value = true
+        incomeRepository.postIncomeCargo(result.value!!)
+            .flowOn(Dispatchers.IO)
+            .onEach {
+                Timber.d("URAAAAAAAAAAA")
+                _isLoading.value = false
+                _moveToIncomeList.value = true
+            }
+            .catch {
+                    e ->
+                e.printStackTrace()
+            }
+            .launchIn(viewModelScope)
     }
 
 //    fun onDatePicked(questionId: Int, pickerSelection: Long?) {

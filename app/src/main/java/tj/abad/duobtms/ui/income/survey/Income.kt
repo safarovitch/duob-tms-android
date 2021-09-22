@@ -28,6 +28,15 @@ sealed class PossibleAnswer {
     data class TariffPA(val options: List<Tariff>) : PossibleAnswer()
     data class ProductPA(val options: List<Product>) : PossibleAnswer()
     data class CustomsCodePA(val options: List<CustomsCode>) : PossibleAnswer()
+    data class CalculationPA(val calcType: CargoCalculationModel) : PossibleAnswer()
+    data class DimensionsPA(
+        val cWeight: String,
+        val cLength: Double,
+        val cWidth: Double,
+        val cHeight: Double,
+        val amount: Double,
+        val groupCargo: Boolean = false,
+    ) : PossibleAnswer()
 }
 
 sealed class Answer<T : PossibleAnswer> {
@@ -38,6 +47,6 @@ sealed class Answer<T : PossibleAnswer> {
     data class TariffAnswer(val answer: Tariff) : Answer<PossibleAnswer.TariffPA>()
     data class ProductAnswer(val answer: Product) : Answer<PossibleAnswer.ProductPA>()
     data class CustomsCodeAnswer(val answer: CustomsCode) : Answer<PossibleAnswer.CustomsCodePA>()
+    data class Dimensions(val answer: CargoDimensionsModel) : Answer<PossibleAnswer.DimensionsPA>()
+    data class Calculations(val answer: CargoCalculationModel) : Answer<PossibleAnswer.CalculationPA>()
 }
-
-abstract class BaseSingleChoiceType(val id: Long, val name: String)

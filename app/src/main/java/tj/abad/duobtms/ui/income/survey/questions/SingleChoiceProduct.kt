@@ -14,30 +14,22 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.text.toLowerCase
 import androidx.compose.ui.unit.dp
-import timber.log.Timber
 import tj.abad.duobtms.R
-import tj.abad.duobtms.data.remote.model.Client
 import tj.abad.duobtms.data.remote.model.Product
-import tj.abad.duobtms.data.remote.model.Provider
 import tj.abad.duobtms.ui.income.survey.Answer
-import tj.abad.duobtms.ui.income.survey.SurveyViewModel
-import tj.abad.duobtms.ui.theme.primaryColor
+import tj.abad.duobtms.ui.income.survey.IncomeViewModel
 
 @Composable
 fun SingleChoiceProduct(
     answer: Answer.ProductAnswer?,
     onAnswerSelected: (Product) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: SurveyViewModel
+    viewModel: IncomeViewModel
 ) {
     val options by viewModel.productList.observeAsState()
     val focusMng = LocalFocusManager.current

@@ -10,7 +10,7 @@ android {
 
     defaultConfig {
         applicationId "tj.abad.duobtms"
-        minSdk 23
+        minSdk 24
         targetSdk 31
         versionCode 1
         versionName "1.0"
@@ -108,6 +108,11 @@ dependencies {
 
     // timber
     implementation "com.jakewharton.timber:timber:4.7.1"
+
+    //zxing for barcode
+    implementation 'com.google.zxing:core:3.4.1'
+    implementation 'com.journeyapps:zxing-android-embedded:4.1.0'
+
 
     // accompanist
     implementation "com.google.accompanist:accompanist-glide:0.15.0"

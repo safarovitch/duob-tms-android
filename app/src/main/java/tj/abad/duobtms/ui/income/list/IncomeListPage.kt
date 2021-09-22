@@ -1,19 +1,24 @@
 package tj.abad.duobtms.ui.income.list
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.ScaffoldState
-import androidx.compose.material.Text
-import androidx.compose.material.rememberScaffoldState
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import timber.log.Timber
+import tj.abad.duobtms.R
 import tj.abad.duobtms.data.remote.model.Warehouse
+import tj.abad.duobtms.ui.InsetAwareTopAppBar
+import tj.abad.duobtms.ui.income.survey.Question
+import tj.abad.duobtms.utils.supportWideScreen
 
 @Composable
 fun IncomeListPage(
@@ -32,22 +37,25 @@ fun IncomeListPage(
 //        moveToLogin.invoke(NavScreens.MAIN)
 //    }
 
-    Timber.d("============>>>>>>>>>>++++++++++++++")
-//    Timber.d(list[0].name)
-    Column {
-        Spacer(modifier = Modifier.height(96.dp))
-//        Button(onClick = { viewModel.logOutUser() }) {
-//            Text(text = "Выйти")
-//        }
-        Text(text = "Heey gays!")
-    }
-    Spacer(modifier = Modifier.padding(16.dp))
+    Surface(modifier = Modifier.supportWideScreen()) {
+        Scaffold(
+            topBar = {
+                InsetAwareTopAppBar(
+                    title = { Text(stringResource(id = R.string.income_cargo_list)) },
+                    navigationIcon = {
+                        IconButton(onClick = openDrawer) {
+                            Icon(
+                                imageVector = Icons.Filled.Menu,
+                                contentDescription = stringResource(id = R.string.close)
+                            )
+                        }
+                    }
+                )
+            },
+            content = { innerPadding ->
+                Text(text = "Здесь будет список оформленных грузов")
 
-//    Text(list[0].name)
-//    Text("${list[0].id}")
-    Column(modifier = Modifier.height(500.dp)) {
-        list.forEach { warehouse ->
-            Text("id=${warehouse.id} ${warehouse.name}")
-        }
+            }
+        )
     }
 }

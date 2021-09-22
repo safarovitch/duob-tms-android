@@ -1,0 +1,85 @@
+package tj.abad.duobtms.utils
+
+import tj.abad.duobtms.data.remote.model.*
+import java.math.RoundingMode
+
+fun getCargoCalculations(cargoType: CargoType, tariff: Tariff, calcType: String, dimensions: CargoDimensionsModel, manualPrice: Double): CargoCalculationModel{
+    return when(calcType){
+        "calculationRateWeight" -> getCalculationRateWeight(cargoType, tariff, calcType, dimensions)
+        "negotiatedPrice" -> getCalculationNegotiatedPrice(calcType, tariff, dimensions)
+        "manualPrice" -> getCalculationManualPrice(calcType, manualPrice, dimensions)
+        else -> getCalculationRateWeight(cargoType, tariff, calcType, dimensions)
+    }
+}
+
+fun getCalculationRateWeight(cargoType: CargoType, tariff: Tariff, calcType: String, dimensions: CargoDimensionsModel): CargoCalculationModel {
+    val weight = dimensions.cWeight.toDouble()
+    val volume = dimensions.cWidth.toDouble() * dimensions.cLength.toDouble() * dimensions.cHeight.toDouble()
+    val discount = if (cargoType.discount) {
+        when ((weight / volume).toInt()) {
+            in 0..tariff.bottomMassInCube.toInt() -> tariff.bottomDiscount
+            in tariff.bottomMassInCube.toInt()..tariff.middleMassInCube.toInt() -> tariff.middleDiscount
+            in tariff.middleMassInCube.toInt()..tariff.topMassInCube.toInt() -> 0.0
+            else -> 0.0
+        }
+    } else 0.0
+
+    val range = when((weight/volume).toInt()){
+        in 0..tariff.bottomMassInCube.toInt() -> "bottom"
+        in tariff.bottomMassInCube.toInt()..tariff.middleMassInCube.toInt() -> "middle"
+        in tariff.middleMassInCube.toInt()..tariff.topMassInCube.toInt() -> "top"
+        else -> "top"
+    }
+
+    val plusWeight = when(range){
+        "top" -> weight - tariff.middleMassInCube * volume
+        else -> 0.0
+    }
+
+    val sum = volume*(tariff.cubedPrice - discount) + plusWeight * tariff.kgPrice
+
+
+    val priceW = sum/weight
+    val priceV = sum/volume
+
+    return CargoCalculationModel(
+        typeCalculation = calcType,
+        priceOne = priceW.toBigDecimal().setScale(2, RoundingMode.UP).toDouble(),
+        priceOneVolume = priceV.toBigDecimal().setScale(2, RoundingMode.UP).toDouble(),
+        totalWeight = weight,
+        totalVolume = volume,
+        totalPrice = sum.toBigDecimal().setScale(2, RoundingMode.UP).toDouble()
+    )
+}
+
+fun getCalculationNegotiatedPrice(calcType: String, tariff: Tariff, dimensions: CargoDimensionsModel): CargoCalculationModel {
+    val weight = dimensions.cWeight.toDouble()
+    val volume = dimensions.cWidth.toDouble() * dimensions.cLength.toDouble() * dimensions.cHeight.toDouble()
+    val sum = weight*tariff.kgNegotiatedPrice
+    val priceW = sum/weight
+    val priceV = sum/volume
+    return CargoCalculationModel(
+        typeCalculation = calcType,
+        priceOne = priceW.toBigDecimal().setScale(2, RoundingMode.UP).toDouble(),
+        priceOneVolume = priceV.toBigDecimal().setScale(2, RoundingMode.UP).toDouble(),
+        totalWeight = weight,
+        totalVolume = volume,
+        totalPrice = sum.toBigDecimal().setScale(2, RoundingMode.UP).toDouble()
+    )
+}
+
+fun getCalculationManualPrice(calcType: String, manualPrice: Double, dimensions: CargoDimensionsModel): CargoCalculationModel {
+    val weight = dimensions.cWeight.toDouble()
+    val volume = dimensions.cWidth.toDouble() * dimensions.cLength.toDouble() * dimensions.cHeight.toDouble()
+    val sum = weight*manualPrice
+    val priceW = sum/weight
+    val priceV = sum/volume
+    return CargoCalculationModel(
+        typeCalculation = calcType,
+        priceOne = priceW.toBigDecimal().setScale(2, RoundingMode.UP).toDouble(),
+        priceOneVolume = priceV.toBigDecimal().setScale(2, RoundingMode.UP).toDouble(),
+        totalWeight = weight,
+        totalVolume = volume,
+        totalPrice = sum.toBigDecimal().setScale(2, RoundingMode.UP).toDouble()
+    )
+}

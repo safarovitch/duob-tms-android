@@ -1,44 +1,25 @@
 package tj.abad.duobtms.ui.income.survey
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.Button
-import androidx.compose.material.ContentAlpha
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.LinearProgressIndicator
-import androidx.compose.material.LocalContentAlpha
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.OutlinedButton
-import androidx.compose.material.ProgressIndicatorDefaults
-import androidx.compose.material.Scaffold
-import androidx.compose.material.Surface
-import androidx.compose.material.Text
+import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
 import tj.abad.duobtms.R
 import tj.abad.duobtms.ui.InsetAwareTopAppBar
 import tj.abad.duobtms.ui.theme.progressIndicatorBackground
@@ -49,10 +30,18 @@ fun SurveyQuestionsScreen(
     questions: SurveyState.Questions,
     onDonePressed: () -> Unit,
     onBackPressed: () -> Unit,
-    viewModel: SurveyViewModel
+    viewModel: IncomeViewModel
 ) {
     val questionState = remember(questions.currentQuestionIndex) {
         questions.questionsState[questions.currentQuestionIndex]
+    }
+    val focusMng = LocalFocusManager.current
+    val loading by viewModel.isLoading.observeAsState()
+    viewModel.moveToIncomeList.observeAsState().value?.let {
+        if (it) {
+            viewModel._moveToIncomeList.value = false
+            onBackPressed()
+        }
     }
 
     Surface(modifier = Modifier.supportWideScreen()) {
@@ -87,6 +76,11 @@ fun SurveyQuestionsScreen(
                         },
                         modifier = Modifier
                             .fillMaxSize()
+                            .pointerInput(Unit) {
+                                detectTapGestures(onTap = {
+                                    focusMng.clearFocus()
+                                })
+                            }
                             .padding(innerPadding),
                     )
                 }
@@ -99,7 +93,8 @@ fun SurveyQuestionsScreen(
                         questions.currentQuestionIndex++
                         viewModel.setResult(questions)
                     },
-                    onDonePressed = onDonePressed
+                    onDonePressed = onDonePressed,
+                    loading = loading ?: false
                 )
             }
         )
@@ -233,7 +228,8 @@ private fun SurveyBottomBar(
     questionState: QuestionState,
     onPreviousPressed: () -> Unit,
     onNextPressed: () -> Unit,
-    onDonePressed: () -> Unit
+    onDonePressed: () -> Unit,
+    loading: Boolean
 ) {
     Surface(
         elevation = 7.dp,
@@ -262,8 +258,12 @@ private fun SurveyBottomBar(
                         .weight(1f)
                         .height(48.dp),
                     onClick = onDonePressed,
-                    enabled = questionState.enableNext
+                    enabled = if (loading) false else questionState.enableNext
                 ) {
+                    if (loading) {
+                        CircularProgressIndicator(modifier = Modifier.size(size = 25.dp), strokeWidth = 2.dp)
+                        Spacer(modifier = Modifier.padding(5.dp))
+                    }
                     Text(text = stringResource(id = R.string.done))
                 }
             } else {

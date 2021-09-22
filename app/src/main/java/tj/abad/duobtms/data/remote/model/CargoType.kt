@@ -14,3 +14,5 @@ data class CargoType(
 data class CargoTypeObj(
     val content: List<CargoType>
 )
+
+

@@ -20,6 +20,8 @@ data class Tariff(
     val totalMass: Double,
     val cargoTypeId: Long,
     val warehouseId: Long,
+    val cargoTypeDto: CargoType,
+    val warehouseDto: Warehouse,
     val createdDate: String,
     val updatedDate: String
 )

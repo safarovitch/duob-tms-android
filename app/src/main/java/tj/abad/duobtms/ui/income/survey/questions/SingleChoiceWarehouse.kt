@@ -16,14 +16,14 @@ import androidx.compose.ui.unit.dp
 import timber.log.Timber
 import tj.abad.duobtms.data.remote.model.Warehouse
 import tj.abad.duobtms.ui.income.survey.Answer
-import tj.abad.duobtms.ui.income.survey.SurveyViewModel
+import tj.abad.duobtms.ui.income.survey.IncomeViewModel
 
 @Composable
 fun SingleChoiceWarehouse(
     answer: Answer.WarehouseAnswer?,
     onAnswerSelected: (Warehouse) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: SurveyViewModel
+    viewModel: IncomeViewModel
 ) {
 //    val options = possibleAnswer?.options?.associateBy { it }
     val options by viewModel.warehouseList.observeAsState()

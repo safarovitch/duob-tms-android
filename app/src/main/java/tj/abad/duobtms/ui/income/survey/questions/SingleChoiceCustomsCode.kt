@@ -13,21 +13,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import timber.log.Timber
-import tj.abad.duobtms.data.remote.model.CargoType
 import tj.abad.duobtms.data.remote.model.CustomsCode
-import tj.abad.duobtms.data.remote.model.Tariff
-import tj.abad.duobtms.data.remote.model.Warehouse
 import tj.abad.duobtms.ui.income.survey.Answer
-import tj.abad.duobtms.ui.income.survey.PossibleAnswer
-import tj.abad.duobtms.ui.income.survey.SurveyViewModel
+import tj.abad.duobtms.ui.income.survey.IncomeViewModel
 
 @Composable
 fun SingleChoiceCustomsCode(
     answer: Answer.CustomsCodeAnswer?,
     onAnswerSelected: (CustomsCode) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: SurveyViewModel
+    viewModel: IncomeViewModel
 ) {
     val result by viewModel.result.observeAsState()
     val options by viewModel.customsCodeList.observeAsState()

@@ -7,7 +7,7 @@ import timber.log.Timber
 
 @Composable
 fun IncomePage(
-    viewModel: SurveyViewModel,
+    viewModel: IncomeViewModel,
     onBackPressed: () -> Unit
 ) {
     viewModel.getAllWarehouses()
@@ -21,7 +21,11 @@ fun IncomePage(
         when (surveyState) {
             is SurveyState.Questions -> SurveyQuestionsScreen(
                 questions = surveyState,
-                onDonePressed = { viewModel.computeResult(surveyState) },
+                onDonePressed = {
+                    viewModel.setResult(surveyState)
+                    viewModel.postIncomeCargo()
+//                    viewModel.computeResult(surveyState)
+                                },
                 onBackPressed = { onBackPressed() },
                 viewModel = hiltViewModel()
             )

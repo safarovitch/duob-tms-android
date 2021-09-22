@@ -2,6 +2,7 @@ package tj.abad.duobtms.ui.income.survey
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectable
@@ -10,9 +11,12 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import timber.log.Timber
+import tj.abad.duobtms.data.remote.model.CargoDimensionsModel
 import tj.abad.duobtms.data.remote.model.Warehouse
 import tj.abad.duobtms.ui.income.survey.questions.*
 
@@ -23,7 +27,7 @@ fun Question(
     onAnswer: (Answer<*>) -> Unit,
     modifier: Modifier = Modifier
 ) {
-        QuestionContent(question, answer, onAnswer, modifier)
+    QuestionContent(question, answer, onAnswer, modifier)
 }
 
 @Composable
@@ -94,6 +98,30 @@ private fun QuestionContent(
                     answer = answer as Answer.CustomsCodeAnswer?,
                     onAnswerSelected = { answer -> onAnswer(Answer.CustomsCodeAnswer(answer)) },
                     modifier = Modifier.fillParentMaxWidth(),
+                    viewModel = hiltViewModel()
+                )
+                8 -> CargoDimensions(
+                    answer = answer as Answer.Dimensions?
+                        ?: Answer.Dimensions(answer = CargoDimensionsModel()),
+                    onAnswerSelected = { answer -> onAnswer(Answer.Dimensions(answer)) },
+                    modifier = Modifier
+                        .fillParentMaxWidth()
+//                        .pointerInput(Unit) {
+//                            detectTapGestures(onTap = {
+//                                focusMng.clearFocus()
+//                            })
+//                        }
+                )
+                9 -> CargoCalculation(
+                    answer = answer as Answer.Calculations?,
+                    onAnswerSelected = { answer -> onAnswer(Answer.Calculations(answer)) },
+                    modifier = Modifier
+                        .fillParentMaxWidth(),
+//                        .pointerInput(Unit) {
+//                            detectTapGestures(onTap = {
+//                                focusMng.clearFocus()
+//                            })
+//                        },
                     viewModel = hiltViewModel()
                 )
             }
