@@ -10,10 +10,10 @@ interface ClientDao {
     fun insert(entity: ClientEntity): Long
 
     @Query("SELECT * FROM ${ClientEntity.TABLE_NAME}")
-    fun getAll(): Flow<List<ClientEntity>>
+    fun getAll(): List<ClientEntity>
 
     @Query("SELECT * FROM ${ClientEntity.TABLE_NAME} t WHERE t.id=:charId ORDER BY t.name")
-    fun getProvider(charId: Long): Flow<ClientEntity?>
+    fun getClient(charId: Long): ClientEntity?
 
     @Delete
     suspend fun delete(entity: ClientEntity): Int

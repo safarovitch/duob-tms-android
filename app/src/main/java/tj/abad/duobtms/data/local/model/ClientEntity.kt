@@ -5,6 +5,7 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import tj.abad.duobtms.data.local.model.ClientEntity.Companion.TABLE_NAME
+import tj.abad.duobtms.data.remote.model.Client
 import java.util.*
 
 @Immutable
@@ -24,5 +25,20 @@ data class ClientEntity(
 ) {
     companion object {
         const val TABLE_NAME = "clients"
+    }
+
+    fun toDto(): Client {
+        return Client(
+            id,
+            name,
+            username,
+            code,
+            phoneNumber,
+            address,
+            amount,
+            balance,
+            createdDate.toString(),
+            updatedDate.toString()
+        )
     }
 }

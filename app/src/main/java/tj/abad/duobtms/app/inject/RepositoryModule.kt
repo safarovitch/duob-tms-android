@@ -6,6 +6,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import tj.abad.duobtms.data.local.db.AppDatabase
+import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.remote.api.IncomeApi
 import tj.abad.duobtms.data.remote.api.LoginApi
 import tj.abad.duobtms.data.remote.api.SyncApi
@@ -24,7 +25,7 @@ object RepositoryModule {
 
     @Provides
     @Singleton
-    fun provideIncomeRepository(api: IncomeApi, db: AppDatabase): IncomeRepository = IncomeRepository(api, db)
+    fun provideIncomeRepository(api: IncomeApi, db: AppDatabase, dsm: DataStoreManager): IncomeRepository = IncomeRepository(api, db, dsm)
 
 //    @Provides
 //    @Singleton

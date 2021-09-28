@@ -27,6 +27,11 @@ import tj.abad.duobtms.ui.login.LoginPage
 import tj.abad.duobtms.ui.theme.DuobTMSTheme
 import tj.abad.duobtms.utils.LocalBackDispatcher
 import androidx.lifecycle.ViewModelProvider
+import androidx.work.OneTimeWorkRequest
+import androidx.work.WorkManager
+import androidx.work.WorkRequest
+import tj.abad.duobtms.work.Work
+import tj.abad.duobtms.work.workers.ConstantsWorker
 
 
 @AndroidEntryPoint
@@ -36,6 +41,8 @@ class MainActivity : ComponentActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContent {
             MainContainer(viewModel = hiltViewModel())
+            val x = OneTimeWorkRequest.Builder(ConstantsWorker::class.java).build()
+            WorkManager.getInstance(this).enqueue(x)
         }
     }
 }

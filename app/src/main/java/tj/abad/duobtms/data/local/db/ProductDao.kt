@@ -10,7 +10,7 @@ interface ProductDao {
     fun insert(entity: ProductEntity): Long
 
     @Query("SELECT * FROM ${ProductEntity.TABLE_NAME}")
-    fun getAll(): Flow<List<ProductEntity>>
+    fun getAll(): List<ProductEntity>
 
     @Query("SELECT * FROM ${ProductEntity.TABLE_NAME} t WHERE t.id=:charId ORDER BY t.name")
     fun getProduct(charId: Long): Flow<ProductEntity?>

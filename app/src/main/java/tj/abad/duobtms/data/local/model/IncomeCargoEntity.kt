@@ -7,11 +7,14 @@ import androidx.room.PrimaryKey
 import java.util.*
 
 @Immutable
-@Entity(tableName = IncomeCargoEntity.TABLE_NAME, indices = [(Index(value = ["id"], unique = true))])
+@Entity(
+    tableName = IncomeCargoEntity.TABLE_NAME,
+    indices = [(Index(value = ["id"], unique = true))]
+)
 data class IncomeCargoEntity(
-    @PrimaryKey
-    val id: Long,
-    val cWeight: String,
+    @PrimaryKey(autoGenerate = true)
+    val id: Long? = null,
+    val cWeight: Double,
     val cLength: Double,
     val cWidth: Double,
     val cHeight: Double,
@@ -31,8 +34,8 @@ data class IncomeCargoEntity(
     val providerId: Long,
     val cargoTypeId: Long,
     val tariffId: Long,
-    val createdDate: Date,
-    val updatedDate: Date
+    val createdDate: Date = Date(),
+    val updatedDate: Date = Date()
 
 ) {
     companion object {

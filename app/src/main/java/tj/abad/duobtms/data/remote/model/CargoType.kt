@@ -1,15 +1,15 @@
 package tj.abad.duobtms.data.remote.model
 
-data class CargoType(
-    val id: Long,
+class CargoType(
+    id: Long,
     val name: String,
     val calculationRateWeight: Boolean,
     val discount: Boolean,
     val manualPrice: Boolean,
     val negotiatedPrice: Boolean,
-    val createdDate: String,
-    val updatedDate: String
-)
+    createdDate: String?,
+    updatedDate: String?
+) : AbstractModel(id = id, createdDate = createdDate, updatedDate = updatedDate)
 
 data class CargoTypeObj(
     val content: List<CargoType>

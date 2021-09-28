@@ -12,6 +12,7 @@ import timber.log.Timber
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.math.absoluteValue
 
 class DataStoreManager @Inject constructor(@ApplicationContext private val context: Context) {
 
@@ -54,6 +55,9 @@ class DataStoreManager @Inject constructor(@ApplicationContext private val conte
         preferences[stringPreferencesKey(USER_JWT)].toString()
     }
 
+    val userId: Flow<Long> = context.datastore.data.map {
+        it[longPreferencesKey("user_id")]!!
+    }
     val isUserLoggedIn: Flow<Boolean?> = context.datastore.data.map { preferences ->
         preferences[booleanPreferencesKey(IS_USER_LOGGED_IN)]
     }

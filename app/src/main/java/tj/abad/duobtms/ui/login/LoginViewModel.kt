@@ -2,6 +2,8 @@ package tj.abad.duobtms.ui.login
 
 import android.annotation.SuppressLint
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.lifecycle.*
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -71,9 +73,10 @@ open class LoginViewModel @Inject constructor(
     }
 
     suspend fun setUserDataToDataStore(user: User) {
-        dataStoreManager.storeValue(stringPreferencesKey("user"), user.toString())
+//        dataStoreManager.storeValue(stringPreferencesKey("user"), user.toString())
         dataStoreManager.storeValue(booleanPreferencesKey(IS_USER_LOGGED_IN), true)
         dataStoreManager.storeValue(stringPreferencesKey(USER_JWT), user.jwt)
+        dataStoreManager.storeValue(longPreferencesKey("user_id"), user.userId)
         _isLoggedIn.value = true
 //        dataStoreManager.isUserLoggedIn
 //            .flowOn(Dispatchers.IO)

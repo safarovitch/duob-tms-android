@@ -2,12 +2,12 @@ package tj.abad.duobtms.data.remote.model
 
 import java.util.*
 
-data class Product(
-    val id: Long,
+class Product(
+    id: Long,
     val name: String,
-    val createdDate: String,
-    val updatedDate: String
-)
+    createdDate: String?,
+    updatedDate: String?
+) : AbstractModel(id = id, createdDate = createdDate, updatedDate = updatedDate)
 
 data class ProductObj(
     val content: List<Product>

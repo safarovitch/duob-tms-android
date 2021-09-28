@@ -11,10 +11,10 @@ interface ProviderDao {
     fun insert(entity: ProviderEntity): Long
 
     @Query("SELECT * FROM ${ProviderEntity.TABLE_NAME}")
-    fun getAll(): Flow<List<WarehouseEntity>>
+    fun getAll(): List<ProviderEntity>
 
     @Query("SELECT * FROM ${ProviderEntity.TABLE_NAME} t WHERE t.id=:charId ORDER BY t.name")
-    fun getProvider(charId: Long): Flow<WarehouseEntity?>
+    fun getProvider(charId: Long): Flow<ProviderEntity?>
 
     @Delete
     suspend fun delete(entity: ProviderEntity): Int

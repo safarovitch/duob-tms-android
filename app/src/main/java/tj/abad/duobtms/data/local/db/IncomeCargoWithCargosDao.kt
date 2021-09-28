@@ -7,7 +7,7 @@ import tj.abad.duobtms.data.local.model.IncomeCargoWithCargos
 @Dao
 interface IncomeCargoWithCargosDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insert(entity: IncomeCargoEntity): Long
+    fun insert(entity: IncomeCargoWithCargos): IncomeCargoWithCargos
 
     @Transaction
     @Query("SELECT * FROM ${IncomeCargoEntity.TABLE_NAME}")

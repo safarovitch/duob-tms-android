@@ -1,7 +1,7 @@
 package tj.abad.duobtms.data.remote.model
 
-data class Tariff(
-    val id: Long,
+class Tariff(
+    id: Long,
     val name: String,
     val bottomDiscount: Double,
     val bottomMassInCube: Double,
@@ -20,11 +20,11 @@ data class Tariff(
     val totalMass: Double,
     val cargoTypeId: Long,
     val warehouseId: Long,
-    val cargoTypeDto: CargoType,
-    val warehouseDto: Warehouse,
-    val createdDate: String,
-    val updatedDate: String
-)
+    val cargoTypeDto: CargoType?,
+    val warehouseDto: Warehouse?,
+    createdDate: String?,
+    updatedDate: String?
+) : AbstractModel(id = id, createdDate = createdDate, updatedDate = updatedDate)
 
 data class TariffObj(
     val content: List<Tariff>

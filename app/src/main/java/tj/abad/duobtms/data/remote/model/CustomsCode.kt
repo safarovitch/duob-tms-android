@@ -1,7 +1,7 @@
 package tj.abad.duobtms.data.remote.model
 
-data class CustomsCode(
-    val id: Long,
+class CustomsCode(
+    id: Long,
     val productId: Long,
     val code: String,
     val price: Double,
@@ -10,10 +10,10 @@ data class CustomsCode(
     val totalRate: Double,
     val description: String,
     val unit: String,
-    val productDto: Product,
-    val createdDate: String,
-    val updatedDate: String
-)
+    val productDto: Product?,
+    createdDate: String?,
+    updatedDate: String?
+) : AbstractModel(id = id, createdDate = createdDate, updatedDate = updatedDate)
 
 data class CustomsCodeObj(
     val content: List<CustomsCode>

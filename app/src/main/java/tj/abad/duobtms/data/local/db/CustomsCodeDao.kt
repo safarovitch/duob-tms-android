@@ -11,7 +11,7 @@ interface CustomsCodeDao {
     fun insert(entity: CustomsCodeEntity): Long
 
     @Query("SELECT * FROM ${CustomsCodeEntity.TABLE_NAME}")
-    fun getAll(): Flow<List<CustomsCodeEntity>>
+    fun getAll(): List<CustomsCodeEntity>
 
     @Query("SELECT * FROM ${CustomsCodeEntity.TABLE_NAME} t WHERE t.id=:id ORDER BY t.code")
     fun getCustomsCode(id: Long): Flow<CustomsCodeEntity?>

@@ -1,11 +1,11 @@
 package tj.abad.duobtms.data.remote.model
 
-data class Warehouse(
-    val id: Long,
+class Warehouse(
+    id: Long,
     val name: String,
-    val updatedDate: String,
-    val createdDate: String
-)
+    updatedDate: String?,
+    createdDate: String?
+) : AbstractModel(id = id, createdDate = createdDate, updatedDate = updatedDate)
 
 data class WarehouseObj(
     val content: List<Warehouse>

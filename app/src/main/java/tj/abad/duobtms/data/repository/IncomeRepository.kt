@@ -1,30 +1,48 @@
 package tj.abad.duobtms.data.repository
 
+import android.content.Context
+import androidx.datastore.preferences.preferencesDataStore
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.runBlocking
 import timber.log.Timber
 import tj.abad.duobtms.R
 import tj.abad.duobtms.data.local.db.AppDatabase
-import tj.abad.duobtms.data.mapper.toWarehouse
+import tj.abad.duobtms.data.local.model.CargoEntity
+import tj.abad.duobtms.data.local.model.IncomeCargoWithCargos
+import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.remote.api.IncomeApi
 import tj.abad.duobtms.data.remote.model.*
-import tj.abad.duobtms.ui.income.survey.*
+import tj.abad.duobtms.ui.income.survey.Answer
+import tj.abad.duobtms.ui.income.survey.Question
+import tj.abad.duobtms.ui.income.survey.Survey
+import tj.abad.duobtms.ui.income.survey.SurveyResult
 import java.util.*
+import kotlin.coroutines.coroutineContext
+import kotlin.math.absoluteValue
 
-open class IncomeRepository(private val api: IncomeApi, private val db: AppDatabase) {
+open class IncomeRepository(private val api: IncomeApi, private val db: AppDatabase, val dataStoreManager: DataStoreManager) {
     private var warehousesList: List<Warehouse> = listOf()
 
-    fun postIncomeCargo(result: List<Answer<*>>): Flow<Any> = flow {
-        emit(api.postIncomeCargo(listOf(getIncomeCargo(result))))
+    fun postIncomeCargo(result: List<Answer<*>>) {
+        val incomeCargo = getIncomeCargo(result)
+        val cargosEntity = incomeCargo.cargoDtos.map { it.toEntity() }
+        val incomeCargoEntity = incomeCargo.toEntity()
+        db.incomeCargoWithCargosDao().insert(IncomeCargoWithCargos(cargo = cargosEntity, incomeCargoEntity = incomeCargoEntity))
     }
 
-    fun getIncomeCargo(result: List<Answer<*>>):IncomeCargo {
+    private fun getIncomeCargo(result: List<Answer<*>>): IncomeCargo {
         val incomeCargoId = UUID.randomUUID().toString()
         val dimensions = (result[7] as Answer.Dimensions).answer
         Timber.d(result.toString())
+        val userId = runBlocking(Dispatchers.IO) {
+             dataStoreManager.userId.first()
+        }
         val calculations = (result[8] as Answer.Calculations).answer
         return IncomeCargo(
             id = incomeCargoId,
-            wightCargo = dimensions.cWeight.toDouble(),
+            weightCargo = dimensions.cWeight.toDouble(),
             lengthCargo = dimensions.cLength.toDouble(),
             widthCargo = dimensions.cWidth.toDouble(),
             heightCargo = dimensions.cHeight.toDouble(),
@@ -36,7 +54,7 @@ open class IncomeRepository(private val api: IncomeApi, private val db: AppDatab
             amount = calculations.totalPrice,
             priceOneVolume = calculations.priceOneVolume,
             totalVolume = calculations.totalVolume,
-            createdBy = 69,
+            createdBy = userId,
             productId = (result[5] as Answer.ProductAnswer).answer.id,
             customCodeId = (result[6] as Answer.CustomsCodeAnswer).answer.id,
             warehouseId = (result[0] as Answer.WarehouseAnswer).answer.id,
@@ -68,34 +86,33 @@ open class IncomeRepository(private val api: IncomeApi, private val db: AppDatab
 
 //    private var _warehousesList = MutableStateFlow<List<Warehouse>>(listOf())
 
-    fun getClientList(): Flow<ClientObj> = flow {
-        emit(api.getClients())
+    fun getClientList(): List<Client> {
+        return db.clientDao().getAll().map { it.toDto() }
     }
 
-    fun getProviderList(): Flow<ProviderObj> = flow {
-        emit(api.getProviders())
+    fun getProviderList(): List<Provider> {
+        return db.providerDao().getAll().map { it.toDto() }
     }
 
-    fun getCargoTypesList(): Flow<CargoTypeObj> = flow {
-        emit(api.getCargoTypes())
+    fun getCargoTypesList(): List<CargoType> {
+        return db.cargoTypeDao().getAll().map { it.toDto() }
     }
 
-    fun getProductList(): Flow<List<Product>> = flow {
-        emit(api.getProducts())
+    fun getProductList(): List<Product> {
+        return db.productDao().getAll().map { it.toDto() }
     }
 
-    fun getTariffList(): Flow<TariffObj> = flow {
-        emit(api.getTariffs())
+    fun getTariffList(): List<Tariff> {
+        return db.tariffDao().getAll().map { it.toDto() }
     }
 
-    fun getCustomsCodeList(): Flow<CustomsCodeObj> = flow {
-        emit(api.getCustomsCodes())
+    fun getCustomsCodeList(): List<CustomsCode> {
+        return db.customsCodeDao().getAll().map { it.toDto() }
     }
 
-    fun getWarehouseListFromDB(): Flow<List<Warehouse>> =
-        flow { emit(db.warehouseDao().getAll().map { it.toWarehouse() }) }.onEach {
-            warehousesList = it
-        }
+    fun getWarehouseListFromDB(): List<Warehouse> {
+        return db.warehouseDao().getAll().map { it.toDto() }
+    }
 
     private val incomeSteps = mutableListOf(
         Question(

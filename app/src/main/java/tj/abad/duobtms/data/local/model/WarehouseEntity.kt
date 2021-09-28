@@ -4,12 +4,11 @@ import androidx.compose.runtime.Immutable
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import java.time.LocalDateTime
-import java.util.*
+import tj.abad.duobtms.data.remote.model.Warehouse
 
 @Immutable
 @Entity(tableName = WarehouseEntity.TABLE_NAME, indices = [(Index(value = ["id"], unique = true))])
-data class WarehouseEntity (
+data class WarehouseEntity(
     @PrimaryKey
     val id: Long,
     val name: String,
@@ -19,4 +18,9 @@ data class WarehouseEntity (
     companion object {
         const val TABLE_NAME = "warehouses"
     }
+
+    fun toDto(): Warehouse {
+        return Warehouse(id, name, createdDate, updatedDate)
+    }
+
 }

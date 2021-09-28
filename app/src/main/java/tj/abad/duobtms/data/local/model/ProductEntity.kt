@@ -5,6 +5,7 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import tj.abad.duobtms.data.local.model.ProductEntity.Companion.TABLE_NAME
+import tj.abad.duobtms.data.remote.model.Product
 import java.util.*
 
 @Immutable
@@ -18,5 +19,9 @@ data class ProductEntity(
 ) {
     companion object {
         const val TABLE_NAME = "products"
+    }
+
+    fun toDto(): Product {
+        return Product(id,name,createdDate.toString(),updatedDate.toString())
     }
 }

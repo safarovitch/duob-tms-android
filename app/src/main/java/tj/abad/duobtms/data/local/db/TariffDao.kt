@@ -12,7 +12,7 @@ interface TariffDao {
     fun insert(entity: TariffEntity): Long
 
     @Query("SELECT * FROM ${TariffEntity.TABLE_NAME}")
-    fun getAll(): Flow<List<WarehouseEntity>>
+    fun getAll(): List<TariffEntity>
 
     @Query("SELECT * FROM ${TariffEntity.TABLE_NAME} t WHERE t.id=:charId ORDER BY t.name")
     fun getProvider(charId: Long): Flow<TariffEntity?>

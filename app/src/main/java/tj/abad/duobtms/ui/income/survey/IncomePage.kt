@@ -12,7 +12,7 @@ fun IncomePage(
 ) {
     viewModel.getAllWarehouses()
     viewModel.getAllClients()
-    viewModel.getAllProviders()
+//    viewModel.getAllProviders()
     viewModel.getAllCargoTypes()
     viewModel.getAllTariffs()
     viewModel.getAllProducts()

@@ -52,10 +52,10 @@ class IncomeListViewModel @Inject constructor(
 
     fun getAllWarehousesFromDb() {
         incomeRepository.getWarehouseListFromDB()
-            .onEach { _warehouseList.postValue(it) }
-            .flowOn(Dispatchers.IO)
-            .catch { e -> e.printStackTrace() }
-            .launchIn(viewModelScope)
+//            .onEach { _warehouseList.postValue(it) }
+//            .flowOn(Dispatchers.IO)
+//            .catch { e -> e.printStackTrace() }
+//            .launchIn(viewModelScope)
     }
 
 //    private val _isLoggedIn = MutableLiveData<Boolean>()

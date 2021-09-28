@@ -10,12 +10,12 @@ import java.util.*
 @Immutable
 @Entity(tableName = TABLE_NAME, indices = [(Index(value = ["id"], unique = true))])
 data class CargoEntity(
-    @PrimaryKey
-    val id: Long,
+    @PrimaryKey(autoGenerate = true)
+    val id: Long? = null,
     val barcode: String,
-    val incomeCargoId: Long,
-    val createdDate: Date,
-    val updatedDate: Date
+    val incomeCargoId: Long? = null,
+    val createdDate: Date = Date(),
+    val updatedDate: Date = Date()
 ) {
     companion object {
         const val TABLE_NAME = "cargos"

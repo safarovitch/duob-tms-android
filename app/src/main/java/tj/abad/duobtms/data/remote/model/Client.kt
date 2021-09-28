@@ -3,8 +3,8 @@ package tj.abad.duobtms.data.remote.model
 import java.time.LocalDate
 import java.util.*
 
-data class Client(
-    val id: Long,
+class Client(
+    id: Long,
     val name: String,
     val username: String,
     val code: String,
@@ -12,9 +12,9 @@ data class Client(
     val address: String? = null,
     val amount: Double,
     val balance: Double,
-    val createdDate: String,
-    val updatedDate: String
-)
+    createdDate: String?,
+    updatedDate: String?
+) : AbstractModel(id = id, createdDate = createdDate, updatedDate = updatedDate)
 
 data class ClientObj(
     val content: List<Client>

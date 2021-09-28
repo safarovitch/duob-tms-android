@@ -21,6 +21,7 @@ class ConstantsWorker @AssistedInject constructor(
 
     override suspend fun doWork(): Result = try {
         withContext(Dispatchers.IO) {
+            print("YES I AM HERE")
 //            siteRepository.fetchSitesIfNecessary()
             Result.success()
         }

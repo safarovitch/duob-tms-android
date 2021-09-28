@@ -1,10 +1,5 @@
 package tj.abad.duobtms.ui.income.survey
 
-import android.net.Uri
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -47,25 +42,25 @@ class IncomeViewModel @Inject constructor(
     val _manualPrice = MutableLiveData<String>()
     val manualPrice: LiveData<String> = _manualPrice
 
-    private val _warehouseList = MutableLiveData<List<Warehouse>>()
+    private val _warehouseList = MutableLiveData(incomeRepository.getWarehouseListFromDB())
     val warehouseList: LiveData<List<Warehouse>> = _warehouseList
 
-    private val _clientList = MutableLiveData<List<Client>>()
+    private val _clientList = MutableLiveData(incomeRepository.getClientList())
     val clientList: LiveData<List<Client>> = _clientList
 
-    private val _providerList = MutableLiveData<List<Provider>>()
+    private val _providerList = MutableLiveData(incomeRepository.getProviderList())
     val providerList: LiveData<List<Provider>> = _providerList
 
-    private val _cargoTypeList = MutableLiveData<List<CargoType>>()
+    private val _cargoTypeList = MutableLiveData(incomeRepository.getCargoTypesList())
     val cargoTypeList: LiveData<List<CargoType>> = _cargoTypeList
 
-    private val _tariffList = MutableLiveData<List<Tariff>>()
+    private val _tariffList = MutableLiveData(incomeRepository.getTariffList())
     val tariffList: LiveData<List<Tariff>> = _tariffList
 
-    private val _productList = MutableLiveData<List<Product>>()
+    private val _productList = MutableLiveData(incomeRepository.getProductList())
     val productList: LiveData<List<Product>> = _productList
 
-    private val _customsCodeList = MutableLiveData<List<CustomsCode>>()
+    private val _customsCodeList = MutableLiveData(incomeRepository.getCustomsCodeList())
     val customsCodeList: LiveData<List<CustomsCode>> = _customsCodeList
 
     init {
@@ -95,105 +90,6 @@ class IncomeViewModel @Inject constructor(
         }
     }
 
-    fun getAllWarehousesFromDb() {
-        incomeRepository.getWarehouseListFromDB()
-            .onEach { _warehouseList.postValue(it) }
-            .flowOn(Dispatchers.IO)
-            .catch { e -> e.printStackTrace() }
-            .launchIn(viewModelScope)
-    }
-
-    fun getAllWarehouses() {
-        incomeRepository.getWarehouseList()
-            .flowOn(Dispatchers.IO)
-            .onEach {
-                _warehouseList.postValue(it.content)
-            }
-            .catch {
-                    e ->
-                e.printStackTrace()
-            }
-            .launchIn(viewModelScope)
-    }
-
-    fun getAllClients() {
-        incomeRepository.getClientList()
-            .flowOn(Dispatchers.IO)
-            .onEach {
-                _clientList.postValue(it.content)
-            }
-            .catch {
-                    e ->
-                e.printStackTrace()
-            }
-            .launchIn(viewModelScope)
-    }
-
-    fun getAllProviders() {
-        incomeRepository.getProviderList()
-            .flowOn(Dispatchers.IO)
-            .onEach {
-                _providerList.postValue(it.content)
-            }
-            .catch {
-                    e ->
-                e.printStackTrace()
-            }
-            .launchIn(viewModelScope)
-    }
-
-    fun getAllCargoTypes() {
-        incomeRepository.getCargoTypesList()
-            .flowOn(Dispatchers.IO)
-            .onEach {
-                _cargoTypeList.postValue(it.content)
-            }
-            .catch {
-                    e ->
-                e.printStackTrace()
-            }
-            .launchIn(viewModelScope)
-    }
-
-    fun getAllProducts() {
-        incomeRepository.getProductList()
-            .flowOn(Dispatchers.IO)
-            .onEach {
-                _productList.postValue(it)
-            }
-            .catch {
-                    e ->
-                e.printStackTrace()
-            }
-            .launchIn(viewModelScope)
-    }
-
-    fun getAllTariffs() {
-        incomeRepository.getTariffList()
-            .flowOn(Dispatchers.IO)
-            .onEach {
-                _tariffList.postValue(it.content)
-            }
-            .catch {
-                    e ->
-                e.printStackTrace()
-            }
-            .launchIn(viewModelScope)
-    }
-
-    fun getAllCustomsCodes() {
-        incomeRepository.getCustomsCodeList()
-            .flowOn(Dispatchers.IO)
-            .onEach {
-                _customsCodeList.postValue(it.content)
-            }
-            .catch {
-                    e ->
-                e.printStackTrace()
-            }
-            .launchIn(viewModelScope)
-    }
-
     fun computeResult(surveyQuestions: SurveyState.Questions) {
         val answers = surveyQuestions.questionsState.mapNotNull { it.answer }
         val result = incomeRepository.getSurveyResult(answers)
@@ -213,8 +109,7 @@ class IncomeViewModel @Inject constructor(
                 _isLoading.value = false
                 _moveToIncomeList.value = true
             }
-            .catch {
-                    e ->
+            .catch { e ->
                 e.printStackTrace()
             }
             .launchIn(viewModelScope)

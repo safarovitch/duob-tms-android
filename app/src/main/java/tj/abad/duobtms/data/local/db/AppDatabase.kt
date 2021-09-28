@@ -33,6 +33,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun warehouseDao(): WarehouseDao
     abstract fun cargoTypeDao(): CargoTypeDao
     abstract fun providerDao(): ProviderDao
+    abstract fun clientDao(): ClientDao
     abstract fun customsCodeDao(): CustomsCodeDao
     abstract fun tariffDao(): TariffDao
     abstract fun employeeDao(): EmployeeDao

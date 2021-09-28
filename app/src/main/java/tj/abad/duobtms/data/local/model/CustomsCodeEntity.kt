@@ -5,6 +5,7 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import tj.abad.duobtms.data.local.model.CustomsCodeEntity.Companion.TABLE_NAME
+import tj.abad.duobtms.data.remote.model.CustomsCode
 import java.util.*
 
 @Immutable
@@ -25,5 +26,22 @@ data class CustomsCodeEntity(
 ) {
     companion object {
         const val TABLE_NAME = "customs_codes"
+    }
+
+    fun toDto(): CustomsCode {
+        return CustomsCode(
+            id,
+            productId,
+            code,
+            price,
+            baseRate,
+            vat,
+            totalRate,
+            description,
+            unit,
+            null,
+            createdDate.toString(),
+            updatedDate.toString()
+        )
     }
 }

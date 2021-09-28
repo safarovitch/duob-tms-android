@@ -1,15 +1,15 @@
 package tj.abad.duobtms.data.remote.model
 
 
-data class Provider(
-    val id: Long,
+class Provider(
+    id: Long,
     val name: String,
     val address: String? = null,
-    val code: String,
+    val code: String? = null,
     val phoneNumber: String? = null,
-    val createdDate: String,
-    val updatedDate: String
-)
+    createdDate: String?,
+    updatedDate: String?
+) : AbstractModel(id = id, createdDate = createdDate, updatedDate = updatedDate)
 
 data class ProviderObj(
     val content: List<Provider>

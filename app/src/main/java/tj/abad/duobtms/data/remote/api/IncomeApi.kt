@@ -6,7 +6,7 @@ import retrofit2.http.POST
 import retrofit2.http.Path
 import tj.abad.duobtms.data.remote.model.*
 
-interface IncomeApi {
+interface  IncomeApi {
 
     @GET("duobtms/warehouses")
     suspend fun getWarehouses(): WarehouseObj

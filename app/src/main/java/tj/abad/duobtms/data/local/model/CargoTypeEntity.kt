@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import tj.abad.duobtms.data.remote.model.CargoType
 import java.util.*
 
 @Immutable
@@ -21,5 +22,18 @@ data class CargoTypeEntity(
 ) {
     companion object {
         const val TABLE_NAME = "cargo_types"
+    }
+
+    fun toDto(): CargoType {
+        return CargoType(
+            id,
+            name,
+            calculationRateWeight,
+            discount,
+            manualPrice,
+            negotiatedPrice,
+            createdDate.toString(),
+            updatedDate.toString()
+        )
     }
 }
