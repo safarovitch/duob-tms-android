@@ -84,7 +84,7 @@ open class IncomeRepository(private val api: IncomeApi, private val db: AppDatab
         emit(api.getProducts())
     }
 
-    fun getTariffList(): Flow<TariffObj> = flow {
+    fun getTariffList(): Flow<Page<Tariff>> = flow {
         emit(api.getTariffs())
     }
 
@@ -144,7 +144,7 @@ open class IncomeRepository(private val api: IncomeApi, private val db: AppDatab
             description = null
         ),
 
-        ).toList()
+        )
     private val survey = Survey(
         title = "Оформление груза",
         steps = incomeSteps

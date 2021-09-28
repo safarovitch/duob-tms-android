@@ -21,7 +21,7 @@ interface IncomeApi {
     suspend fun getProviders(): ProviderObj
 
     @GET("duobtms/tariffs")
-    suspend fun getTariffs(): TariffObj
+    suspend fun getTariffs(): Page<Tariff>
 
     @GET("duobtms/products/all")
     suspend fun getProducts(): List<Product>

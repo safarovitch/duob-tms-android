@@ -53,7 +53,7 @@ fun MainContainer(viewModel: BaseViewModel) {
                     ) {
                         NavGraph(
                             navController = navController,
-                            scaffoldState = scaffoldState
+                            scaffoldState = scaffoldState,
                         )
                     }
                 } else {

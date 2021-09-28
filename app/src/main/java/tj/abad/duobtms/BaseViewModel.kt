@@ -30,6 +30,8 @@ open class BaseViewModel @Inject constructor(
     val _userData = MutableLiveData<User>()
     val userData: LiveData<User> = _userData
 
+    //TODO вывести isLoggedIn в отдельный ViewModel и injected по необходимости в скрины
+    //TODO перейти из LiveData в State
     init {
 //        runBlocking(Dispatchers.IO) {
 //            _isLoggedIn.postValue(dataStoreManager.isUserLoggedIn.first())

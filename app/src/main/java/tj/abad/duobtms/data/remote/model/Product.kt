@@ -12,3 +12,8 @@ data class Product(
 data class ProductObj(
     val content: List<Product>
 )
+// это нужно для объеденения всех пейджинейшнов
+
+data class Page<T> (
+    val content: List<T>
+        )
