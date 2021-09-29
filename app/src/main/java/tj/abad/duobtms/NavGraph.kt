@@ -36,7 +36,8 @@ fun NavGraph(
         composable(MainDestinations.INCOME_ROUTE) {
             IncomePage(
                 viewModel = hiltViewModel(),
-                onBackPressed = actions.upPress
+                onBackPressed = actions.upPress,
+                tedt = hiltViewModel()
             )
         }
 //        composable(MainDestinations.INTERESTS_ROUTE) {

@@ -4,13 +4,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.hilt.navigation.compose.hiltViewModel
 import timber.log.Timber
+import tj.abad.duobtms.ui.income.list.IncomeListViewModel
 
 @Composable
 fun IncomePage(
     viewModel: IncomeViewModel,
+    tedt: IncomeListViewModel,
     onBackPressed: () -> Unit
 ) {
-//    viewModel.getAllWarehouses()
+    tedt.getAllWarehousesFromDb()
 //    viewModel.getAllClients()
 ////    viewModel.getAllProviders()
 //    viewModel.getAllCargoTypes()

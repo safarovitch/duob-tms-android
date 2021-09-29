@@ -9,6 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.runBlocking
 import timber.log.Timber
 import tj.abad.duobtms.R
@@ -42,20 +43,10 @@ open class IncomeRepository(
         WorkManager.getInstance(context).enqueue(x)
     }
 
-    fun getClients() {
-        runBlocking(Dispatchers.IO) {
-            try {
-                val clients = api.getClients(1L).content
-//                clients.forEach { _ ->
-                    db.clientDao().insertAll(clients.map { it.toEntity() })
-                    print("YOHUUUU")
-//                }
-            } catch (e: Exception) {
-
-            }
-
-        }
-    }
+//    fun getClients() {
+//        val x = api.getClients(1L)
+//        db.clientDao().insertAll(x.content.map { it.toEntity() })
+//    }
 
     private fun getIncomeCargo(result: List<Answer<*>>): IncomeCargo {
         val incomeCargoId = UUID.randomUUID().toString()
@@ -99,16 +90,11 @@ open class IncomeRepository(
         )
     }
 
-    fun getWarehouseList(): Flow<WarehouseObj> = flow {
-        emit(api.getWarehouses())
+    fun getClients(): Flow<Page<Client>> = flow {
+        emit(api.getClients(1L))
+    }.onEach { clients ->
+        db.clientDao().insertAll(clients.content.map { it.toEntity() })
     }
-//        .onEach {
-//        it.content.forEach {
-//            v ->
-//            val x  = v
-//
-//        db.warehouseDao().insert(v.toWarehouseEntity()) } }
-
 //    private var _warehousesList = MutableStateFlow<List<Warehouse>>(listOf())
 
     fun getClientList(): List<Client> {

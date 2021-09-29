@@ -8,7 +8,10 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.*
 import dagger.hilt.android.AndroidEntryPoint
+import tj.abad.duobtms.data.remote.api.IncomeApi
+import tj.abad.duobtms.data.repository.IncomeRepository
 import tj.abad.duobtms.ui.MainContainer
+import tj.abad.duobtms.ui.income.list.IncomeListViewModel
 import tj.abad.duobtms.work.workers.ConstantsWorker
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -22,9 +25,10 @@ class MainActivity : ComponentActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContent {
             MainContainer(viewModel = hiltViewModel())
-//            val c = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).setRequiresBatteryNotLow(true).build()
-//            val request = OneTimeWorkRequestBuilder<ConstantsWorker>().setConstraints(c).build()
-//            WorkManager.getInstance(this).enqueue(request)
+            val c = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
+                .setRequiresBatteryNotLow(true).build()
+            val request = OneTimeWorkRequestBuilder<ConstantsWorker>().setConstraints(c).build()
+            WorkManager.getInstance(this).enqueue(request)
 
         }
     }

@@ -27,31 +27,32 @@ class IncomeListViewModel @Inject constructor(
 //    syncRepository: SyncRepository
 ) : BaseViewModel(dataStoreManager) {
 
-    init {
-        getAllWarehouses()
-    }
+//    init {
+//        getAllWarehousesFromDb()
+//    }
 
     private val _warehouseList = MutableLiveData<List<Warehouse>>()
     val warehouseList: LiveData<List<Warehouse>> = _warehouseList
 
-    fun getAllWarehouses() {
-        incomeRepository.getWarehouseList()
-            .onEach {
-                _warehouseList.postValue(it.content)
-                Timber.d("88888888888888888888888888888888888888888888888888888888")
-                Timber.d(it.toString())
-
-            }
-            .flowOn(Dispatchers.IO)
-            .catch { e ->
-                e.printStackTrace()
-                Timber.d("RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR")
-            }
-            .launchIn(viewModelScope)
-    }
+//    fun getAllWarehouses() {
+//        incomeRepository.getWarehouseList()
+//            .onEach {
+//                _warehouseList.postValue(it.content)
+//                Timber.d("88888888888888888888888888888888888888888888888888888888")
+//                Timber.d(it.toString())
+//
+//            }
+//            .flowOn(Dispatchers.IO)
+//            .catch { e ->
+//                e.printStackTrace()
+//                Timber.d("RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR")
+//            }
+//            .launchIn(viewModelScope)
+//    }
 
     fun getAllWarehousesFromDb() {
-        incomeRepository.getWarehouseListFromDB()
+       val clients = incomeRepository.getClientList()
+        print(clients)
 //            .onEach { _warehouseList.postValue(it) }
 //            .flowOn(Dispatchers.IO)
 //            .catch { e -> e.printStackTrace() }

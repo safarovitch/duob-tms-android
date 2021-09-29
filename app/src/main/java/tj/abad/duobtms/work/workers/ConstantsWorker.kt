@@ -5,6 +5,8 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.*
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.runBlocking
 import tj.abad.duobtms.data.repository.IncomeRepository
 import tj.abad.duobtms.work.Work
 
@@ -16,7 +18,12 @@ class ConstantsWorker @AssistedInject constructor(
 ) : Worker(context, workerParameters) {
 
     override fun doWork(): Result {
-//        incomeRepository.getClients()
+
+            val clients = incomeRepository.getClients().onEach { it ->
+                it.content.forEach { println(it) }
+            }
+            val c = incomeRepository.getClientList()
+            print(c)
 //        val constraint = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
 //            .setRequiresBatteryNotLow(true).build()
 //        val newWork = OneTimeWorkRequestBuilder<ConstantsWorker>().setConstraints(constraint).build()
