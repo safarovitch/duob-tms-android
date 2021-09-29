@@ -135,5 +135,5 @@ dependencies {
 
     //scanner and printer sdk
     implementation files('libs/ScanSDK5.0.jar')
-//    implementation files('libs/PosPrinterSDK.jar')
+    implementation files('libs/PosPrinterSDK.jar')
 }

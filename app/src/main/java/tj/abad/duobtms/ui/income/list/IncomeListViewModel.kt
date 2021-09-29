@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import net.posprinter.posprinterface.TaskCallback
 import timber.log.Timber
 import tj.abad.duobtms.data.remote.model.Warehouse
 import tj.abad.duobtms.data.repository.IncomeRepository
@@ -22,7 +23,7 @@ import javax.inject.Inject
 class IncomeListViewModel @Inject constructor(
     private val incomeRepository: IncomeRepository,
     private val barcodeManager: BarcodeManager,
-//    private val binder: PrinterBtBinder
+    private val binder: PrinterBtBinder
 ) : ViewModel() {
 
     init {
@@ -64,21 +65,16 @@ class IncomeListViewModel @Inject constructor(
     }
 
     fun printBinder() {
-//        Timber.d(binder.myBinder?.btAvailableDevice.toString())
-    }
-
-    private val _isLoggedIn = MutableLiveData<Boolean>()
-    val isLoggedIn: LiveData<Boolean> = _isLoggedIn
-
-
-
-//    fun checkForLoggedIn() {
-//        viewModelScope.launch {
-//            dataStoreManager.readValue(booleanPreferencesKey(DataStoreManager.IS_USER_LOGGED_IN)) {
-//                _isLoggedIn.postValue(this)
-//
-//
+//        binder.myBinder.ConnectBtPort("2D", object: TaskCallback {
+//            override fun OnSucceed() {
+//                TODO("Not yet implemented")
 //            }
-//        }
-//    }
+//
+//            override fun OnFailed() {
+//                TODO("Not yet implemented")
+//            }
+//
+//        })
+
+    }
 }
