@@ -40,8 +40,8 @@ data class CustomsCodeEntity(
             description,
             unit,
             null,
-            createdDate.toString(),
-            updatedDate.toString()
+            createdDate,
+            updatedDate
         )
     }
 }

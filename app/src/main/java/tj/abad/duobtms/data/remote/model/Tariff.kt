@@ -1,5 +1,7 @@
 package tj.abad.duobtms.data.remote.model
 
+import java.util.*
+
 class Tariff(
     id: Long,
     val name: String,
@@ -22,8 +24,8 @@ class Tariff(
     val warehouseId: Long,
     val cargoTypeDto: CargoType?,
     val warehouseDto: Warehouse?,
-    createdDate: String?,
-    updatedDate: String?
+    createdDate: Date?,
+    updatedDate: Date?
 ) : AbstractModel(id = id, createdDate = createdDate, updatedDate = updatedDate)
 
 data class TariffObj(

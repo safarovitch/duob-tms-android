@@ -1,9 +1,6 @@
 package tj.abad.duobtms.data.remote.api
 
-import retrofit2.http.Body
-import retrofit2.http.GET
-import retrofit2.http.POST
-import retrofit2.http.Path
+import retrofit2.http.*
 import tj.abad.duobtms.data.remote.model.*
 
 interface  IncomeApi {
@@ -11,8 +8,8 @@ interface  IncomeApi {
     @GET("duobtms/warehouses")
     suspend fun getWarehouses(): WarehouseObj
 
-    @GET("duobtms/clients")
-    suspend fun getClients(): ClientObj
+    @GET("duobtms/sync/clients")
+    suspend fun getClients(@Query("lastPoint") lastPoint: Long): Page<Client>
 
     @GET("duobtms/cargos-types")
     suspend fun getCargoTypes(): CargoTypeObj

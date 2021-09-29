@@ -3,46 +3,29 @@ package tj.abad.duobtms
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.viewModels
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.Button
-import androidx.compose.material.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.google.accompanist.insets.ProvideWindowInsets
+import androidx.hilt.work.HiltWorkerFactory
+import androidx.work.*
 import dagger.hilt.android.AndroidEntryPoint
-import timber.log.Timber
-import tj.abad.duobtms.data.remote.model.Warehouse
 import tj.abad.duobtms.ui.MainContainer
-import tj.abad.duobtms.ui.login.LoginPage
-import tj.abad.duobtms.ui.theme.DuobTMSTheme
-import tj.abad.duobtms.utils.LocalBackDispatcher
-import androidx.lifecycle.ViewModelProvider
-import androidx.work.OneTimeWorkRequest
-import androidx.work.WorkManager
-import androidx.work.WorkRequest
-import tj.abad.duobtms.work.Work
 import tj.abad.duobtms.work.workers.ConstantsWorker
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
 
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContent {
             MainContainer(viewModel = hiltViewModel())
-            val x = OneTimeWorkRequest.Builder(ConstantsWorker::class.java).build()
-            WorkManager.getInstance(this).enqueue(x)
+//            val c = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).setRequiresBatteryNotLow(true).build()
+//            val request = OneTimeWorkRequestBuilder<ConstantsWorker>().setConstraints(c).build()
+//            WorkManager.getInstance(this).enqueue(request)
+
         }
     }
 }

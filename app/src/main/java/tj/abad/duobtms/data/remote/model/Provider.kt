@@ -1,5 +1,7 @@
 package tj.abad.duobtms.data.remote.model
 
+import java.util.*
+
 
 class Provider(
     id: Long,
@@ -7,8 +9,8 @@ class Provider(
     val address: String? = null,
     val code: String? = null,
     val phoneNumber: String? = null,
-    createdDate: String?,
-    updatedDate: String?
+    createdDate: Date?,
+    updatedDate: Date?
 ) : AbstractModel(id = id, createdDate = createdDate, updatedDate = updatedDate)
 
 data class ProviderObj(

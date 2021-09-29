@@ -1,16 +1,18 @@
 package tj.abad.duobtms.data.repository
 
 import android.content.Context
-import androidx.datastore.preferences.preferencesDataStore
-import dagger.hilt.android.qualifiers.ApplicationContext
+import androidx.work.Constraints
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.runBlocking
 import timber.log.Timber
 import tj.abad.duobtms.R
 import tj.abad.duobtms.data.local.db.AppDatabase
-import tj.abad.duobtms.data.local.model.CargoEntity
-import tj.abad.duobtms.data.local.model.IncomeCargoWithCargos
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.remote.api.IncomeApi
 import tj.abad.duobtms.data.remote.model.*
@@ -18,18 +20,41 @@ import tj.abad.duobtms.ui.income.survey.Answer
 import tj.abad.duobtms.ui.income.survey.Question
 import tj.abad.duobtms.ui.income.survey.Survey
 import tj.abad.duobtms.ui.income.survey.SurveyResult
+import tj.abad.duobtms.work.workers.ConstantsWorker
 import java.util.*
-import kotlin.coroutines.coroutineContext
-import kotlin.math.absoluteValue
 
-open class IncomeRepository(private val api: IncomeApi, private val db: AppDatabase, val dataStoreManager: DataStoreManager) {
+open class IncomeRepository(
+    private val api: IncomeApi,
+    private val db: AppDatabase,
+    val dataStoreManager: DataStoreManager,
+    val context: Context
+) {
     private var warehousesList: List<Warehouse> = listOf()
 
     fun postIncomeCargo(result: List<Answer<*>>) {
         val incomeCargo = getIncomeCargo(result)
         val cargosEntity = incomeCargo.cargoDtos.map { it.toEntity() }
         val incomeCargoEntity = incomeCargo.toEntity()
-        db.incomeCargoWithCargosDao().insert(IncomeCargoWithCargos(cargo = cargosEntity, incomeCargoEntity = incomeCargoEntity))
+        db.incomeCargoWithCargosDao().insert(incomeCargoEntity)
+        val c = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
+            .setRequiresBatteryNotLow(true).build()
+        val x = OneTimeWorkRequestBuilder<ConstantsWorker>().setConstraints(c).build()
+        WorkManager.getInstance(context).enqueue(x)
+    }
+
+    fun getClients() {
+        runBlocking(Dispatchers.IO) {
+            try {
+                val clients = api.getClients(1L).content
+//                clients.forEach { _ ->
+                    db.clientDao().insertAll(clients.map { it.toEntity() })
+                    print("YOHUUUU")
+//                }
+            } catch (e: Exception) {
+
+            }
+
+        }
     }
 
     private fun getIncomeCargo(result: List<Answer<*>>): IncomeCargo {
@@ -37,7 +62,7 @@ open class IncomeRepository(private val api: IncomeApi, private val db: AppDatab
         val dimensions = (result[7] as Answer.Dimensions).answer
         Timber.d(result.toString())
         val userId = runBlocking(Dispatchers.IO) {
-             dataStoreManager.userId.first()
+            dataStoreManager.userId.first()
         }
         val calculations = (result[8] as Answer.Calculations).answer
         return IncomeCargo(
@@ -55,13 +80,13 @@ open class IncomeRepository(private val api: IncomeApi, private val db: AppDatab
             priceOneVolume = calculations.priceOneVolume,
             totalVolume = calculations.totalVolume,
             createdBy = userId,
-            productId = (result[5] as Answer.ProductAnswer).answer.id,
-            customCodeId = (result[6] as Answer.CustomsCodeAnswer).answer.id,
-            warehouseId = (result[0] as Answer.WarehouseAnswer).answer.id,
-            clientId = (result[1] as Answer.ClientAnswer).answer.id,
-            providerId = (result[2] as Answer.ProviderAnswer).answer.id,
-            cargoTypeId = (result[3] as Answer.CargoTypeAnswer).answer.id,
-            tariffId = (result[4] as Answer.TariffAnswer).answer.id,
+            productId = (result[5] as Answer.ProductAnswer).answer.id!!,
+            customCodeId = (result[6] as Answer.CustomsCodeAnswer).answer.id!!,
+            warehouseId = (result[0] as Answer.WarehouseAnswer).answer.id!!,
+            clientId = (result[1] as Answer.ClientAnswer).answer.id!!,
+            providerId = (result[2] as Answer.ProviderAnswer).answer.id!!,
+            cargoTypeId = (result[3] as Answer.CargoTypeAnswer).answer.id!!,
+            tariffId = (result[4] as Answer.TariffAnswer).answer.id!!,
             cargoDtos = listOf(
                 Cargo(
                     id = UUID.randomUUID().toString(),

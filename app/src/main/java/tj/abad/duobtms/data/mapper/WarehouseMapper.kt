@@ -10,9 +10,9 @@ fun WarehouseEntity.toWarehouse() = Warehouse(
     createdDate = createdDate
 )
 
-fun Warehouse.toWarehouseEntity() = WarehouseEntity(
-    id = id,
-    name = name,
-    createdDate = createdDate,
-    updatedDate = updatedDate
-)
+//fun Warehouse.toWarehouseEntity() = WarehouseEntity(
+//    id = id,
+//    name = name,
+//    createdDate = createdDate,
+//    updatedDate = updatedDate
+//)

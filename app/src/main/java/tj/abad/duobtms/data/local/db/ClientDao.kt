@@ -9,6 +9,9 @@ interface ClientDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insert(entity: ClientEntity): Long
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun insertAll(entities: List<ClientEntity>): Void
+
     @Query("SELECT * FROM ${ClientEntity.TABLE_NAME}")
     fun getAll(): List<ClientEntity>
 

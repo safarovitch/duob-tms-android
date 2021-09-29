@@ -103,16 +103,16 @@ class IncomeViewModel @Inject constructor(
     fun postIncomeCargo() {
         _isLoading.value = true
         incomeRepository.postIncomeCargo(result.value!!)
-            .flowOn(Dispatchers.IO)
-            .onEach {
-                Timber.d("URAAAAAAAAAAA")
-                _isLoading.value = false
-                _moveToIncomeList.value = true
-            }
-            .catch { e ->
-                e.printStackTrace()
-            }
-            .launchIn(viewModelScope)
+//            .flowOn(Dispatchers.IO)
+//            .onEach {
+//                Timber.d("URAAAAAAAAAAA")
+//                _isLoading.value = false
+//                _moveToIncomeList.value = true
+//            }
+//            .catch { e ->
+//                e.printStackTrace()
+//            }
+//            .launchIn(viewModelScope)
     }
 
 //    fun onDatePicked(questionId: Int, pickerSelection: Long?) {

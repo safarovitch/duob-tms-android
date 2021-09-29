@@ -11,8 +11,8 @@ import java.util.*
 @Immutable
 @Entity(tableName = TABLE_NAME, indices = [(Index(value = ["id"], unique = true))])
 data class ClientEntity(
-    @PrimaryKey
-    val id: Long,
+    @PrimaryKey(autoGenerate = true)
+    val id: Long? = null,
     val name: String,
     val username: String,
     val code: String,
@@ -20,8 +20,8 @@ data class ClientEntity(
     val address: String? = null,
     val amount: Double,
     val balance: Double,
-    val createdDate: Date,
-    val updatedDate: Date
+    val createdDate: Date?,
+    val updatedDate: Date?
 ) {
     companion object {
         const val TABLE_NAME = "clients"
@@ -37,8 +37,8 @@ data class ClientEntity(
             address,
             amount,
             balance,
-            createdDate.toString(),
-            updatedDate.toString()
+            createdDate,
+            updatedDate
         )
     }
 }

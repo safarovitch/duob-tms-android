@@ -39,7 +39,7 @@ data class TariffEntity(
     fun toDto(): Tariff {
         return Tariff(
             id, name, bottomDiscount, bottomMassInCube, cubedPrice, description, kgNegotiatedPrice, kgNormInCube, kgPrice, maxRoadCube, maxRoadMass, maxRoadMassInCube,
-            middleDiscount, middleMassInCube, topMassInCube, totalCube, totalMass, cargoTypeId, warehouseId, null, null, createdDate.toString(), updatedDate.toString()
+            middleDiscount, middleMassInCube, topMassInCube, totalCube, totalMass, cargoTypeId, warehouseId, null, null, createdDate, updatedDate
         )
     }
 }

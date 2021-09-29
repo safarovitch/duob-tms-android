@@ -1,9 +1,11 @@
 
 package tj.abad.duobtms.app.inject
 
+import android.content.Context
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import tj.abad.duobtms.data.local.db.AppDatabase
 import tj.abad.duobtms.data.local.store.DataStoreManager
@@ -25,7 +27,7 @@ object RepositoryModule {
 
     @Provides
     @Singleton
-    fun provideIncomeRepository(api: IncomeApi, db: AppDatabase, dsm: DataStoreManager): IncomeRepository = IncomeRepository(api, db, dsm)
+    fun provideIncomeRepository(api: IncomeApi, db: AppDatabase, dsm: DataStoreManager, @ApplicationContext cnt: Context): IncomeRepository = IncomeRepository(api, db, dsm,cnt)
 
 //    @Provides
 //    @Singleton

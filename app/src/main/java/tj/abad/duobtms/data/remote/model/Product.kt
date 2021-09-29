@@ -5,8 +5,8 @@ import java.util.*
 class Product(
     id: Long,
     val name: String,
-    createdDate: String?,
-    updatedDate: String?
+    createdDate: Date?,
+    updatedDate: Date?
 ) : AbstractModel(id = id, createdDate = createdDate, updatedDate = updatedDate)
 
 data class ProductObj(

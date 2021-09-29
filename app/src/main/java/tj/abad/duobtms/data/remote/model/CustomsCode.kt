@@ -1,5 +1,7 @@
 package tj.abad.duobtms.data.remote.model
 
+import java.util.*
+
 class CustomsCode(
     id: Long,
     val productId: Long,
@@ -11,8 +13,8 @@ class CustomsCode(
     val description: String,
     val unit: String,
     val productDto: Product?,
-    createdDate: String?,
-    updatedDate: String?
+    createdDate: Date?,
+    updatedDate: Date?
 ) : AbstractModel(id = id, createdDate = createdDate, updatedDate = updatedDate)
 
 data class CustomsCodeObj(

@@ -10,13 +10,13 @@ fun IncomePage(
     viewModel: IncomeViewModel,
     onBackPressed: () -> Unit
 ) {
-    viewModel.getAllWarehouses()
-    viewModel.getAllClients()
-//    viewModel.getAllProviders()
-    viewModel.getAllCargoTypes()
-    viewModel.getAllTariffs()
-    viewModel.getAllProducts()
-    viewModel.getAllCustomsCodes()
+//    viewModel.getAllWarehouses()
+//    viewModel.getAllClients()
+////    viewModel.getAllProviders()
+//    viewModel.getAllCargoTypes()
+//    viewModel.getAllTariffs()
+//    viewModel.getAllProducts()
+//    viewModel.getAllCustomsCodes()
     viewModel.uiState.observeAsState().value?.let { surveyState ->
         when (surveyState) {
             is SurveyState.Questions -> SurveyQuestionsScreen(

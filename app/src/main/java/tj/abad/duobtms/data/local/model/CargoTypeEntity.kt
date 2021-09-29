@@ -32,8 +32,8 @@ data class CargoTypeEntity(
             discount,
             manualPrice,
             negotiatedPrice,
-            createdDate.toString(),
-            updatedDate.toString()
+            createdDate,
+            updatedDate
         )
     }
 }

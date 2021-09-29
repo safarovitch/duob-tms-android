@@ -29,7 +29,7 @@ fun SingleChoiceCustomsCode(
     val selected = answer?.answer
 
     val (selectedOption, onOptionSelected) = remember(answer) { mutableStateOf(selected) }
-    val (filteredOptions) = remember { mutableStateOf(options?.filter { v -> v.productDto.id == (result?.get(5) as Answer.ProductAnswer).answer.id }) }
+    val (filteredOptions) = remember { mutableStateOf(options?.filter { v -> v.productDto!!.id == (result?.get(5) as Answer.ProductAnswer).answer.id }) }
 
     Column(modifier = modifier) {
         filteredOptions?.forEach { text ->

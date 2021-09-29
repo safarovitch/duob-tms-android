@@ -31,8 +31,8 @@ data class ProviderEntity(
             address,
             code,
             phoneNumber,
-            createdDate.toString(),
-            updatedDate.toString()
+            createdDate,
+            updatedDate
         )
     }
 }

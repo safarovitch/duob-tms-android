@@ -22,6 +22,6 @@ data class ProductEntity(
     }
 
     fun toDto(): Product {
-        return Product(id,name,createdDate.toString(),updatedDate.toString())
+        return Product(id,name,createdDate,updatedDate)
     }
 }
