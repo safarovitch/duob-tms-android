@@ -7,6 +7,7 @@ import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import tj.abad.duobtms.data.repository.IncomeRepository
+import tj.abad.duobtms.work.Work
 
 @HiltWorker
 class SyncConstantsWorker @AssistedInject constructor(
