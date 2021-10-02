@@ -69,7 +69,7 @@ object NetworkModule {
         Retrofit.Builder()
             .client(okHttpClient)
             .addConverterFactory(GsonConverterFactory.create())
-            .baseUrl("http://109.74.73.69:8085/")
+            .baseUrl("http://192.168.1.225:8085/") //TODO add baseURL - duobtms/
 
     @Provides
     @Singleton

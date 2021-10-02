@@ -10,6 +10,8 @@
     <string name="close">Закрыт</string>
     <string name="question_count">\u00A0из %d</string>
 
+    <string name="none_ble_device">Нет доступных устройств</string>
+
     //income questions
     <string name="choose_warehouse">Выберите филиал</string>
     <string name="survey_result">Congratulations, you are %s</string>

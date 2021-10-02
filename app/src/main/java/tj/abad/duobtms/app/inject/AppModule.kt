@@ -2,7 +2,7 @@ package tj.abad.duobtms.app.inject
 
 import android.content.Context
 import androidx.room.Room
-//import androidx.room.Room
+import com.android.decode.BarcodeManager
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -10,6 +10,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import tj.abad.duobtms.data.local.db.*
 import tj.abad.duobtms.data.local.store.DataStoreManager
+import tj.abad.duobtms.device.PrinterBtBinder
 import javax.inject.Singleton
 
 @Module
@@ -56,5 +57,13 @@ object AppModule {
     @Provides
     @Singleton
     fun provideDataStoreManager(@ApplicationContext context: Context): DataStoreManager = DataStoreManager(context)
+
+    @Provides
+    @Singleton
+    fun provideBarcodeManager(): BarcodeManager = BarcodeManager()
+
+    @Provides
+    @Singleton
+    fun providePrinterBtBinder(@ApplicationContext context: Context): PrinterBtBinder = PrinterBtBinder(context)
 
 }
