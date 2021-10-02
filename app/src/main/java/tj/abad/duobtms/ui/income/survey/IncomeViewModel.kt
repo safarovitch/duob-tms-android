@@ -42,7 +42,7 @@ class IncomeViewModel @Inject constructor(
     val _manualPrice = MutableLiveData<String>()
     val manualPrice: LiveData<String> = _manualPrice
 
-    private val _warehouseList = MutableLiveData(incomeRepository.getWarehouseListFromDB())
+    private val _warehouseList = MutableLiveData(incomeRepository.getWarehouseList())
     val warehouseList: LiveData<List<Warehouse>> = _warehouseList
 
     private val _clientList = MutableLiveData(incomeRepository.getClientList())

@@ -10,6 +10,9 @@ interface ProviderDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insert(entity: ProviderEntity): Long
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun insertAll(entities: List<ProviderEntity>): Void
+
     @Query("SELECT * FROM ${ProviderEntity.TABLE_NAME}")
     fun getAll(): List<ProviderEntity>
 

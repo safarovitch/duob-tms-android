@@ -1,9 +1,10 @@
 package tj.abad.duobtms.data.remote.model
 
+import tj.abad.duobtms.data.local.model.TariffEntity
 import java.util.*
 
 class Tariff(
-    id: Long,
+    id: Long?,
     val name: String,
     val bottomDiscount: Double,
     val bottomMassInCube: Double,
@@ -26,8 +27,30 @@ class Tariff(
     val warehouseDto: Warehouse?,
     createdDate: Date?,
     updatedDate: Date?
-) : AbstractModel(id = id, createdDate = createdDate, updatedDate = updatedDate)
-
-data class TariffObj(
-    val content: List<Tariff>
-)
+) : AbstractModel(id = id, createdDate = createdDate, updatedDate = updatedDate) {
+    fun toEntity(): TariffEntity {
+        return TariffEntity(
+            id,
+            name,
+            bottomDiscount,
+            bottomMassInCube,
+            cubedPrice,
+            description,
+            kgNegotiatedPrice,
+            kgNormInCube,
+            kgPrice,
+            maxRoadCube,
+            maxRoadMass,
+            maxRoadMassInCube,
+            middleDiscount,
+            middleMassInCube,
+            topMassInCube,
+            totalCube,
+            totalMass,
+            cargoTypeId,
+            warehouseId,
+            createdDate,
+            updatedDate
+        )
+    }
+}

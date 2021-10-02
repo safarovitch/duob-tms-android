@@ -10,6 +10,9 @@ interface WarehouseDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insert(entity: WarehouseEntity): Long
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun insertAll(entities: List<WarehouseEntity>): Void
+
     @Query("SELECT * FROM ${WarehouseEntity.TABLE_NAME}")
     fun getAll(): List<WarehouseEntity>
 

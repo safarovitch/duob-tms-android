@@ -11,6 +11,9 @@ interface EmployeeDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insert(entity: EmployeeEntity): Long
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun insertAll(entities: List<EmployeeEntity>): Void
+
     @Query("SELECT * FROM ${EmployeeEntity.TABLE_NAME}")
     fun getAll(): Flow<List<EmployeeEntity>>
 

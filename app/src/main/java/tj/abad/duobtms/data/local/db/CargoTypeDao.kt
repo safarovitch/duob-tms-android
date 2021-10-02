@@ -10,6 +10,9 @@ interface CargoTypeDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insert(entity: CargoTypeEntity): Long
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun insertAll(entities: List<CargoTypeEntity>): Void
+
     @Query("SELECT * FROM ${CargoTypeEntity.TABLE_NAME}")
     fun getAll(): List<CargoTypeEntity>
 

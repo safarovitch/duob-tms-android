@@ -10,7 +10,7 @@ import java.util.*
 @Entity(tableName = TABLE_NAME, indices = [(Index(value = ["id"], unique = true))])
 data class TariffEntity(
     @PrimaryKey
-    val id: Long,
+    val id: Long? = null,
     val name: String,
     val bottomDiscount: Double,
     val bottomMassInCube: Double,
@@ -29,8 +29,8 @@ data class TariffEntity(
     val totalMass: Double,
     val cargoTypeId: Long,
     val warehouseId: Long,
-    val createdDate: Date,
-    val updatedDate: Date
+    val createdDate: Date?,
+    val updatedDate: Date?
 ) {
     companion object {
         const val TABLE_NAME = "tariffs"

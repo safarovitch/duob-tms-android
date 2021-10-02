@@ -6,21 +6,22 @@ import androidx.work.*
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import tj.abad.duobtms.data.repository.IncomeRepository
-import tj.abad.duobtms.work.Work
+import java.util.concurrent.TimeUnit
 
 @HiltWorker
-class ConstantsWorker @AssistedInject constructor(
+class SyncIncomeFromServerToLocalWorker @AssistedInject constructor(
     @Assisted val context: Context,
     @Assisted workerParameters: WorkerParameters,
     val incomeRepository: IncomeRepository
 ) : Worker(context, workerParameters) {
 
     override fun doWork(): Result {
-//        incomeRepository.getClients()
-//        val constraint = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
-//            .setRequiresBatteryNotLow(true).build()
-//        val newWork = OneTimeWorkRequestBuilder<ConstantsWorker>().setConstraints(constraint).build()
-//        WorkManager.getInstance(context).enqueue(newWork)
+        incomeRepository.syncIncomeFromServerToLocal()
+
+        val constraint = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
+            .setRequiresBatteryNotLow(true).build()
+        val newWork = OneTimeWorkRequestBuilder<SyncIncomeFromServerToLocalWorker>().setConstraints(constraint).setInitialDelay(5, TimeUnit.SECONDS).build()
+        WorkManager.getInstance(context).enqueue(newWork)
         return Result.success()
     }
 

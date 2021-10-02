@@ -1,9 +1,10 @@
 package tj.abad.duobtms.data.remote.model
 
+import tj.abad.duobtms.data.local.model.CustomsCodeEntity
 import java.util.*
 
 class CustomsCode(
-    id: Long,
+    id: Long?,
     val productId: Long,
     val code: String,
     val price: Double,
@@ -15,8 +16,20 @@ class CustomsCode(
     val productDto: Product?,
     createdDate: Date?,
     updatedDate: Date?
-) : AbstractModel(id = id, createdDate = createdDate, updatedDate = updatedDate)
-
-data class CustomsCodeObj(
-    val content: List<CustomsCode>
-)
+) : AbstractModel(id = id, createdDate = createdDate, updatedDate = updatedDate) {
+    fun toEntity(): CustomsCodeEntity {
+        return CustomsCodeEntity(
+            id = id,
+            productId = productId,
+            code = code,
+            price = price,
+            baseRate = baseRate,
+            vat = vat,
+            totalRate = totalRate,
+            description = description,
+            unit = unit,
+            createdDate = createdDate,
+            updatedDate = updatedDate
+        )
+    }
+}

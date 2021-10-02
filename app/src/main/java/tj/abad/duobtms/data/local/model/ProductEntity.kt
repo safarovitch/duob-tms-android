@@ -12,10 +12,10 @@ import java.util.*
 @Entity(tableName = TABLE_NAME, indices = [(Index(value = ["id"], unique = true))])
 data class ProductEntity(
     @PrimaryKey
-    val id: Long,
+    val id: Long? = null,
     val name: String,
-    val createdDate: Date,
-    val updatedDate: Date
+    val createdDate: Date?,
+    val updatedDate: Date?
 ) {
     companion object {
         const val TABLE_NAME = "products"

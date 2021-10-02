@@ -9,6 +9,9 @@ interface ProductDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insert(entity: ProductEntity): Long
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun insertAll(entities: List<ProductEntity>): Void
+
     @Query("SELECT * FROM ${ProductEntity.TABLE_NAME}")
     fun getAll(): List<ProductEntity>
 

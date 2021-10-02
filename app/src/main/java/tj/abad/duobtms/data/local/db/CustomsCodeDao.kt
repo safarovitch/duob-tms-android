@@ -10,6 +10,9 @@ interface CustomsCodeDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insert(entity: CustomsCodeEntity): Long
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun insertAll(entities: List<CustomsCodeEntity>): Void
+
     @Query("SELECT * FROM ${CustomsCodeEntity.TABLE_NAME}")
     fun getAll(): List<CustomsCodeEntity>
 

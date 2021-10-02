@@ -18,7 +18,7 @@ class Client(
 ) : AbstractModel(id = id, createdDate = createdDate, updatedDate = updatedDate) {
     fun toEntity(): ClientEntity {
         return ClientEntity(
-            id = null, name = name, username = username, code = code, phoneNumber = phoneNumber, address = address,
+            id = id, name = name, username = username, code = code, phoneNumber = phoneNumber, address = address,
             amount = amount,balance = balance, createdDate = createdDate,  updatedDate = updatedDate
                 )
     }

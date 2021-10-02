@@ -2,9 +2,10 @@ package tj.abad.duobtms.data.remote.model
 
 import tj.abad.duobtms.data.local.model.CargoEntity
 import tj.abad.duobtms.data.local.model.IncomeCargoEntity
+import java.util.*
 
 data class IncomeCargo(
-    val id: String,
+    var id: String?,
     val weightCargo: Double,
     val lengthCargo: Double,
     val widthCargo: Double,
@@ -25,7 +26,9 @@ data class IncomeCargo(
     val providerId: Long,
     val cargoTypeId: Long,
     val tariffId: Long,
-    val cargoDtos: List<Cargo>
+    var cargoDtos: List<Cargo> = listOf(),
+    val createdDate: Date = Date(),
+    val updatedDate: Date = Date()
 ) {
     fun toEntity(): IncomeCargoEntity {
         return IncomeCargoEntity(
@@ -61,6 +64,7 @@ data class Cargo(
 ) {
     fun toEntity(): CargoEntity {
         return CargoEntity(
+            incomeCargoId = incomeCargoId,
             barcode = barcode,
         )
     }

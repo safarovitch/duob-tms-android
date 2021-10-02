@@ -36,22 +36,22 @@ class IncomeListViewModel @Inject constructor(
 
     fun getAllWarehouses() {
         incomeRepository.getWarehouseList()
-            .onEach {
-                _warehouseList.postValue(it.content)
-                Timber.d("88888888888888888888888888888888888888888888888888888888")
-                Timber.d(it.toString())
-
-            }
-            .flowOn(Dispatchers.IO)
-            .catch { e ->
-                e.printStackTrace()
-                Timber.d("RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR")
-            }
-            .launchIn(viewModelScope)
+//            .onEach {
+//                _warehouseList.postValue(it.content)
+//                Timber.d("88888888888888888888888888888888888888888888888888888888")
+//                Timber.d(it.toString())
+//
+//            }
+//            .flowOn(Dispatchers.IO)
+//            .catch { e ->
+//                e.printStackTrace()
+//                Timber.d("RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR")
+//            }
+//            .launchIn(viewModelScope)
     }
 
     fun getAllWarehousesFromDb() {
-        incomeRepository.getWarehouseListFromDB()
+        incomeRepository.getWarehouseList()
 //            .onEach { _warehouseList.postValue(it) }
 //            .flowOn(Dispatchers.IO)
 //            .catch { e -> e.printStackTrace() }

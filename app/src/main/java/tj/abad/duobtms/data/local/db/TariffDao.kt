@@ -11,6 +11,9 @@ interface TariffDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insert(entity: TariffEntity): Long
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun insertAll(entities: List<TariffEntity>): Void
+
     @Query("SELECT * FROM ${TariffEntity.TABLE_NAME}")
     fun getAll(): List<TariffEntity>
 
