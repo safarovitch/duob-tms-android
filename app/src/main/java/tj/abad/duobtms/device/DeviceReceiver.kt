@@ -19,9 +19,9 @@ import java.util.ArrayList
  * 蓝牙搜索广播监听
  */
 class DeviceReceiver(
-    deviceList: ArrayList<String>
+    deviceList: ArrayList<DeviceModel>
 ) : BroadcastReceiver() {
-    private var deviceList_found = ArrayList<String>()
+    private var deviceList_found = ArrayList<DeviceModel>()
 //    private val adapter: ArrayAdapter<String>
 //    private val listView: ListView
     override fun onReceive(context: Context, intent: Intent) {
@@ -31,8 +31,8 @@ class DeviceReceiver(
             val btd = intent.getParcelableExtra<BluetoothDevice>(BluetoothDevice.EXTRA_DEVICE)
             //搜索没有配对过的蓝牙设备
             if (btd!!.bondState != BluetoothDevice.BOND_BONDED) {
-                if (!deviceList_found.contains("""${btd.name}${btd.address}""".trimIndent())) {
-                    deviceList_found.add("""${btd.name}${btd.address}""".trimIndent())
+                if (!deviceList_found.contains(DeviceModel(btd.name, btd.address))) {
+                    deviceList_found.add(DeviceModel(btd.name, btd.address))
 
 //                    try {
 //                        adapter.notifyDataSetChanged()
@@ -44,14 +44,14 @@ class DeviceReceiver(
             }
         } else if (BluetoothAdapter.ACTION_DISCOVERY_FINISHED == action) {
             //搜索结束
-            if (deviceList_found.size == 0) {
-                deviceList_found.add(context.getString(R.string.none_ble_device))
-//                try {
-//                    adapter.notifyDataSetChanged()
-//                } catch (e: Exception) {
-//                    e.printStackTrace()
-//                }
-            }
+//            if (deviceList_found.size == 0) {
+//                deviceList_found.add(context.getString(R.string.none_ble_device))
+////                try {
+////                    adapter.notifyDataSetChanged()
+////                } catch (e: Exception) {
+////                    e.printStackTrace()
+////                }
+//            }
         }
     }
 

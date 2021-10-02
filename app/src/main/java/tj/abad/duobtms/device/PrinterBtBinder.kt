@@ -14,6 +14,7 @@ import javax.inject.Inject
 
 class PrinterBtBinder @Inject constructor(@ApplicationContext private val context: Context) {
     lateinit var myBinder: IMyBinder
+    var isConnected: Boolean = false
 
     private var mSerconnection: ServiceConnection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName, service: IBinder) {

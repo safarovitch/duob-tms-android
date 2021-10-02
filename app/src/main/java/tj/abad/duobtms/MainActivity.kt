@@ -10,40 +10,41 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import tj.abad.duobtms.ui.MainContainer
 import android.app.Activity
-import android.app.AlertDialog
 import android.bluetooth.BluetoothDevice
 import android.content.IntentFilter
-import android.view.LayoutInflater
-import android.view.View
-import android.widget.ArrayAdapter
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.ListView
 
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
+import androidx.activity.viewModels
+import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.runtime.livedata.observeAsState
 import timber.log.Timber
+import tj.abad.duobtms.device.DeviceModel
 import tj.abad.duobtms.device.DeviceReceiver
 
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
+    private val baseViewModel: BaseViewModel by viewModels()
     private lateinit var bluetoothAdapter: BluetoothAdapter
     private var btReciever: DeviceReceiver? = null
-    private var btList: ArrayList<String> = arrayListOf()
+    private var btList: ArrayList<DeviceModel> = arrayListOf()
 
+    @ExperimentalMaterialApi
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContent {
-            MainContainer(viewModel = hiltViewModel())
+            MainContainer(
+                viewModel = hiltViewModel(),
+                baseViewModel.btList.observeAsState().value!!,
+                setBluetooth = { setBluetooth() })
         }
-        setBluetooth()
     }
 
     var activityResultLauncher = registerForActivityResult(StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
-            // There are no request codes
+            showBluetoothList()
         }
     }
 
@@ -53,11 +54,11 @@ class MainActivity : ComponentActivity() {
             val intent = Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)
             activityResultLauncher.launch(intent)
         } else {
-            showblueboothlist()
+            showBluetoothList()
         }
     }
 
-    private fun showblueboothlist() {
+    private fun showBluetoothList() {
         if (!bluetoothAdapter.isDiscovering) {
             bluetoothAdapter.startDiscovery()
         }
@@ -67,28 +68,19 @@ class MainActivity : ComponentActivity() {
         val filterEnd = IntentFilter(BluetoothAdapter.ACTION_DISCOVERY_FINISHED)
         registerReceiver(btReciever, filterStart)
         registerReceiver(btReciever, filterEnd)
-//        setDlistener()
-        findAvalibleDevice()
+        findAvailableDevice()
     }
 
-    private fun findAvalibleDevice() {
+    private fun findAvailableDevice() {
         val device = bluetoothAdapter.bondedDevices
         btList.clear()
-        Timber.d(device.toString())
-//        if (device.size > 0) {
-//            val it: Iterator<BluetoothDevice> = device.iterator()
-//            while (it.hasNext()) {
-//                val btd = it.next()
-//                btList.add(
-//                    """
-//                    ${btd.name}
-//                    ${btd.address}
-//                    """.trimIndent()
-//                )
-//            }
-//        } else {
-//            btList.add("No can be matched to use bluetooth")
-//        }
+        Timber.d(device.iterator().next().name)
+        Timber.d(device.iterator().next().address)
+        val btd = device.iterator().next()
+        btList.add(
+            DeviceModel(btd.name, btd.address)
+        )
+        baseViewModel._btList.value = btList
     }
 
 
