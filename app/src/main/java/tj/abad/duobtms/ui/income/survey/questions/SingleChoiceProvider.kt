@@ -44,7 +44,7 @@ fun SingleChoiceProvider(
             value = searchTxt,
             onValueChange = {
                 onSearchTxtChanged(it)
-                onOptionsSearched(options?.filter { v -> v.code.contains(it, true) })
+                onOptionsSearched(options?.filter { v -> v.code?.contains(it, true) ?: false })
             },
             leadingIcon = {
                 Icon(
@@ -59,7 +59,7 @@ fun SingleChoiceProvider(
                 .fillMaxWidth(),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = {
-                onOptionsSearched(options?.filter { v -> v.code.contains(searchTxt, true) })
+                onOptionsSearched(options?.filter { v -> v.code?.contains(searchTxt, true) ?: false })
                 focusMng.clearFocus()
             })
 
@@ -104,7 +104,7 @@ fun SingleChoiceProvider(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = text.code
+                        text = text.code ?: ""
                     )
 
                     RadioButton(

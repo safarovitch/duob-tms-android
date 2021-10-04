@@ -1,101 +1,250 @@
 package tj.abad.duobtms.data.repository
 
-import kotlinx.coroutines.flow.*
-import timber.log.Timber
+import android.content.Context
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.work.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import tj.abad.duobtms.R
 import tj.abad.duobtms.data.local.db.AppDatabase
-import tj.abad.duobtms.data.mapper.toWarehouse
+import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.remote.api.IncomeApi
 import tj.abad.duobtms.data.remote.model.*
-import tj.abad.duobtms.ui.income.survey.*
+import tj.abad.duobtms.ui.income.survey.Answer
+import tj.abad.duobtms.ui.income.survey.Question
+import tj.abad.duobtms.ui.income.survey.Survey
+import tj.abad.duobtms.ui.income.survey.SurveyResult
+import tj.abad.duobtms.work.workers.SyncIncomeFromLocalToServerWorker
 import java.util.*
 
-open class IncomeRepository(private val api: IncomeApi, private val db: AppDatabase) {
-    private var warehousesList: List<Warehouse> = listOf()
+open class IncomeRepository(
+    private val api: IncomeApi,
+    private val db: AppDatabase,
+    val dataStoreManager: DataStoreManager,
+    val context: Context
+) {
 
-    fun postIncomeCargo(result: List<Answer<*>>): Flow<Any> = flow {
-        emit(api.postIncomeCargo(listOf(getIncomeCargo(result))))
+    fun postIncomeCargo(result: List<Answer<*>>) {
+        val incomesCargos = getIncomeCargo(result)
+        incomesCargos.forEach { incomeCargo ->
+            runBlocking(Dispatchers.IO) {
+                val cargosEntity = incomeCargo.cargoDtos.map { it.toEntity() }
+                val incomeCargoEntity = incomeCargo.toEntity()
+
+                val incomeId = db.incomeCargoWithCargosDao()
+                    .insert(incomeCargoEntity = incomeCargoEntity, cargoEntities = cargosEntity)
+
+                val constraint = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
+                    .setRequiresBatteryNotLow(true).build()
+                val inputIncomeId = workDataOf("INCOME_ID" to incomeId)
+                val workRequest = OneTimeWorkRequestBuilder<SyncIncomeFromLocalToServerWorker>()
+                    .setConstraints(constraint).setInputData(inputIncomeId).build()
+                WorkManager.getInstance(context).enqueue(workRequest)
+            }
+        }
     }
 
-    fun getIncomeCargo(result: List<Answer<*>>):IncomeCargo {
-        val incomeCargoId = UUID.randomUUID().toString()
-        val dimensions = (result[7] as Answer.Dimensions).answer
-        Timber.d(result.toString())
-        val calculations = (result[8] as Answer.Calculations).answer
+    fun syncIncomeFromLocalToServer(incomeId: Long) {
+        runBlocking {
+            val income = db.incomeCargoWithCargosDao().getIncomeById(incomeId)
+            val cargoDtos = income.cargo.map { it.toDto() }
+            val incomeDto = income.incomeCargoEntity.toDto()
+            incomeDto.cargoDtos = cargoDtos
+            api.postIncomeCargo(listOf(incomeDto))
+        }
+    }
+
+    fun syncIncomeFromServerToLocal() {
+        runBlocking {
+            val lastPoint = dataStoreManager.incomeLastPoint.first()
+            val income = api.getIncomesCargos(lastPoint)
+
+            income.forEach { incomeCargo ->
+                val cargosEntity = incomeCargo.cargoDtos.map { it.toEntity() }
+                val incomeCargoEntity = incomeCargo.toEntity()
+
+                db.incomeCargoWithCargosDao()
+                    .insert(incomeCargoEntity = incomeCargoEntity, cargoEntities = cargosEntity)
+
+            }
+            dataStoreManager.storeValue(longPreferencesKey("income_last_point"), Date().time)
+        }
+    }
+
+    fun syncConstants() {
+        runBlocking {
+            val lastPoint = dataStoreManager.constantsLastPoint.first()
+            getNewClients(lastPoint)
+            getNewCargoTypes(lastPoint)
+            getNewCustomCodes(lastPoint)
+//            getNewEmployees(lastPoint) //enable if there is need of employee
+            getNewProducts(lastPoint)
+            getNewProviders(lastPoint)
+            getNewTariffs(lastPoint)
+            getNewWarehouses(lastPoint)
+            dataStoreManager.storeValue(longPreferencesKey("constants_last_point"), Date().time)
+        }
+    }
+
+    private fun getNewClients(lastPoint: Long) {
+        runBlocking(Dispatchers.IO) {
+            val clients = api.getClients(lastPoint)
+            db.clientDao().insertAll(clients.map { it.toEntity() })
+        }
+    }
+
+    private fun getNewProviders(lastPoint: Long) {
+        runBlocking(Dispatchers.IO) {
+            val providers = api.getProviders(lastPoint)
+            db.providerDao().insertAll(providers.map { it.toEntity() })
+        }
+    }
+
+    private fun getNewProducts(lastPoint: Long) {
+        runBlocking(Dispatchers.IO) {
+            val products = api.getProducts(lastPoint)
+            db.productDao().insertAll(products.map { it.toEntity() })
+        }
+    }
+
+    private fun getNewWarehouses(lastPoint: Long) {
+        runBlocking(Dispatchers.IO) {
+            val warehouses = api.getWarehouses(lastPoint)
+            db.warehouseDao().insertAll(warehouses.map { it.toEntity() })
+        }
+    }
+
+    private fun getNewCargoTypes(lastPoint: Long) {
+        runBlocking(Dispatchers.IO) {
+            val cargoTypes = api.getCargoTypes(lastPoint)
+            db.cargoTypeDao().insertAll(cargoTypes.map { it.toEntity() })
+        }
+    }
+
+    private fun getNewTariffs(lastPoint: Long) {
+        runBlocking(Dispatchers.IO) {
+            val tariffs = api.getTariffs(lastPoint)
+            db.tariffDao().insertAll(tariffs.map { it.toEntity() })
+        }
+    }
+
+    private fun getNewCustomCodes(lastPoint: Long) {
+        runBlocking(Dispatchers.IO) {
+            val customsCodes = api.getCustomsCodes(lastPoint)
+            db.customsCodeDao().insertAll(customsCodes.map { it.toEntity() })
+        }
+    }
+
+    private fun getNewEmployees(lastPoint: Long) {
+        runBlocking(Dispatchers.IO) {
+            val employees = api.getEmployees(lastPoint)
+            db.employeeDao().insertAll(employees.map { it.toEntity() })
+        }
+    }
+
+    fun createIncomeCargo(
+        result: List<Answer<*>>,
+        userId: Long,
+        dimensions: CargoDimensionsModel,
+        calculations: CargoCalculationModel
+    ): IncomeCargo {
         return IncomeCargo(
-            id = incomeCargoId,
-            wightCargo = dimensions.cWeight.toDouble(),
+            id = null,
+            weightCargo = dimensions.cWeight.toDouble(),
             lengthCargo = dimensions.cLength.toDouble(),
             widthCargo = dimensions.cWidth.toDouble(),
             heightCargo = dimensions.cHeight.toDouble(),
             groupCargo = dimensions.groupCargo,
-            qtyInGroup = if (dimensions.groupCargo) dimensions.amount.toInt() else 1,
+            qtyInGroup = dimensions.quantity.toInt(),
             typeCalculation = calculations.typeCalculation,
             priceOne = calculations.priceOne,
             totalWeight = calculations.totalWeight,
             amount = calculations.totalPrice,
             priceOneVolume = calculations.priceOneVolume,
             totalVolume = calculations.totalVolume,
-            createdBy = 69,
-            productId = (result[5] as Answer.ProductAnswer).answer.id,
-            customCodeId = (result[6] as Answer.CustomsCodeAnswer).answer.id,
-            warehouseId = (result[0] as Answer.WarehouseAnswer).answer.id,
-            clientId = (result[1] as Answer.ClientAnswer).answer.id,
-            providerId = (result[2] as Answer.ProviderAnswer).answer.id,
-            cargoTypeId = (result[3] as Answer.CargoTypeAnswer).answer.id,
-            tariffId = (result[4] as Answer.TariffAnswer).answer.id,
-            cargoDtos = listOf(
-                Cargo(
-                    id = UUID.randomUUID().toString(),
-                    barcode = UUID.randomUUID().toString(),
-                    syncDate = 0,
-                    incomeCargoId = incomeCargoId
-                )
-            )
-
+            createdBy = userId,
+            productId = (result[5] as Answer.ProductAnswer).answer.id!!,
+            customCodeId = (result[6] as Answer.CustomsCodeAnswer).answer.id!!,
+            warehouseId = (result[0] as Answer.WarehouseAnswer).answer.id!!,
+            clientId = (result[1] as Answer.ClientAnswer).answer.id!!,
+            providerId = (result[2] as Answer.ProviderAnswer).answer.id!!,
+            cargoTypeId = (result[3] as Answer.CargoTypeAnswer).answer.id!!,
+            tariffId = (result[4] as Answer.TariffAnswer).answer.id!!
         )
     }
 
-    fun getWarehouseList(): Flow<WarehouseObj> = flow {
-        emit(api.getWarehouses())
-    }
-//        .onEach {
-//        it.content.forEach {
-//            v ->
-//            val x  = v
-//
-//        db.warehouseDao().insert(v.toWarehouseEntity()) } }
-
-//    private var _warehousesList = MutableStateFlow<List<Warehouse>>(listOf())
-
-    fun getClientList(): Flow<ClientObj> = flow {
-        emit(api.getClients())
-    }
-
-    fun getProviderList(): Flow<ProviderObj> = flow {
-        emit(api.getProviders())
-    }
-
-    fun getCargoTypesList(): Flow<CargoTypeObj> = flow {
-        emit(api.getCargoTypes())
-    }
-
-    fun getProductList(): Flow<List<Product>> = flow {
-        emit(api.getProducts())
-    }
-
-    fun getTariffList(): Flow<Page<Tariff>> = flow {
-        emit(api.getTariffs())
-    }
-
-    fun getCustomsCodeList(): Flow<CustomsCodeObj> = flow {
-        emit(api.getCustomsCodes())
-    }
-
-    fun getWarehouseListFromDB(): Flow<List<Warehouse>> =
-        flow { emit(db.warehouseDao().getAll().map { it.toWarehouse() }) }.onEach {
-            warehousesList = it
+    private fun getIncomeCargo(result: List<Answer<*>>): MutableList<IncomeCargo> {
+        val dimensions = (result[7] as Answer.Dimensions).answer
+        val calculations = (result[8] as Answer.Calculations).answer
+        val userId = runBlocking(Dispatchers.IO) {
+            dataStoreManager.userId.first()
         }
+
+        val incomes = mutableListOf<IncomeCargo>()
+        val cargoDtos = mutableListOf<Cargo>()
+
+        if (!dimensions.groupCargo) {
+            for (i in 0 until dimensions.quantity.toInt()) {
+                val incomeCargo = createIncomeCargo(result, userId, dimensions, calculations)
+                incomeCargo.id = UUID.randomUUID().toString()
+                incomeCargo.cargoDtos = listOf(
+                    Cargo(
+                        id = UUID.randomUUID().toString(),
+                        barcode = UUID.randomUUID().toString(),
+                        syncDate = 0,
+                        incomeCargoId = incomeCargo.id!!
+                    )
+                )
+                incomes.add(incomeCargo)
+            }
+        } else {
+            val incomeCargo = createIncomeCargo(result, userId, dimensions, calculations)
+            incomeCargo.id = UUID.randomUUID().toString()
+            for (i in 0 until incomeCargo.qtyInGroup) {
+                cargoDtos.add(
+                    Cargo(
+                        id = UUID.randomUUID().toString(),
+                        barcode = UUID.randomUUID().toString(),
+                        syncDate = 0,
+                        incomeCargoId = incomeCargo.id!!
+                    )
+                )
+                incomeCargo.cargoDtos = cargoDtos
+                incomes.add(incomeCargo)
+            }
+        }
+
+        return incomes
+    }
+
+    fun getClientList(): List<Client> {
+        return db.clientDao().getAll().map { it.toDto() }
+    }
+
+    fun getProviderList(): List<Provider> {
+        return db.providerDao().getAll().map { it.toDto() }
+    }
+
+    fun getCargoTypesList(): List<CargoType> {
+        return db.cargoTypeDao().getAll().map { it.toDto() }
+    }
+
+    fun getProductList(): List<Product> {
+        return db.productDao().getAll().map { it.toDto() }
+    }
+
+    fun getTariffList(): List<Tariff> {
+        return db.tariffDao().getAll().map { it.toDto() }
+    }
+
+    fun getCustomsCodeList(): List<CustomsCode> {
+        return db.customsCodeDao().getAll().map { it.toDto() }
+    }
+
+    fun getWarehouseList(): List<Warehouse> {
+        return db.warehouseDao().getAll().map { it.toDto() }
+    }
 
     private val incomeSteps = mutableListOf(
         Question(
@@ -144,7 +293,7 @@ open class IncomeRepository(private val api: IncomeApi, private val db: AppDatab
             description = null
         ),
 
-        )
+        ).toList()
     private val survey = Survey(
         title = "Оформление груза",
         steps = incomeSteps

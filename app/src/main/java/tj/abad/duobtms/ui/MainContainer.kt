@@ -11,6 +11,8 @@ import androidx.navigation.compose.rememberNavController
 import tj.abad.duobtms.ui.bottomsheet.SheetContent
 import tj.abad.duobtms.ui.bottomsheet.SheetExpanded
 import tj.abad.duobtms.ui.bottomsheet.ui.BtSettingScreen
+import androidx.work.OneTimeWorkRequest
+import androidx.work.WorkManager
 import com.google.accompanist.insets.ProvideWindowInsets
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import kotlinx.coroutines.launch
@@ -66,9 +68,9 @@ fun MainContainer(viewModel: BaseViewModel, btList: List<DeviceModel>, setBlueto
                                 navController.navigate(MainDestinations.INCOME_ROUTE)
                             },
                             closeDrawer = { coroutineScope.launch { bScaffoldState.drawerState.close() } },
-                            logoutUser = { viewModel.logOutUser() }
-                        )
-                    },
+                            logoutUser = { viewModel.logOutUser() },
+                                syncApp = { viewModel.syncApp() }
+                            )},
                     sheetContent = {
                         SheetContent {
                             SheetExpanded {
@@ -91,7 +93,7 @@ fun MainContainer(viewModel: BaseViewModel, btList: List<DeviceModel>, setBlueto
                 LoginPage(loginViewModel = hiltViewModel())
             }
 
-        }
+            }
 //        }
     }
 }

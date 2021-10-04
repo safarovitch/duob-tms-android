@@ -12,10 +12,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import tj.abad.duobtms.data.remote.model.CargoDimensionsModel
 import tj.abad.duobtms.ui.income.survey.Answer
@@ -130,7 +128,7 @@ fun CargoDimensions(
             keyboardActions = KeyboardActions(onNext = { focusMng.moveFocus(FocusDirection.Down) })
         )
         OutlinedTextField(
-            value = dimensions.amount,
+            value = dimensions.quantity,
             onValueChange = {
                 onDimensionsChanged(
                     getDimensionsOnChange(
@@ -149,7 +147,7 @@ fun CargoDimensions(
             trailingIcon = {
                 Text(text = "шт")
             },
-            isError = if (dimensions.amount.isNotEmpty()) dimensions.amount.toIntOrNull() == null else false,
+            isError = if (dimensions.quantity.isNotEmpty()) dimensions.quantity.toIntOrNull() == null else false,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Default),
             keyboardActions = KeyboardActions(onAny = { focusMng.clearFocus() })
         )
@@ -201,7 +199,7 @@ fun isFormValid(dimensionsModel: CargoDimensionsModel): Boolean = dimensionsMode
             && dimensionsModel.cLength.toDoubleOrNull() != null
             && dimensionsModel.cWidth.toDoubleOrNull() != null
             && dimensionsModel.cHeight.toDoubleOrNull() != null
-            && dimensionsModel.amount.toIntOrNull() != null
+            && dimensionsModel.quantity.toIntOrNull() != null
 
 fun getDimensionsOnChange(
     dimensionsModel: CargoDimensionsModel,
@@ -217,7 +215,7 @@ fun getDimensionsOnChange(
         cWidth = cWidth ?: dimensionsModel.cWidth,
         cLength = cLength ?: dimensionsModel.cLength,
         cHeight = cHeight ?: dimensionsModel.cHeight,
-        amount = amount ?: dimensionsModel.amount,
+        quantity = amount ?: dimensionsModel.quantity,
         groupCargo = groupCargo ?: dimensionsModel.groupCargo
     )
 }

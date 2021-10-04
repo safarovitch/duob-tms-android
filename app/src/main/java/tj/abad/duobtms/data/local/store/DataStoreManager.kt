@@ -1,17 +1,13 @@
 package tj.abad.duobtms.data.local.store
 
 import android.content.Context
-import androidx.compose.runtime.key
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.*
 import androidx.datastore.preferences.preferencesDataStore
-import dagger.Provides
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.*
-import timber.log.Timber
 import java.io.IOException
 import javax.inject.Inject
-import javax.inject.Singleton
 
 class DataStoreManager(private val context: Context) {
 
@@ -54,6 +50,18 @@ class DataStoreManager(private val context: Context) {
         preferences[stringPreferencesKey(USER_JWT)].toString()
     }
 
+    val userId: Flow<Long> = context.datastore.data.map {
+        it[longPreferencesKey("user_id")]!!
+    }
+
+    val constantsLastPoint: Flow<Long> = context.datastore.data.map {
+        it[longPreferencesKey("constants_last_point")] ?: 0L
+    }
+
+    val incomeLastPoint: Flow<Long> = context.datastore.data.map {
+        it[longPreferencesKey("income_last_point")] ?: 0L
+    }
+
     val isUserLoggedIn: Flow<Boolean?> = context.datastore.data.map { preferences ->
         preferences[booleanPreferencesKey(IS_USER_LOGGED_IN)]
     }
@@ -65,3 +73,4 @@ class DataStoreManager(private val context: Context) {
         const val USER_JWT = "token"
     }
 }
+

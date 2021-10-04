@@ -26,13 +26,14 @@ import tj.abad.duobtms.data.local.model.*
 abstract class AppDatabase : RoomDatabase() {
     companion object {
         const val DB_VERSION = 1
-        const val NAME = "app.db"
+        const val NAME = "duobtms.db"
     }
 
     abstract fun productDao(): ProductDao
     abstract fun warehouseDao(): WarehouseDao
     abstract fun cargoTypeDao(): CargoTypeDao
     abstract fun providerDao(): ProviderDao
+    abstract fun clientDao(): ClientDao
     abstract fun customsCodeDao(): CustomsCodeDao
     abstract fun tariffDao(): TariffDao
     abstract fun employeeDao(): EmployeeDao

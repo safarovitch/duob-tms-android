@@ -1,17 +1,16 @@
 package tj.abad.duobtms.data.local.model
 
 import androidx.compose.runtime.Immutable
-import androidx.room.Entity
-import androidx.room.Index
-import androidx.room.PrimaryKey
+import androidx.room.*
 import tj.abad.duobtms.data.local.model.TariffEntity.Companion.TABLE_NAME
+import tj.abad.duobtms.data.remote.model.Tariff
 import java.util.*
 
 @Immutable
 @Entity(tableName = TABLE_NAME, indices = [(Index(value = ["id"], unique = true))])
 data class TariffEntity(
     @PrimaryKey
-    val id: Long,
+    val id: Long? = null,
     val name: String,
     val bottomDiscount: Double,
     val bottomMassInCube: Double,
@@ -29,11 +28,25 @@ data class TariffEntity(
     val totalCube: Double,
     val totalMass: Double,
     val cargoTypeId: Long,
-    val warehouseId: Long,
-    val createdDate: Date,
-    val updatedDate: Date
-    ) {
+    val warehouseId: Long
+) {
     companion object {
         const val TABLE_NAME = "tariffs"
     }
+
+    fun toDto(): Tariff {
+        return Tariff(
+            id, name, bottomDiscount, bottomMassInCube, cubedPrice, description, kgNegotiatedPrice, kgNormInCube, kgPrice, maxRoadCube, maxRoadMass, maxRoadMassInCube,
+            middleDiscount, middleMassInCube, topMassInCube, totalCube, totalMass, cargoTypeId, warehouseId, null, null
+        )
+    }
 }
+
+data class UserWithPlaylists(
+    @Embedded val cc: CustomsCodeEntity,
+    @Relation(
+        parentColumn = "userId",
+        entityColumn = "userCreatorId"
+    )
+    val playlists: List<TariffEntity>
+)

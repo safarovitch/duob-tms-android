@@ -5,14 +5,12 @@ import tj.abad.duobtms.data.remote.model.Warehouse
 
 fun WarehouseEntity.toWarehouse() = Warehouse(
     id = id,
-    name = name,
-    updatedDate = updatedDate,
-    createdDate = createdDate
+    name = name
 )
 
-fun Warehouse.toWarehouseEntity() = WarehouseEntity(
-    id = id,
-    name = name,
-    createdDate = createdDate,
-    updatedDate = updatedDate
-)
+//fun Warehouse.toWarehouseEntity() = WarehouseEntity(
+//    id = id,
+//    name = name,
+//    createdDate = createdDate,
+//    updatedDate = updatedDate
+//)

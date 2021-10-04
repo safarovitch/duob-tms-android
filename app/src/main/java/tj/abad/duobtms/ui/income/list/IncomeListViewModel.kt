@@ -26,36 +26,37 @@ class IncomeListViewModel @Inject constructor(
     private val binder: PrinterBtBinder
 ) : ViewModel() {
 
-    init {
-//        getAllWarehouses()
-    }
+//    init {
+//        getAllWarehousesFromDb()
+//    }
 
     private val _warehouseList = MutableLiveData<List<Warehouse>>()
     val warehouseList: LiveData<List<Warehouse>> = _warehouseList
 
-    fun getAllWarehouses() {
-        incomeRepository.getWarehouseList()
-            .onEach {
-                _warehouseList.postValue(it.content)
-                Timber.d("88888888888888888888888888888888888888888888888888888888")
-                Timber.d(it.toString())
+//    fun getAllWarehouses() {
+//        incomeRepository.getWarehouseList()
+//            .onEach {
+//                _warehouseList.postValue(it.content)
+//                Timber.d("88888888888888888888888888888888888888888888888888888888")
+//                Timber.d(it.toString())
+//
+//            }
+//            .flowOn(Dispatchers.IO)
+//            .catch { e ->
+//                e.printStackTrace()
+//                Timber.d("RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR")
+//            }
+//            .launchIn(viewModelScope)
+//    }
 
-            }
-            .flowOn(Dispatchers.IO)
-            .catch { e ->
-                e.printStackTrace()
-                Timber.d("RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR")
-            }
-            .launchIn(viewModelScope)
-    }
-
-    fun getAllWarehousesFromDb() {
-        incomeRepository.getWarehouseListFromDB()
-            .onEach { _warehouseList.postValue(it) }
-            .flowOn(Dispatchers.IO)
-            .catch { e -> e.printStackTrace() }
-            .launchIn(viewModelScope)
-    }
+//    fun getAllWarehousesFromDb() {
+//       val clients = incomeRepository.getClientList()
+//        print(clients)
+//            .onEach { _warehouseList.postValue(it) }
+//            .flowOn(Dispatchers.IO)
+//            .catch { e -> e.printStackTrace() }
+//            .launchIn(viewModelScope)
+//    }
 
     fun addScanListener(listener: ReadListener) {
         barcodeManager.addReadListener(listener)
