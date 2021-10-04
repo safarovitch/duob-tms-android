@@ -7,8 +7,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.work.*
 import dagger.hilt.android.AndroidEntryPoint
 import tj.abad.duobtms.ui.MainContainer
+import tj.abad.duobtms.work.workers.SyncConstantsWorker
+import java.util.concurrent.TimeUnit
 import android.app.Activity
 import android.bluetooth.BluetoothDevice
 import android.content.IntentFilter
@@ -25,6 +28,7 @@ import tj.abad.duobtms.device.DeviceReceiver
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
+
     private val baseViewModel: BaseViewModel by viewModels()
     private lateinit var bluetoothAdapter: BluetoothAdapter
     private var btReciever: DeviceReceiver? = null
@@ -39,6 +43,10 @@ class MainActivity : ComponentActivity() {
                 viewModel = hiltViewModel(),
                 baseViewModel.btList.observeAsState().value!!,
                 setBluetooth = { setBluetooth() })
+            val c = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).setRequiresBatteryNotLow(true).build()
+            val request = PeriodicWorkRequestBuilder<SyncConstantsWorker>(15, TimeUnit.MINUTES).setConstraints(c).build()
+            WorkManager.getInstance(this).enqueueUniquePeriodicWork("constants", ExistingPeriodicWorkPolicy.KEEP, request)
+
         }
     }
 
@@ -48,7 +56,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-   fun setBluetooth() {
+   private fun setBluetooth() {
         bluetoothAdapter = BluetoothAdapter.getDefaultAdapter()
         if (!bluetoothAdapter.isEnabled) {
             val intent = Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)

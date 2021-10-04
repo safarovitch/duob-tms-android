@@ -1,16 +1,23 @@
 package tj.abad.duobtms.data.remote.model
 
+import tj.abad.duobtms.data.local.model.ProviderEntity
+import java.util.*
 
-data class Provider(
-    val id: Long,
+
+class Provider(
+    val id: Long?,
     val name: String,
     val address: String? = null,
     val code: String,
-    val phoneNumber: String? = null,
-    val createdDate: String,
-    val updatedDate: String
-)
-
-data class ProviderObj(
-    val content: List<Provider>
-)
+    val phoneNumber: String? = null
+) {
+    fun toEntity(): ProviderEntity {
+        return ProviderEntity(
+            id = id,
+            name = name,
+            address = address,
+            code = code,
+            phoneNumber = phoneNumber
+        )
+    }
+}

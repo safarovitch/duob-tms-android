@@ -11,8 +11,11 @@ interface TariffDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insert(entity: TariffEntity): Long
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun insertAll(entities: List<TariffEntity>): Void
+
     @Query("SELECT * FROM ${TariffEntity.TABLE_NAME}")
-    fun getAll(): Flow<List<WarehouseEntity>>
+    fun getAll(): List<TariffEntity>
 
     @Query("SELECT * FROM ${TariffEntity.TABLE_NAME} t WHERE t.id=:charId ORDER BY t.name")
     fun getProvider(charId: Long): Flow<TariffEntity?>

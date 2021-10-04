@@ -12,7 +12,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
-import tj.abad.duobtms.work.workers.ConstantsWorker
+import tj.abad.duobtms.work.workers.SyncConstantsWorker
 import javax.inject.Singleton
 
 @Module
@@ -29,9 +29,9 @@ class WorkModule {
     fun provideConstantsWorkRequest(
         constraints: Constraints
     ): Work<*> = Work.OneTime(
-        identifier = ConstantsWorker.IDENTIFIER,
-        workRequest = OneTimeWorkRequestBuilder<ConstantsWorker>()
-            .addTag(ConstantsWorker.IDENTIFIER)
+        identifier = SyncConstantsWorker.IDENTIFIER,
+        workRequest = OneTimeWorkRequestBuilder<SyncConstantsWorker>()
+            .addTag(SyncConstantsWorker.IDENTIFIER)
             .setConstraints(constraints)
             .build(),
         existingWorkPolicy = ExistingWorkPolicy.REPLACE

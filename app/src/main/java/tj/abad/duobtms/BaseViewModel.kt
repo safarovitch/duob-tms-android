@@ -1,17 +1,12 @@
 package tj.abad.duobtms
 
-import android.annotation.SuppressLint
 import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import timber.log.Timber
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.local.store.DataStoreManager.Companion.IS_USER_LOGGED_IN
@@ -19,7 +14,6 @@ import tj.abad.duobtms.data.remote.model.Warehouse
 import tj.abad.duobtms.data.repository.IncomeRepository
 import tj.abad.duobtms.device.DeviceModel
 import tj.abad.duobtms.domain.model.User
-import tj.abad.duobtms.work.workers.ConstantsWorker
 import javax.inject.Inject
 
 @HiltViewModel
@@ -56,6 +50,10 @@ open class BaseViewModel @Inject constructor(
                 false
             )
         }
+    }
+
+    fun syncApp() {
+
     }
 
 

@@ -4,19 +4,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.hilt.navigation.compose.hiltViewModel
 import timber.log.Timber
+import tj.abad.duobtms.ui.income.list.IncomeListViewModel
 
 @Composable
 fun IncomePage(
     viewModel: IncomeViewModel,
     onBackPressed: () -> Unit
 ) {
-    viewModel.getAllWarehouses()
-    viewModel.getAllClients()
-    viewModel.getAllProviders()
-    viewModel.getAllCargoTypes()
-    viewModel.getAllTariffs()
-    viewModel.getAllProducts()
-    viewModel.getAllCustomsCodes()
     viewModel.uiState.observeAsState().value?.let { surveyState ->
         when (surveyState) {
             is SurveyState.Questions -> SurveyQuestionsScreen(

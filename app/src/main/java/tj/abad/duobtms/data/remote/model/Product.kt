@@ -1,19 +1,16 @@
 package tj.abad.duobtms.data.remote.model
 
+import tj.abad.duobtms.data.local.model.ProductEntity
 import java.util.*
 
-data class Product(
-    val id: Long,
-    val name: String,
-    val createdDate: String,
-    val updatedDate: String
-)
-
-data class ProductObj(
-    val content: List<Product>
-)
-// это нужно для объеденения всех пейджинейшнов
-
-data class Page<T> (
-    val content: List<T>
+class Product(
+    val id: Long?,
+    val name: String
+) {
+    fun toEntity(): ProductEntity {
+        return ProductEntity(
+            id = id,
+            name = name
         )
+    }
+}

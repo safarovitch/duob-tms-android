@@ -11,15 +11,13 @@ import java.util.*
 @Entity(tableName = TABLE_NAME, indices = [(Index(value = ["id"], unique = true))])
 data class EmployeeEntity(
     @PrimaryKey
-    val id: Long,
+    val id: Long?,
     val name: String,
     val username: String,
     val code: String,
     val phoneNumber: String? = null,
     val address: String? = null,
-    val warehouseId: Long,
-    val createdDate: Date,
-    val updatedDate: Date
+    val warehouseId: Long
 ) {
     companion object {
         const val TABLE_NAME = "employees"

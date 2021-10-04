@@ -1,8 +1,15 @@
 package tj.abad.duobtms.data.remote.model
 
+import android.os.Build
+import androidx.annotation.RequiresApi
+import tj.abad.duobtms.data.local.model.CargoEntity
+import tj.abad.duobtms.data.local.model.IncomeCargoEntity
+import java.time.LocalDateTime
+import java.util.*
+
 data class IncomeCargo(
-    val id: String,
-    val wightCargo: Double,
+    var id: String?,
+    val weightCargo: Double,
     val lengthCargo: Double,
     val widthCargo: Double,
     val heightCargo: Double,
@@ -22,12 +29,50 @@ data class IncomeCargo(
     val providerId: Long,
     val cargoTypeId: Long,
     val tariffId: Long,
-    val cargoDtos: List<Cargo>
-)
+    var cargoDtos: List<Cargo> = listOf(),
+    var createdDate: String? = null,
+    var updatedDate: String? = null
+) {
+    fun toEntity(): IncomeCargoEntity {
+        return IncomeCargoEntity(
+            UUID = id!!,
+            amount = amount,
+            cWeight = weightCargo,
+            cWidth = widthCargo,
+            cLength = lengthCargo,
+            cHeight = heightCargo,
+            groupCargo = groupCargo,
+            qtyInGroup = qtyInGroup,
+            typeCalculation = typeCalculation,
+            priceOne = priceOne,
+            totalVolume = totalVolume,
+            totalWeight = totalWeight,
+            createdBy = createdBy,
+            cargoTypeId = cargoTypeId,
+            clientId = clientId,
+            priceOneVolume = priceOneVolume,
+            productId = productId,
+            providerId = providerId,
+            tariffId = tariffId,
+            warehouseId = warehouseId,
+            customCodeId = customCodeId,
+            createdDate = if (createdDate == null) LocalDateTime.now() else LocalDateTime.parse(createdDate),
+            updatedDate = if (updatedDate == null) LocalDateTime.now() else  LocalDateTime.parse(updatedDate)
+        )
+    }
+}
 
 data class Cargo(
     val id: String,
     val barcode: String,
     val syncDate: Long,
     val incomeCargoId: String,
-)
+) {
+    fun toEntity(): CargoEntity {
+        return CargoEntity(
+            id = id,
+            incomeCargoId = incomeCargoId,
+            barcode = barcode,
+        )
+    }
+}

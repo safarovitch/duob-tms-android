@@ -1,21 +1,22 @@
 package tj.abad.duobtms.data.remote.model
 
+import tj.abad.duobtms.data.local.model.ClientEntity
 import java.time.LocalDate
 import java.util.*
 
-data class Client(
-    val id: Long,
+class Client(
+    val id: Long?,
     val name: String,
     val username: String,
     val code: String,
     val phoneNumber: String? = null,
     val address: String? = null,
     val amount: Double,
-    val balance: Double,
-    val createdDate: String,
-    val updatedDate: String
-)
-
-data class ClientObj(
-    val content: List<Client>
-)
+    val balance: Double
+) {
+    fun toEntity(): ClientEntity {
+        return ClientEntity(
+            id = id, name = name, username = username, code = code, phoneNumber = phoneNumber, address = address,
+            amount = amount,balance = balance)
+    }
+}

@@ -5,6 +5,6 @@ data class CargoDimensionsModel(
     var cLength: String = "",
     var cWidth: String = "",
     var cHeight: String = "",
-    var amount: String = "",
+    var quantity: String = "",
     var groupCargo: Boolean = false,
 )
