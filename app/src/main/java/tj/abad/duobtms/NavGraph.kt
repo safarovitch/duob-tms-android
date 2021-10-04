@@ -16,7 +16,8 @@ import tj.abad.duobtms.ui.model.MainDestinations
 fun NavGraph(
     navController: NavHostController = rememberNavController(),
     scaffoldState: ScaffoldState = rememberScaffoldState(),
-    startDestination: String = MainDestinations.HOME_ROUTE
+    startDestination: String = MainDestinations.HOME_ROUTE,
+    openSheet: () -> Unit
 ) {
     val actions = remember(navController) { MainActions(navController) }
     val coroutineScope = rememberCoroutineScope()
@@ -29,7 +30,9 @@ fun NavGraph(
         composable(MainDestinations.HOME_ROUTE) {
             IncomeListPage(
                 listViewModel = hiltViewModel(),
-                openDrawer = openDrawer
+                btPrinterViewModel = hiltViewModel(),
+                openDrawer = openDrawer,
+                openSheet = openSheet
             )
         }
 

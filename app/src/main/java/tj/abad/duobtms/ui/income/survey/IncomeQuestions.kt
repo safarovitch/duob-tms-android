@@ -130,7 +130,7 @@ private fun QuestionContent(
 }
 
 @Composable
-private fun QuestionTitle(title: String) {
+fun QuestionTitle(title: String) {
     val backgroundColor = if (MaterialTheme.colors.isLight) {
         MaterialTheme.colors.onSurface.copy(alpha = 0.04f)
     } else {

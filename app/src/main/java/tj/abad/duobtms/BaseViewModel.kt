@@ -10,6 +10,9 @@ import kotlinx.coroutines.launch
 import timber.log.Timber
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.local.store.DataStoreManager.Companion.IS_USER_LOGGED_IN
+import tj.abad.duobtms.data.remote.model.Warehouse
+import tj.abad.duobtms.data.repository.IncomeRepository
+import tj.abad.duobtms.device.DeviceModel
 import tj.abad.duobtms.domain.model.User
 import javax.inject.Inject
 
@@ -22,6 +25,11 @@ open class BaseViewModel @Inject constructor(
     val _userData = MutableLiveData<User>()
     val userData: LiveData<User> = _userData
 
+    val _btList = MutableLiveData<List<DeviceModel>>(arrayListOf())
+    val btList: LiveData<List<DeviceModel>> = _btList
+
+    //TODO вывести isLoggedIn в отдельный ViewModel и injected по необходимости в скрины
+    //TODO перейти из LiveData в State
     init {
 //        runBlocking(Dispatchers.IO) {
 //            _isLoggedIn.postValue(dataStoreManager.isUserLoggedIn.first())

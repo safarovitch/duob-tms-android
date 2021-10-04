@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.*
 import java.io.IOException
 import javax.inject.Inject
 
-class DataStoreManager @Inject constructor(@ApplicationContext private val context: Context) {
+class DataStoreManager(private val context: Context) {
 
     private val Context.datastore by preferencesDataStore(APP_STORE)
     private suspend fun <T> DataStore<Preferences>.getFromLocalStorage(
