@@ -56,7 +56,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-   fun setBluetooth() {
+   private fun setBluetooth() {
         bluetoothAdapter = BluetoothAdapter.getDefaultAdapter()
         if (!bluetoothAdapter.isEnabled) {
             val intent = Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)

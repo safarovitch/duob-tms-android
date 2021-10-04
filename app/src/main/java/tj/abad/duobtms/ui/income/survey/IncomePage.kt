@@ -9,16 +9,8 @@ import tj.abad.duobtms.ui.income.list.IncomeListViewModel
 @Composable
 fun IncomePage(
     viewModel: IncomeViewModel,
-    tedt: IncomeListViewModel,
     onBackPressed: () -> Unit
 ) {
-//    tedt.getAllWarehousesFromDb()
-//    viewModel.getAllClients()
-////    viewModel.getAllProviders()
-//    viewModel.getAllCargoTypes()
-//    viewModel.getAllTariffs()
-//    viewModel.getAllProducts()
-//    viewModel.getAllCustomsCodes()
     viewModel.uiState.observeAsState().value?.let { surveyState ->
         when (surveyState) {
             is SurveyState.Questions -> SurveyQuestionsScreen(
