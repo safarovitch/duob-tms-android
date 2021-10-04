@@ -14,7 +14,7 @@ import java.util.*
 )
 data class IncomeCargoEntity(
     @PrimaryKey
-    val id: String? = null,
+    val id: String,
     val cWeight: Double,
     val cLength: Double,
     val cWidth: Double,

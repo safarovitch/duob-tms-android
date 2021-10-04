@@ -5,12 +5,8 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import timber.log.Timber
+import kotlinx.coroutines.runBlocking
 import tj.abad.duobtms.BaseViewModel
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.remote.model.*
@@ -42,29 +38,37 @@ class IncomeViewModel @Inject constructor(
     val _manualPrice = MutableLiveData<String>()
     val manualPrice: LiveData<String> = _manualPrice
 
-    private val _warehouseList = MutableLiveData(incomeRepository.getWarehouseList())
+    private var _warehouseList = MutableLiveData<List<Warehouse>>()
     val warehouseList: LiveData<List<Warehouse>> = _warehouseList
 
-    private val _clientList = MutableLiveData(incomeRepository.getClientList())
+    private var _clientList = MutableLiveData<List<Client>>()
     val clientList: LiveData<List<Client>> = _clientList
 
-    private val _providerList = MutableLiveData(incomeRepository.getProviderList())
+    private var _providerList = MutableLiveData<List<Provider>>()
     val providerList: LiveData<List<Provider>> = _providerList
 
-    private val _cargoTypeList = MutableLiveData(incomeRepository.getCargoTypesList())
+    private var _cargoTypeList = MutableLiveData<List<CargoType>>()
     val cargoTypeList: LiveData<List<CargoType>> = _cargoTypeList
 
-    private val _tariffList = MutableLiveData(incomeRepository.getTariffList())
+    private var _tariffList = MutableLiveData<List<Tariff>>()
     val tariffList: LiveData<List<Tariff>> = _tariffList
 
-    private val _productList = MutableLiveData(incomeRepository.getProductList())
+    private var _productList = MutableLiveData<List<Product>>()
     val productList: LiveData<List<Product>> = _productList
 
-    private val _customsCodeList = MutableLiveData(incomeRepository.getCustomsCodeList())
+    private var _customsCodeList = MutableLiveData<List<CustomsCode>>()
     val customsCodeList: LiveData<List<CustomsCode>> = _customsCodeList
 
     init {
-
+        runBlocking(Dispatchers.IO) {
+            _cargoTypeList = MutableLiveData(incomeRepository.getCargoTypesList())
+            _warehouseList = MutableLiveData(incomeRepository.getWarehouseList())
+            _clientList = MutableLiveData(incomeRepository.getClientList())
+            _providerList = MutableLiveData(incomeRepository.getProviderList())
+            _tariffList = MutableLiveData(incomeRepository.getTariffList())
+            _productList = MutableLiveData(incomeRepository.getProductList())
+            _customsCodeList = MutableLiveData(incomeRepository.getCustomsCodeList())
+        }
         viewModelScope.launch {
 //            getAllWarehousesFromDb()
             val survey = incomeRepository.getSurvey()

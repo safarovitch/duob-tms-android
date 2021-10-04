@@ -77,7 +77,7 @@ open class IncomeRepository(
             getNewClients(lastPoint)
             getNewCargoTypes(lastPoint)
             getNewCustomCodes(lastPoint)
-            getNewEmployees(lastPoint)
+//            getNewEmployees(lastPoint)
             getNewProducts(lastPoint)
             getNewProviders(lastPoint)
             getNewTariffs(lastPoint)

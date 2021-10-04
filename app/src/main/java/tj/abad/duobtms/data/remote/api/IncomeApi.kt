@@ -12,7 +12,7 @@ interface  IncomeApi {
     @GET("duobtms/sync/clients")
     suspend fun getClients(@Query("lastPoint") lastPoint: Long): List<Client>
 
-    @GET("duobtms/sync/cargos-types")
+    @GET("duobtms/sync/cargo-types")
     suspend fun getCargoTypes(@Query("lastPoint") lastPoint: Long): List<CargoType>
 
     @GET("duobtms/sync/providers")

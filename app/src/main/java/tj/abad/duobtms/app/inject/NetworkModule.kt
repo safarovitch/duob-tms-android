@@ -69,7 +69,7 @@ object NetworkModule {
         Retrofit.Builder()
             .client(okHttpClient)
             .addConverterFactory(GsonConverterFactory.create())
-            .baseUrl("http://192.168.1.225:8085/")
+            .baseUrl("http://192.168.1.166:8080/")
 
     @Provides
     @Singleton

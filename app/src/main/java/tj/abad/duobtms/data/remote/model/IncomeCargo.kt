@@ -32,6 +32,7 @@ data class IncomeCargo(
 ) {
     fun toEntity(): IncomeCargoEntity {
         return IncomeCargoEntity(
+            id = id!!,
             amount = amount,
             cWeight = weightCargo,
             cWidth = widthCargo,
@@ -64,6 +65,7 @@ data class Cargo(
 ) {
     fun toEntity(): CargoEntity {
         return CargoEntity(
+            id = id,
             incomeCargoId = incomeCargoId,
             barcode = barcode,
         )

@@ -12,7 +12,7 @@ import java.util.*
 @Entity(tableName = TABLE_NAME, indices = [(Index(value = ["id"], unique = true))])
 data class CargoEntity(
     @PrimaryKey
-    val id: String? = null,
+    val id: String,
     val barcode: String,
     val incomeCargoId: String,
     val createdDate: Date = Date(),
@@ -24,7 +24,7 @@ data class CargoEntity(
 
     fun toDto(): Cargo {
         return Cargo(
-            id = id!!,
+            id = id,
             barcode = barcode,
             incomeCargoId = incomeCargoId,
             syncDate = 0L

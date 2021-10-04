@@ -12,7 +12,7 @@ fun IncomePage(
     tedt: IncomeListViewModel,
     onBackPressed: () -> Unit
 ) {
-    tedt.getAllWarehousesFromDb()
+//    tedt.getAllWarehousesFromDb()
 //    viewModel.getAllClients()
 ////    viewModel.getAllProviders()
 //    viewModel.getAllCargoTypes()
