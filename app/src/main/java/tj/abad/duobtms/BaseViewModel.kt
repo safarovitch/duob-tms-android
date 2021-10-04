@@ -44,6 +44,10 @@ open class BaseViewModel @Inject constructor(
         }
     }
 
+    fun syncApp() {
+
+    }
+
 
 
 

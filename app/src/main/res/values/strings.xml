@@ -4,6 +4,7 @@
     <string name="income_cargo_list">Остаток склада</string>
     <string name="income_create">Оформление груза</string>
     <string name="logout">Выйти</string>
+    <string name="sync">Сихронизация</string>
     <string name="previous">Назад</string>
     <string name="next">Далее</string>
     <string name="done">Завершить</string>

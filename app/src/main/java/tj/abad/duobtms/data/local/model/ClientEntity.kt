@@ -6,6 +6,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import tj.abad.duobtms.data.local.model.ClientEntity.Companion.TABLE_NAME
 import tj.abad.duobtms.data.remote.model.Client
+import java.time.LocalDateTime
 import java.util.*
 
 @Immutable
@@ -19,9 +20,7 @@ data class ClientEntity(
     val phoneNumber: String? = null,
     val address: String? = null,
     val amount: Double,
-    val balance: Double,
-    val createdDate: Date?,
-    val updatedDate: Date?
+    val balance: Double
 ) {
     companion object {
         const val TABLE_NAME = "clients"
@@ -36,9 +35,7 @@ data class ClientEntity(
             phoneNumber,
             address,
             amount,
-            balance,
-            createdDate,
-            updatedDate
+            balance
         )
     }
 }

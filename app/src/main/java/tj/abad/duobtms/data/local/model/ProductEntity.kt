@@ -13,15 +13,13 @@ import java.util.*
 data class ProductEntity(
     @PrimaryKey
     val id: Long? = null,
-    val name: String,
-    val createdDate: Date?,
-    val updatedDate: Date?
+    val name: String
 ) {
     companion object {
         const val TABLE_NAME = "products"
     }
 
     fun toDto(): Product {
-        return Product(id,name,createdDate,updatedDate)
+        return Product(id,name)
     }
 }

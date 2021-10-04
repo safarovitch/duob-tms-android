@@ -1,7 +1,10 @@
 package tj.abad.duobtms.data.remote.model
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import tj.abad.duobtms.data.local.model.CargoEntity
 import tj.abad.duobtms.data.local.model.IncomeCargoEntity
+import java.time.LocalDateTime
 import java.util.*
 
 data class IncomeCargo(
@@ -27,12 +30,12 @@ data class IncomeCargo(
     val cargoTypeId: Long,
     val tariffId: Long,
     var cargoDtos: List<Cargo> = listOf(),
-    val createdDate: Date = Date(),
-    val updatedDate: Date = Date()
+    var createdDate: String? = null,
+    var updatedDate: String? = null
 ) {
     fun toEntity(): IncomeCargoEntity {
         return IncomeCargoEntity(
-            id = id!!,
+            UUID = id!!,
             amount = amount,
             cWeight = weightCargo,
             cWidth = widthCargo,
@@ -52,7 +55,9 @@ data class IncomeCargo(
             providerId = providerId,
             tariffId = tariffId,
             warehouseId = warehouseId,
-            customCodeId = customCodeId
+            customCodeId = customCodeId,
+            createdDate = if (createdDate == null) LocalDateTime.now() else LocalDateTime.parse(createdDate),
+            updatedDate = if (updatedDate == null) LocalDateTime.now() else  LocalDateTime.parse(updatedDate)
         )
     }
 }

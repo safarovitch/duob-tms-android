@@ -4,16 +4,14 @@ import tj.abad.duobtms.data.local.model.EmployeeEntity
 import java.util.*
 
 class Employee(
-    id: Long?,
+    val id: Long?,
     val name: String,
     val username: String,
     val code: String,
     val phoneNumber: String? = null,
     val address: String? = null,
-    val warehouseId: Long,
-    createdDate: Date?,
-    updatedDate: Date?
-) : AbstractModel(id, createdDate, updatedDate) {
+    val warehouseId: Long
+) {
     fun toEntity(): EmployeeEntity {
         return EmployeeEntity(
             id = id,
@@ -22,9 +20,7 @@ class Employee(
             code = code,
             phoneNumber = phoneNumber,
             address = address,
-            warehouseId = warehouseId,
-            createdDate = createdDate,
-            updatedDate = updatedDate
+            warehouseId = warehouseId
         )
     }
 }

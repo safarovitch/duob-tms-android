@@ -9,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.ListAlt
 import androidx.compose.material.icons.filled.Logout
+import androidx.compose.material.icons.filled.Sync
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,7 +32,8 @@ fun AppDrawer(
     navigateToHome: () -> Unit,
     navigateToIncome: () -> Unit,
     closeDrawer: () -> Unit,
-    logoutUser: () -> Unit
+    logoutUser: () -> Unit,
+    syncApp: () -> Unit
 ) {
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -62,6 +64,16 @@ fun AppDrawer(
             isSelected = currentRoute == MainDestinations.LOGOUT,
             action = {
                 logoutUser()
+                closeDrawer()
+            }
+        )
+
+        DrawerButton(
+            icon = Icons.Filled.Sync,
+            label = stringResource(id = R.string.sync),
+            isSelected = currentRoute == MainDestinations.SYNC,
+            action = {
+                syncApp()
                 closeDrawer()
             }
         )

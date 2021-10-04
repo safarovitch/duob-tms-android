@@ -5,23 +5,19 @@ import java.util.*
 
 
 class Provider(
-    id: Long?,
+    val id: Long?,
     val name: String,
     val address: String? = null,
     val code: String,
-    val phoneNumber: String? = null,
-    createdDate: Date?,
-    updatedDate: Date?
-) : AbstractModel(id = id, createdDate = createdDate, updatedDate = updatedDate) {
+    val phoneNumber: String? = null
+) {
     fun toEntity(): ProviderEntity {
         return ProviderEntity(
             id = id,
             name = name,
             address = address,
             code = code,
-            phoneNumber = phoneNumber,
-            createdDate = createdDate,
-            updatedDate = updatedDate
+            phoneNumber = phoneNumber
         )
     }
 }

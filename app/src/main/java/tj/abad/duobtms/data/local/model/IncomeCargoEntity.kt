@@ -1,10 +1,14 @@
 package tj.abad.duobtms.data.local.model
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Immutable
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import tj.abad.duobtms.data.remote.model.IncomeCargo
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import java.util.*
 
 @Immutable
@@ -12,9 +16,11 @@ import java.util.*
     tableName = IncomeCargoEntity.TABLE_NAME,
     indices = [(Index(value = ["id"], unique = true))]
 )
-data class IncomeCargoEntity(
-    @PrimaryKey
-    val id: String,
+data class IncomeCargoEntity (
+    @PrimaryKey(autoGenerate = true)
+    val id: Long? = null,
+
+    val UUID: String,
     val cWeight: Double,
     val cLength: Double,
     val cWidth: Double,
@@ -35,8 +41,8 @@ data class IncomeCargoEntity(
     val providerId: Long,
     val cargoTypeId: Long,
     val tariffId: Long,
-    val createdDate: Date = Date(),
-    val updatedDate: Date = Date()
+    val createdDate: LocalDateTime,
+    val updatedDate: LocalDateTime
 
 ) {
     companion object {
@@ -44,8 +50,9 @@ data class IncomeCargoEntity(
     }
 
     fun toDto(): IncomeCargo {
+        val dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
         return   IncomeCargo(
-            id = id,
+            id = UUID,
             weightCargo = cWeight,
             widthCargo = cWidth,
             lengthCargo = cLength,
@@ -66,8 +73,8 @@ data class IncomeCargoEntity(
             cargoTypeId = cargoTypeId,
             tariffId = tariffId,
             priceOneVolume = priceOneVolume,
-            createdDate = createdDate,
-            updatedDate = updatedDate
+            createdDate = createdDate.format(dateFormatter),
+            updatedDate = updatedDate.format(dateFormatter)
         )
     }
 }

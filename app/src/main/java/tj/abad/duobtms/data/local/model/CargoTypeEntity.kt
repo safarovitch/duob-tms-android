@@ -5,6 +5,7 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import tj.abad.duobtms.data.remote.model.CargoType
+import java.time.LocalDateTime
 import java.util.*
 
 @Immutable
@@ -16,9 +17,7 @@ data class CargoTypeEntity(
     val calculationRateWeight: Boolean = false,
     val discount: Boolean = false,
     val manualPrice: Boolean = false,
-    val negotiatedPrice: Boolean = false,
-    val createdDate: Date?,
-    val updatedDate: Date?
+    val negotiatedPrice: Boolean = false
 ) {
     companion object {
         const val TABLE_NAME = "cargo_types"
@@ -31,9 +30,7 @@ data class CargoTypeEntity(
             calculationRateWeight,
             discount,
             manualPrice,
-            negotiatedPrice,
-            createdDate,
-            updatedDate
+            negotiatedPrice
         )
     }
 }

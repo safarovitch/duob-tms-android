@@ -28,9 +28,7 @@ data class TariffEntity(
     val totalCube: Double,
     val totalMass: Double,
     val cargoTypeId: Long,
-    val warehouseId: Long,
-    val createdDate: Date?,
-    val updatedDate: Date?
+    val warehouseId: Long
 ) {
     companion object {
         const val TABLE_NAME = "tariffs"
@@ -39,7 +37,7 @@ data class TariffEntity(
     fun toDto(): Tariff {
         return Tariff(
             id, name, bottomDiscount, bottomMassInCube, cubedPrice, description, kgNegotiatedPrice, kgNormInCube, kgPrice, maxRoadCube, maxRoadMass, maxRoadMassInCube,
-            middleDiscount, middleMassInCube, topMassInCube, totalCube, totalMass, cargoTypeId, warehouseId, null, null, createdDate, updatedDate
+            middleDiscount, middleMassInCube, topMassInCube, totalCube, totalMass, cargoTypeId, warehouseId, null, null
         )
     }
 }

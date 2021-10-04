@@ -61,26 +61,19 @@ class IncomeViewModel @Inject constructor(
 
     init {
         runBlocking(Dispatchers.IO) {
-            _cargoTypeList = MutableLiveData(incomeRepository.getCargoTypesList())
-            _warehouseList = MutableLiveData(incomeRepository.getWarehouseList())
-            _clientList = MutableLiveData(incomeRepository.getClientList())
-            _providerList = MutableLiveData(incomeRepository.getProviderList())
-            _tariffList = MutableLiveData(incomeRepository.getTariffList())
-            _productList = MutableLiveData(incomeRepository.getProductList())
-            _customsCodeList = MutableLiveData(incomeRepository.getCustomsCodeList())
+            _cargoTypeList.postValue(incomeRepository.getCargoTypesList())
+            _warehouseList.postValue(incomeRepository.getWarehouseList())
+            _clientList.postValue(incomeRepository.getClientList())
+            _providerList.postValue(incomeRepository.getProviderList())
+            _tariffList.postValue(incomeRepository.getTariffList())
+            _productList.postValue(incomeRepository.getProductList())
+            _customsCodeList.postValue(incomeRepository.getCustomsCodeList())
         }
         viewModelScope.launch {
-//            getAllWarehousesFromDb()
             val survey = incomeRepository.getSurvey()
-
-
-            // Create the default questions state based on the survey questions
             val questions: List<QuestionState> = survey.steps.mapIndexed { index, question ->
                 val showPrevious = index > 0
                 val showDone = index == survey.steps.size - 1
-//                if (index == 0) {
-//                    question.answer = PossibleAnswer.SingleChoice(warehouseList.value as List<BaseSingleChoiceType>)
-//                }
                 QuestionState(
                     question = question,
                     questionIndex = index,
@@ -107,60 +100,7 @@ class IncomeViewModel @Inject constructor(
     fun postIncomeCargo() {
         _isLoading.value = true
         incomeRepository.postIncomeCargo(result.value!!)
-//            .flowOn(Dispatchers.IO)
-//            .onEach {
-//                Timber.d("URAAAAAAAAAAA")
-//                _isLoading.value = false
-//                _moveToIncomeList.value = true
-//            }
-//            .catch { e ->
-//                e.printStackTrace()
-//            }
-//            .launchIn(viewModelScope)
     }
-
-//    fun onDatePicked(questionId: Int, pickerSelection: Long?) {
-//        val selectedDate = Date().apply {
-//            time = pickerSelection ?: getCurrentDate(questionId)
-//        }
-//        val formattedDate =
-//            SimpleDateFormat(simpleDateFormatPattern, Locale.getDefault()).format(selectedDate)
-//        updateStateWithActionResult(questionId, SurveyActionResult.Date(formattedDate))
-//    }
-
-//    fun getCurrentDate(questionId: Int): Long {
-//        return getSelectedDate(questionId)
-//    }
-//
-//    fun getUriToSaveImage(): Uri? {
-//        uri = photoUriManager.buildNewUri()
-//        return uri
-//    }
-
-//    fun onImageSaved() {
-//        uri?.let { uri ->
-//            getLatestQuestionId()?.let { questionId ->
-//                updateStateWithActionResult(questionId, SurveyActionResult.Photo(uri))
-//            }
-//        }
-//    }
-//
-//    // TODO: Ideally this should be stored in the database
-//    fun doNotAskForPermissions() {
-//        askForPermissions = false
-//    }
-
-//    private fun updateStateWithActionResult(questionId: Int, result: SurveyActionResult) {
-//        val latestState = _uiState.value
-//        if (latestState != null && latestState is SurveyState.Questions) {
-//            val question =
-//                latestState.questionsState.first { questionState ->
-//                    questionState.question.id == questionId
-//                }
-//            question.answer = Answer.Action(result)
-//            question.enableNext = true
-//        }
-//    }
 
     private fun getLatestQuestionId(): Int? {
         val latestState = _uiState.value
@@ -169,23 +109,4 @@ class IncomeViewModel @Inject constructor(
         }
         return null
     }
-
-//    private fun getSelectedDate(questionId: Int): Long {
-//        val latestState = _uiState.value
-//        var ret = Date().time
-//        if (latestState != null && latestState is SurveyState.Questions) {
-//            val question =
-//                latestState.questionsState.first { questionState ->
-//                    questionState.question.id == questionId
-//                }
-//            val answer: Answer.Action? = question.answer as Answer.Action?
-//            if (answer != null && answer.result is SurveyActionResult.Date) {
-//                val formatter = SimpleDateFormat(simpleDateFormatPattern, Locale.ENGLISH)
-//                val formatted = formatter.parse(answer.result.date)
-//                if (formatted is Date)
-//                    ret = formatted.time
-//            }
-//        }
-//        return ret
-//    }
 }

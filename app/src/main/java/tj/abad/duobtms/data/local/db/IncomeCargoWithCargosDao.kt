@@ -26,4 +26,12 @@ interface IncomeCargoWithCargosDao {
     @Transaction
     @Query("SELECT * FROM ${IncomeCargoEntity.TABLE_NAME} WHERE id = :incomeId")
     fun getIncomeById(incomeId: Long): IncomeCargoWithCargos
+
+//    @Transaction
+//    @Query("SELECT * FROM ${IncomeCargoEntity.TABLE_NAME} WHERE incomeId = :incomeId")
+//    fun getIncomeCargoById(incomeId: Long): IncomeCargoEntity
+//
+//    @Transaction
+//    @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} WHERE incomeCargoId = :incomeId")
+//    fun getCargosByIncomeCargoId(incomeId: Long): List<CargoEntity>
 }

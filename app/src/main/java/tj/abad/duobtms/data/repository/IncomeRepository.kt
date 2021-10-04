@@ -24,23 +24,24 @@ open class IncomeRepository(
     val dataStoreManager: DataStoreManager,
     val context: Context
 ) {
-    private var warehousesList: List<Warehouse> = listOf()
 
     fun postIncomeCargo(result: List<Answer<*>>) {
         val incomesCargos = getIncomeCargo(result)
         incomesCargos.forEach { incomeCargo ->
-            val cargosEntity = incomeCargo.cargoDtos.map { it.toEntity() }
-            val incomeCargoEntity = incomeCargo.toEntity()
+            runBlocking(Dispatchers.IO) {
+                val cargosEntity = incomeCargo.cargoDtos.map { it.toEntity() }
+                val incomeCargoEntity = incomeCargo.toEntity()
 
-            val incomeId = db.incomeCargoWithCargosDao()
-                .insert(incomeCargoEntity = incomeCargoEntity, cargoEntities = cargosEntity)
+                val incomeId = db.incomeCargoWithCargosDao()
+                    .insert(incomeCargoEntity = incomeCargoEntity, cargoEntities = cargosEntity)
 
-            val constraint = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
-                .setRequiresBatteryNotLow(true).build()
-            val inputIncomeId = workDataOf("INCOME_ID" to incomeId)
-            val x = OneTimeWorkRequestBuilder<SyncIncomeFromLocalToServerWorker>()
-                .setConstraints(constraint).setInputData(inputIncomeId).build()
-            WorkManager.getInstance(context).enqueue(x)
+                val constraint = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
+                    .setRequiresBatteryNotLow(true).build()
+                val inputIncomeId = workDataOf("INCOME_ID" to incomeId)
+                val workRequest = OneTimeWorkRequestBuilder<SyncIncomeFromLocalToServerWorker>()
+                    .setConstraints(constraint).setInputData(inputIncomeId).build()
+                WorkManager.getInstance(context).enqueue(workRequest)
+            }
         }
     }
 
@@ -77,7 +78,7 @@ open class IncomeRepository(
             getNewClients(lastPoint)
             getNewCargoTypes(lastPoint)
             getNewCustomCodes(lastPoint)
-//            getNewEmployees(lastPoint)
+//            getNewEmployees(lastPoint) //enable if there is need of employee
             getNewProducts(lastPoint)
             getNewProviders(lastPoint)
             getNewTariffs(lastPoint)
@@ -142,20 +143,20 @@ open class IncomeRepository(
         }
     }
 
-    private fun getIncomeCargo(result: List<Answer<*>>): MutableList<IncomeCargo> {
-        val dimensions = (result[7] as Answer.Dimensions).answer
-        val calculations = (result[8] as Answer.Calculations).answer
-        val userId = runBlocking(Dispatchers.IO) {
-            dataStoreManager.userId.first()
-        }
-        val incomeCargo = IncomeCargo(
+    fun createIncomeCargo(
+        result: List<Answer<*>>,
+        userId: Long,
+        dimensions: CargoDimensionsModel,
+        calculations: CargoCalculationModel
+    ): IncomeCargo {
+        return IncomeCargo(
             id = null,
             weightCargo = dimensions.cWeight.toDouble(),
             lengthCargo = dimensions.cLength.toDouble(),
             widthCargo = dimensions.cWidth.toDouble(),
             heightCargo = dimensions.cHeight.toDouble(),
             groupCargo = dimensions.groupCargo,
-            qtyInGroup = if (dimensions.groupCargo) dimensions.quantity.toInt() else 1,
+            qtyInGroup = dimensions.quantity.toInt(),
             typeCalculation = calculations.typeCalculation,
             priceOne = calculations.priceOne,
             totalWeight = calculations.totalWeight,
@@ -171,12 +172,21 @@ open class IncomeRepository(
             cargoTypeId = (result[3] as Answer.CargoTypeAnswer).answer.id!!,
             tariffId = (result[4] as Answer.TariffAnswer).answer.id!!
         )
+    }
+
+    private fun getIncomeCargo(result: List<Answer<*>>): MutableList<IncomeCargo> {
+        val dimensions = (result[7] as Answer.Dimensions).answer
+        val calculations = (result[8] as Answer.Calculations).answer
+        val userId = runBlocking(Dispatchers.IO) {
+            dataStoreManager.userId.first()
+        }
 
         val incomes = mutableListOf<IncomeCargo>()
         val cargoDtos = mutableListOf<Cargo>()
 
         if (!dimensions.groupCargo) {
-            for (i in 0..dimensions.quantity.toInt()) {
+            for (i in 0 until dimensions.quantity.toInt()) {
+                val incomeCargo = createIncomeCargo(result, userId, dimensions, calculations)
                 incomeCargo.id = UUID.randomUUID().toString()
                 incomeCargo.cargoDtos = listOf(
                     Cargo(
@@ -189,8 +199,9 @@ open class IncomeRepository(
                 incomes.add(incomeCargo)
             }
         } else {
+            val incomeCargo = createIncomeCargo(result, userId, dimensions, calculations)
             incomeCargo.id = UUID.randomUUID().toString()
-            for (i in 0..incomeCargo.qtyInGroup) {
+            for (i in 0 until incomeCargo.qtyInGroup) {
                 cargoDtos.add(
                     Cargo(
                         id = UUID.randomUUID().toString(),

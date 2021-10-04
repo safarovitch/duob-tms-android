@@ -49,7 +49,8 @@ fun MainContainer(viewModel: BaseViewModel) {
                                 navigateToIncome = {
                                     navController.navigate(MainDestinations.INCOME_ROUTE) },
                                 closeDrawer = { coroutineScope.launch { scaffoldState.drawerState.close() } },
-                                logoutUser = { viewModel.logOutUser() }
+                                logoutUser = { viewModel.logOutUser() },
+                                syncApp = { viewModel.syncApp() }
                             )
                         }
                     ) {

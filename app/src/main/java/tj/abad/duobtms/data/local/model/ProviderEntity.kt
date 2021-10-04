@@ -16,9 +16,7 @@ data class ProviderEntity(
     val name: String,
     val address: String? = null,
     val code: String,
-    val phoneNumber: String? = null,
-    val createdDate: Date?,
-    val updatedDate: Date?
+    val phoneNumber: String? = null
 ) {
     companion object {
         const val TABLE_NAME = "providers"
@@ -30,9 +28,7 @@ data class ProviderEntity(
             name,
             address,
             code,
-            phoneNumber,
-            createdDate,
-            updatedDate
+            phoneNumber
         )
     }
 }

@@ -20,9 +20,7 @@ data class CustomsCodeEntity(
     val vat: Double,
     val totalRate: Double,
     val description: String,
-    val unit: String,
-    val createdDate: Date?,
-    val updatedDate: Date?
+    val unit: String
 ) {
     companion object {
         const val TABLE_NAME = "customs_codes"
@@ -39,9 +37,7 @@ data class CustomsCodeEntity(
             totalRate,
             description,
             unit,
-            null,
-            createdDate,
-            updatedDate
+            null
         )
     }
 }

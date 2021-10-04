@@ -17,9 +17,7 @@ data class EmployeeEntity(
     val code: String,
     val phoneNumber: String? = null,
     val address: String? = null,
-    val warehouseId: Long,
-    val createdDate: Date?,
-    val updatedDate: Date?
+    val warehouseId: Long
 ) {
     companion object {
         const val TABLE_NAME = "employees"

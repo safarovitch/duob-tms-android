@@ -14,9 +14,7 @@ data class CargoEntity(
     @PrimaryKey
     val id: String,
     val barcode: String,
-    val incomeCargoId: String,
-    val createdDate: Date = Date(),
-    val updatedDate: Date = Date()
+    val incomeCargoId: String
 ) {
     companion object {
         const val TABLE_NAME = "cargos"
