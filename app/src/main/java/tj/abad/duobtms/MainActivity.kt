@@ -39,14 +39,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContent {
-            MainContainer(viewModel = hiltViewModel())
-            val c = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).setRequiresBatteryNotLow(true).build()
-            val request = PeriodicWorkRequestBuilder<SyncConstantsWorker>(15, TimeUnit.MINUTES).setConstraints(c).build()
-            WorkManager.getInstance(this).enqueueUniquePeriodicWork("constants", ExistingPeriodicWorkPolicy.KEEP, request)
             MainContainer(
                 viewModel = hiltViewModel(),
                 baseViewModel.btList.observeAsState().value!!,
                 setBluetooth = { setBluetooth() })
+            val c = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).setRequiresBatteryNotLow(true).build()
+            val request = PeriodicWorkRequestBuilder<SyncConstantsWorker>(15, TimeUnit.MINUTES).setConstraints(c).build()
+            WorkManager.getInstance(this).enqueueUniquePeriodicWork("constants", ExistingPeriodicWorkPolicy.KEEP, request)
+
         }
     }
 
@@ -78,7 +78,6 @@ class MainActivity : ComponentActivity() {
         registerReceiver(btReciever, filterEnd)
         findAvailableDevice()
     }
-}
 
     private fun findAvailableDevice() {
         val device = bluetoothAdapter.bondedDevices
