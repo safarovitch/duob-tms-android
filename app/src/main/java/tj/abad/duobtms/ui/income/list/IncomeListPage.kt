@@ -66,7 +66,7 @@ fun IncomeListPage(
                     Spacer(modifier = Modifier.height(16.dp))
                     Button(onClick = {
                         if (btPrinterViewModel.binder.isConnected) {
-                            btPrinterViewModel.printBarcode(context, text1.dropLast(2) + text1.dropLast(2) + text1.dropLast(2)) // prints an empty label
+                            btPrinterViewModel.printBarcode(context, text1.dropLast(2))
                         } else {
                             openSheet()
                             Toast.makeText(context,"Принтер не соединен!",Toast.LENGTH_SHORT).show()
