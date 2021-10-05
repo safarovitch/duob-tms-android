@@ -60,10 +60,6 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideBarcodeManager(): BarcodeManager = BarcodeManager()
-
-    @Provides
-    @Singleton
     fun providePrinterBtBinder(@ApplicationContext context: Context): PrinterBtBinder = PrinterBtBinder(context)
 
 }
