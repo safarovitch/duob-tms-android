@@ -47,7 +47,7 @@ open class IncomeRepository(
 
     fun syncIncomeFromLocalToServer(incomeId: Long) {
         runBlocking {
-            val income = db.incomeCargoWithCargosDao().getIncomeById(incomeId)
+            val income = db.incomeCargoWithCargosDao().getIncomeCargoById(incomeId)
             val cargoDtos = income.cargo.map { it.toDto() }
             val incomeDto = income.incomeCargoEntity.toDto()
             incomeDto.cargoDtos = cargoDtos
