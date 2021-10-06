@@ -1,5 +1,6 @@
 package tj.abad.duobtms.data.repository
 
+import android.annotation.SuppressLint
 import android.content.Context
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.work.*
@@ -8,6 +9,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import tj.abad.duobtms.R
 import tj.abad.duobtms.data.local.db.AppDatabase
+import tj.abad.duobtms.data.local.model.CargoEntity
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.remote.api.IncomeApi
 import tj.abad.duobtms.data.remote.model.*
@@ -16,7 +18,11 @@ import tj.abad.duobtms.ui.income.survey.Question
 import tj.abad.duobtms.ui.income.survey.Survey
 import tj.abad.duobtms.ui.income.survey.SurveyResult
 import tj.abad.duobtms.work.workers.SyncIncomeFromLocalToServerWorker
+import java.math.BigInteger
+import java.time.LocalDateTime
+import java.time.ZoneId
 import java.util.*
+import java.util.concurrent.atomic.AtomicLong
 
 open class IncomeRepository(
     private val api: IncomeApi,
@@ -53,6 +59,10 @@ open class IncomeRepository(
             incomeDto.cargoDtos = cargoDtos
             api.postIncomeCargo(listOf(incomeDto))
         }
+    }
+
+    fun getCargoInformationByBarcode(barcode: String): IncomeCargo {
+        return db.incomeCargoWithCargosDao().getCargoInformationByBarcode(barcode).toDto()
     }
 
     fun syncIncomeFromServerToLocal() {
@@ -174,6 +184,7 @@ open class IncomeRepository(
         )
     }
 
+    @SuppressLint("DefaultLocale")
     private fun getIncomeCargo(result: List<Answer<*>>): MutableList<IncomeCargo> {
         val dimensions = (result[7] as Answer.Dimensions).answer
         val calculations = (result[8] as Answer.Calculations).answer
@@ -191,7 +202,7 @@ open class IncomeRepository(
                 incomeCargo.cargoDtos = listOf(
                     Cargo(
                         id = UUID.randomUUID().toString(),
-                        barcode = UUID.randomUUID().toString(),
+                        barcode = AtomicLong(LocalDateTime.now().atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()).toString(),
                         syncDate = 0,
                         incomeCargoId = incomeCargo.id!!
                     )
@@ -205,7 +216,7 @@ open class IncomeRepository(
                 cargoDtos.add(
                     Cargo(
                         id = UUID.randomUUID().toString(),
-                        barcode = UUID.randomUUID().toString(),
+                        barcode = AtomicLong(LocalDateTime.now().atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()).toString(),
                         syncDate = 0,
                         incomeCargoId = incomeCargo.id!!
                     )

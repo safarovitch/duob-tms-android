@@ -1,5 +1,6 @@
 package tj.abad.duobtms
 
+import android.annotation.SuppressLint
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -14,6 +15,12 @@ import tj.abad.duobtms.data.remote.model.Warehouse
 import tj.abad.duobtms.data.repository.IncomeRepository
 import tj.abad.duobtms.device.DeviceModel
 import tj.abad.duobtms.domain.model.User
+import java.math.BigInteger
+import java.security.SecureRandom
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.util.*
+import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 
 @HiltViewModel
@@ -52,12 +59,11 @@ open class BaseViewModel @Inject constructor(
         }
     }
 
+    @SuppressLint("TimberArgCount")
     fun syncApp() {
-
+        Timber.d((BigInteger(UUID.randomUUID().toString().replace("-", ""), 16)).toString())
+        Timber.d(AtomicLong(LocalDateTime.now().atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()).toString())
     }
-
-
-
 
 
 }
