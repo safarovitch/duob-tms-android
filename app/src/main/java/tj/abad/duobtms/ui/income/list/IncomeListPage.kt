@@ -42,7 +42,6 @@ fun IncomeListPage(
     scaffoldState: ScaffoldState = rememberScaffoldState()
 ) {
     val readListener = ReadListener { DecodeResult ->
-        Timber.d(DecodeResult.text)
         navigateToCargo(DecodeResult.text.dropLast(1))
     }
 

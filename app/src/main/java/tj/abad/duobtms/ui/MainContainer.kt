@@ -52,8 +52,8 @@ fun MainContainer(viewModel: BaseViewModel, btList: List<DeviceModel>, setBlueto
             val navBackStackEntry by navController.currentBackStackEntryAsState()
             val currentRoute = navBackStackEntry?.destination?.route ?: MainDestinations.HOME_ROUTE
 
-            val isUserLoggedIn = viewModel.isLoggedIn.observeAsState()
-            if (isUserLoggedIn.value == true) {
+            val isUserLoggedIn by viewModel.isLoggedIn.observeAsState()
+            if (isUserLoggedIn == true || isUserLoggedIn == null) {
                 SideEffect {
                     systemUiController.setSystemBarsColor(Color.Transparent, darkIcons = false)
                 }

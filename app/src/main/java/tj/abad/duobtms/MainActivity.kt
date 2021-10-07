@@ -19,6 +19,7 @@ import android.content.IntentFilter
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.activity.viewModels
 import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import timber.log.Timber
 import tj.abad.duobtms.device.DeviceModel
@@ -39,11 +40,14 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
+
         setContent {
-            MainContainer(
-                viewModel = hiltViewModel(),
-                baseViewModel.btList.observeAsState().value!!,
-                setBluetooth = { setBluetooth() })
+            val isLoggedIn by baseViewModel.isLoggedIn.observeAsState()
+                MainContainer(
+                    viewModel = baseViewModel,
+                    baseViewModel.btList.observeAsState().value!!,
+                    setBluetooth = { setBluetooth() })
+
             val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
             val constraintWorkRequest = PeriodicWorkRequestBuilder<SyncConstantsWorker>(15, TimeUnit.MINUTES).setConstraints(constraints).build()
             WorkManager.getInstance(this).enqueueUniquePeriodicWork("constants", ExistingPeriodicWorkPolicy.KEEP, constraintWorkRequest)
