@@ -12,8 +12,6 @@ import androidx.navigation.compose.rememberNavController
 import tj.abad.duobtms.ui.bottomsheet.SheetContent
 import tj.abad.duobtms.ui.bottomsheet.SheetExpanded
 import tj.abad.duobtms.ui.bottomsheet.ui.BtSettingScreen
-import androidx.work.OneTimeWorkRequest
-import androidx.work.WorkManager
 import com.google.accompanist.insets.ProvideWindowInsets
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import kotlinx.coroutines.launch
