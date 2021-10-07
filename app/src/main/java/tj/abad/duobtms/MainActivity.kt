@@ -23,6 +23,7 @@ import androidx.compose.runtime.livedata.observeAsState
 import timber.log.Timber
 import tj.abad.duobtms.device.DeviceModel
 import tj.abad.duobtms.device.DeviceReceiver
+import tj.abad.duobtms.work.workers.SyncIncomeFromServerToLocalWorker
 
 
 @AndroidEntryPoint
@@ -43,9 +44,13 @@ class MainActivity : ComponentActivity() {
                 viewModel = hiltViewModel(),
                 baseViewModel.btList.observeAsState().value!!,
                 setBluetooth = { setBluetooth() })
-            val c = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).setRequiresBatteryNotLow(true).build()
-            val request = PeriodicWorkRequestBuilder<SyncConstantsWorker>(15, TimeUnit.MINUTES).setConstraints(c).build()
-            WorkManager.getInstance(this).enqueueUniquePeriodicWork("constants", ExistingPeriodicWorkPolicy.KEEP, request)
+            val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+            val constraintWorkRequest = PeriodicWorkRequestBuilder<SyncConstantsWorker>(15, TimeUnit.MINUTES).setConstraints(constraints).build()
+            WorkManager.getInstance(this).enqueueUniquePeriodicWork("constants", ExistingPeriodicWorkPolicy.KEEP, constraintWorkRequest)
+
+
+            val fromServerToLocalRequest = PeriodicWorkRequestBuilder<SyncIncomeFromServerToLocalWorker>(15, TimeUnit.MINUTES).setConstraints(constraints).build()
+            WorkManager.getInstance(this).enqueueUniquePeriodicWork("fromServerToLocal", ExistingPeriodicWorkPolicy.KEEP, fromServerToLocalRequest)
 
         }
     }

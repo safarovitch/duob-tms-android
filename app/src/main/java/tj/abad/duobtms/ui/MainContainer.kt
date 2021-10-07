@@ -4,6 +4,7 @@ import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -22,7 +23,6 @@ import tj.abad.duobtms.device.DeviceModel
 import tj.abad.duobtms.ui.login.LoginPage
 import tj.abad.duobtms.ui.model.MainDestinations
 import tj.abad.duobtms.ui.theme.DuobTMSTheme
-import tj.abad.duobtms.utils.LocalBackDispatcher
 
 @ExperimentalMaterialApi
 @Composable
@@ -33,6 +33,10 @@ fun MainContainer(viewModel: BaseViewModel, btList: List<DeviceModel>, setBlueto
             val systemUiController = rememberSystemUiController()
             val navController = rememberNavController()
             val coroutineScope = rememberCoroutineScope()
+            val context = LocalContext.current
+            // This top level scaffold contains the app drawer, which needs to be accessible
+            // from multiple screens. An event to open the drawer is passed down to each
+            // screen that needs it.
             val bScaffoldState = rememberBottomSheetScaffoldState(
                 bottomSheetState = rememberBottomSheetState(BottomSheetValue.Collapsed)
             )
@@ -66,7 +70,7 @@ fun MainContainer(viewModel: BaseViewModel, btList: List<DeviceModel>, setBlueto
                             },
                             closeDrawer = { coroutineScope.launch { bScaffoldState.drawerState.close() } },
                             logoutUser = { viewModel.logOutUser() },
-                            syncApp = { viewModel.syncApp() }
+                            syncApp = { viewModel.syncApp(context) }
                         )
                     },
                     sheetContent = {

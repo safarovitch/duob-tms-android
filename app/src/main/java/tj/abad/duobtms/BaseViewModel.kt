@@ -1,26 +1,24 @@
 package tj.abad.duobtms
 
-import android.annotation.SuppressLint
+import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.work.Constraints
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.local.store.DataStoreManager.Companion.IS_USER_LOGGED_IN
-import tj.abad.duobtms.data.remote.model.Warehouse
-import tj.abad.duobtms.data.repository.IncomeRepository
 import tj.abad.duobtms.device.DeviceModel
 import tj.abad.duobtms.domain.model.User
-import java.math.BigInteger
-import java.security.SecureRandom
-import java.time.LocalDateTime
-import java.time.ZoneId
-import java.util.*
-import java.util.concurrent.atomic.AtomicLong
+import tj.abad.duobtms.work.workers.SyncConstantsWorker
+import tj.abad.duobtms.work.workers.SyncIncomeFromServerToLocalWorker
 import javax.inject.Inject
 
 @HiltViewModel
@@ -44,8 +42,8 @@ open class BaseViewModel @Inject constructor(
         viewModelScope.launch {
 //            _isLoggedIn.postValue(dataStoreManager.isUserLoggedIn.first())
             dataStoreManager.readValue(booleanPreferencesKey(IS_USER_LOGGED_IN)) {
-                    _isLoggedIn.postValue(this)
-                    Timber.d("THAT$this")
+                _isLoggedIn.postValue(this)
+                Timber.d("THAT$this")
             }
         }
     }
@@ -59,11 +57,17 @@ open class BaseViewModel @Inject constructor(
         }
     }
 
-    @SuppressLint("TimberArgCount")
-    fun syncApp() {
-        Timber.d((BigInteger(UUID.randomUUID().toString().replace("-", ""), 16)).toString())
-        Timber.d(AtomicLong(LocalDateTime.now().atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()).toString())
+    fun syncApp(cnt: Context) {
+        val constraints =
+            Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+        val constraintWorkRequest =
+            OneTimeWorkRequestBuilder<SyncConstantsWorker>().setConstraints(constraints).build()
+        WorkManager.getInstance(cnt).enqueue(constraintWorkRequest)
+
+        val fromServerToLocalRequest =
+            OneTimeWorkRequestBuilder<SyncIncomeFromServerToLocalWorker>().setConstraints(
+                constraints
+            ).build()
+        WorkManager.getInstance(cnt).enqueue(fromServerToLocalRequest)
     }
-
-
 }
