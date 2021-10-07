@@ -27,6 +27,10 @@ class IncomeViewModel @Inject constructor(
     val result: LiveData<List<Answer<*>>>
         get() = _result
 
+    private val _incomeCargoResult = MutableLiveData<List<IncomeCargo>>()
+    val incomeCargoResult: LiveData<List<IncomeCargo>>
+        get() = _incomeCargoResult
+
     private lateinit var surveyInitialState: SurveyState
     private val _isLoading = MutableLiveData<Boolean>()
     val isLoading: LiveData<Boolean> = _isLoading
@@ -89,7 +93,7 @@ class IncomeViewModel @Inject constructor(
 
     fun computeResult(surveyQuestions: SurveyState.Questions) {
         val answers = surveyQuestions.questionsState.mapNotNull { it.answer }
-        val result = incomeRepository.getSurveyResult(answers)
+        val result = incomeRepository.getIncomeResult(answers)
         _uiState.value = SurveyState.Result(surveyQuestions.surveyTitle, result)
     }
 
@@ -99,7 +103,7 @@ class IncomeViewModel @Inject constructor(
 
     fun postIncomeCargo() {
         _isLoading.value = true
-        incomeRepository.postIncomeCargo(result.value!!)
+        _incomeCargoResult.postValue(incomeRepository.postIncomeCargo(result.value!!))
     }
 
     private fun getLatestQuestionId(): Int? {

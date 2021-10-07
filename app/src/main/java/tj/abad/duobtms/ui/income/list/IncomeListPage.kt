@@ -1,37 +1,54 @@
 package tj.abad.duobtms.ui.income.list
 
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.widget.Toast
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.PlusOne
 import androidx.compose.runtime.*
+import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.android.decode.ReadListener
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.MultiFormatWriter
+import timber.log.Timber
+import tj.abad.duobtms.MainActions
 import tj.abad.duobtms.R
+import tj.abad.duobtms.data.remote.model.IncomeCargo
 import tj.abad.duobtms.ui.InsetAwareTopAppBar
 import tj.abad.duobtms.ui.bottomsheet.BtPrinterViewModel
 import tj.abad.duobtms.utils.supportWideScreen
 
 @Composable
 fun IncomeListPage(
+    addNewIncome: () -> Unit,
+    navigateToCargo: (String) -> Unit,
     listViewModel: IncomeListViewModel,
-    btPrinterViewModel: BtPrinterViewModel,
     openDrawer: () -> Unit,
-    scaffoldState: ScaffoldState = rememberScaffoldState(),
-    openSheet: () -> Unit) {
-    val context = LocalContext.current
-    var text1 by remember {
-        mutableStateOf("Almost1")
-    }
+    scaffoldState: ScaffoldState = rememberScaffoldState()
+) {
     val readListener = ReadListener { DecodeResult ->
-        text1 = DecodeResult.text
+        Timber.d(DecodeResult.text)
+        navigateToCargo(DecodeResult.text.dropLast(1))
     }
+
+    val cargoList by listViewModel.incomeCargoList.observeAsState()
+
+    val writer = MultiFormatWriter()
 
     // adding barcode scanner listener
     listViewModel.addScanListener(readListener)
@@ -39,6 +56,10 @@ fun IncomeListPage(
         onDispose {
             listViewModel.removeScanListener(readListener)
         }
+    }
+
+    LaunchedEffect(Unit) {
+        listViewModel.getAllIncomeCargos()
     }
     Surface(modifier = Modifier.supportWideScreen()) {
         Scaffold(
@@ -57,27 +78,78 @@ fun IncomeListPage(
                 )
             },
             content = {
-                Column {
-                    Text(text = text1)
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Button(onClick = openSheet ) {
-                        Text(text = "openSheet")
-                    }
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Button(onClick = {
-                        if (btPrinterViewModel.binder.isConnected) {
-                            btPrinterViewModel.printBarcode(context, text1.dropLast(2))
-                        } else {
-                            openSheet()
-                            Toast.makeText(context,"Принтер не соединен!",Toast.LENGTH_SHORT).show()
+                LazyColumn(modifier = Modifier
+                    .fillMaxSize()
+                    .padding(12.dp)) {
+                    items(cargoList!!) {cargo ->
+                        IncomeCargoCard(cargo = cargo, writer = writer) {
+                            navigateToCargo(it)
                         }
-
-                    }) {
-                        Text(text = "Print")
                     }
                 }
 
+            },
+            floatingActionButton = {
+                FloatingActionButton(onClick = addNewIncome ) {
+                    Icon(
+                        imageVector = Icons.Filled.PlusOne,
+                        contentDescription = stringResource(id = R.string.add_income)
+                    )
+                }
             }
         )
+    }
+}
+
+@Composable
+fun IncomeCargoCard(cargo: IncomeCargo, writer: MultiFormatWriter, onClick: (String) -> Unit) {
+    Column {
+        cargo.cargoDtos.forEach { dto ->
+            Card(
+                modifier = Modifier
+                    .padding(bottom = 8.dp)
+                    .fillMaxWidth()
+                    .clickable { onClick(dto.barcode) },
+                elevation = 4.dp
+            ) {
+                Row(modifier = Modifier
+                    .padding(8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween) {
+
+                    val bm = writer.encode(dto.barcode, BarcodeFormat.CODE_128, 196, 48)
+                    val imageBitmap = Bitmap.createBitmap(196, 48, Bitmap.Config.ARGB_8888)
+
+                    for (i in 0 until 196) { //width
+                        for (j in 0 until 48) { //height
+                            imageBitmap.setPixel(i, j, if (bm[i, j]) Color.BLACK else Color.WHITE)
+                        }
+                    }
+                    val backgroundColor = if (MaterialTheme.colors.isLight) {
+                        MaterialTheme.colors.onSurface.copy(alpha = 0.04f)
+                    } else {
+                        MaterialTheme.colors.onSurface.copy(alpha = 0.06f)
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .background(
+                                color = backgroundColor,
+                                shape = MaterialTheme.shapes.small
+                            )
+                    ) {
+                        Text(
+                            text = cargo.clientDto?.code ?: "code",
+                            style = MaterialTheme.typography.h5,
+                            modifier = Modifier
+                                .padding(vertical = 4.dp, horizontal = 8.dp)
+                        )
+                    }
+                    Column(modifier = Modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+                        Image(imageBitmap.asImageBitmap(), dto.barcode)
+                        Text(text = dto.barcode, fontSize = 7.sp)
+                    }
+                }
+            }
+        }
     }
 }

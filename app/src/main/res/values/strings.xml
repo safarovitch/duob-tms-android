@@ -2,13 +2,17 @@
     <string name="app_name">DuobTMS</string>
 
     <string name="income_cargo_list">Остаток склада</string>
+    <string name="income_cargo">Груз</string>
     <string name="income_create">Оформление груза</string>
     <string name="logout">Выйти</string>
     <string name="sync">Сихронизация</string>
     <string name="previous">Назад</string>
     <string name="next">Далее</string>
     <string name="done">Завершить</string>
+    <string name="to_main">На главную</string>
+    <string name="print_barcode">Распечатать</string>
     <string name="close">Закрыт</string>
+    <string name="add_income">Оформить</string>
     <string name="question_count">\u00A0из %d</string>
 
     <string name="none_ble_device">Нет доступных устройств</string>

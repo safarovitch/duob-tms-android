@@ -13,8 +13,9 @@ fun getCargoCalculations(cargoType: CargoType, tariff: Tariff, calcType: String,
 }
 
 fun getCalculationRateWeight(cargoType: CargoType, tariff: Tariff, calcType: String, dimensions: CargoDimensionsModel): CargoCalculationModel {
-    val weight = dimensions.cWeight.toDouble()
-    val volume = dimensions.cWidth.toDouble() * dimensions.cLength.toDouble() * dimensions.cHeight.toDouble()
+    val weight = if (dimensions.groupCargo) dimensions.cWeight.toDouble() else dimensions.cWeight.toDouble()*dimensions.quantity.toInt()
+    val volumeOne = dimensions.cWidth.toDouble() * dimensions.cLength.toDouble() * dimensions.cHeight.toDouble()
+    val volume = if (dimensions.groupCargo) volumeOne else volumeOne*dimensions.quantity.toInt()
     val discount = if (cargoType.discount) {
         when ((weight / volume).toInt()) {
             in 0..tariff.bottomMassInCube.toInt() -> tariff.bottomDiscount
@@ -53,8 +54,9 @@ fun getCalculationRateWeight(cargoType: CargoType, tariff: Tariff, calcType: Str
 }
 
 fun getCalculationNegotiatedPrice(calcType: String, tariff: Tariff, dimensions: CargoDimensionsModel): CargoCalculationModel {
-    val weight = dimensions.cWeight.toDouble()
-    val volume = dimensions.cWidth.toDouble() * dimensions.cLength.toDouble() * dimensions.cHeight.toDouble()
+    val weight = if (dimensions.groupCargo) dimensions.cWeight.toDouble() else dimensions.cWeight.toDouble()*dimensions.quantity.toInt()
+    val volumeOne = dimensions.cWidth.toDouble() * dimensions.cLength.toDouble() * dimensions.cHeight.toDouble()
+    val volume = if (dimensions.groupCargo) volumeOne else volumeOne*dimensions.quantity.toInt()
     val sum = weight*tariff.kgNegotiatedPrice
     val priceW = sum/weight
     val priceV = sum/volume
@@ -69,8 +71,9 @@ fun getCalculationNegotiatedPrice(calcType: String, tariff: Tariff, dimensions: 
 }
 
 fun getCalculationManualPrice(calcType: String, manualPrice: Double, dimensions: CargoDimensionsModel): CargoCalculationModel {
-    val weight = dimensions.cWeight.toDouble()
-    val volume = dimensions.cWidth.toDouble() * dimensions.cLength.toDouble() * dimensions.cHeight.toDouble()
+    val weight = if (dimensions.groupCargo) dimensions.cWeight.toDouble() else dimensions.cWeight.toDouble()*dimensions.quantity.toInt()
+    val volumeOne = dimensions.cWidth.toDouble() * dimensions.cLength.toDouble() * dimensions.cHeight.toDouble()
+    val volume = if (dimensions.groupCargo) volumeOne else volumeOne*dimensions.quantity.toInt()
     val sum = weight*manualPrice
     val priceW = sum/weight
     val priceV = sum/volume

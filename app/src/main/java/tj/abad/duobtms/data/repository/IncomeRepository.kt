@@ -7,18 +7,13 @@ import androidx.work.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import tj.abad.duobtms.R
+import timber.log.Timber
 import tj.abad.duobtms.data.local.db.AppDatabase
-import tj.abad.duobtms.data.local.model.CargoEntity
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.remote.api.IncomeApi
 import tj.abad.duobtms.data.remote.model.*
-import tj.abad.duobtms.ui.income.survey.Answer
-import tj.abad.duobtms.ui.income.survey.Question
-import tj.abad.duobtms.ui.income.survey.Survey
-import tj.abad.duobtms.ui.income.survey.SurveyResult
+import tj.abad.duobtms.ui.income.survey.*
 import tj.abad.duobtms.work.workers.SyncIncomeFromLocalToServerWorker
-import java.math.BigInteger
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.*
@@ -31,7 +26,25 @@ open class IncomeRepository(
     val context: Context
 ) {
 
-    fun postIncomeCargo(result: List<Answer<*>>) {
+    fun getAllIncomeCargo(): List<IncomeCargo> {
+        val incomesCargos = mutableListOf<IncomeCargo>()
+            runBlocking(Dispatchers.IO) {
+                db.incomeCargoWithCargosDao().getAllIncomeCargosWithCargos().forEach {
+                   val ic = it.toDto()
+
+                    ic.clientDto = db.clientDao().getClient(ic.clientId)?.toDto()
+                    ic.providerDto = db.providerDao().getProvider(ic.providerId)?.toDto()
+//                    ic.cargoDtos = it.cargo.map { v -> v.toDto() }
+                    ic.cargoDtos = db.incomeCargoWithCargosDao().getIncomeCargoById(it.id!!).cargo.map { v -> v.toDto() }
+                    Timber.d(ic.toString())
+                    incomesCargos.add(ic)
+                }
+
+            }
+        return incomesCargos
+    }
+
+    fun postIncomeCargo(result: List<Answer<*>>): List<IncomeCargo> {
         val incomesCargos = getIncomeCargo(result)
         incomesCargos.forEach { incomeCargo ->
             runBlocking(Dispatchers.IO) {
@@ -49,6 +62,7 @@ open class IncomeRepository(
                 WorkManager.getInstance(context).enqueue(workRequest)
             }
         }
+        return incomesCargos
     }
 
     fun syncIncomeFromLocalToServer(incomeId: Long) {
@@ -62,7 +76,16 @@ open class IncomeRepository(
     }
 
     fun getCargoInformationByBarcode(barcode: String): IncomeCargo {
-        return db.incomeCargoWithCargosDao().getCargoInformationByBarcode(barcode).toDto()
+        return runBlocking(Dispatchers.IO) {
+            val ic = db.incomeCargoWithCargosDao().getCargoInformationByBarcode(barcode).toDto()
+            ic.clientDto = db.clientDao().getClient(ic.clientId)?.toDto()
+            ic.tariffDto = db.tariffDao().getTariffById(ic.tariffId)?.toDto()
+            ic.cargoTypeDto = db.cargoTypeDao().getCargoTypeById(ic.cargoTypeId)?.toDto()
+            ic
+        }
+//                    ic.cargoDtos = it.cargo.map { v -> v.toDto() }
+//        ic.cargoDtos = db.incomeCargoWithCargosDao().getIncomeCargoById(it.id!!).cargo.map { v -> v.toDto() }
+
     }
 
     fun syncIncomeFromServerToLocal() {
@@ -221,9 +244,10 @@ open class IncomeRepository(
                         incomeCargoId = incomeCargo.id!!
                     )
                 )
-                incomeCargo.cargoDtos = cargoDtos
-                incomes.add(incomeCargo)
             }
+
+            incomeCargo.cargoDtos = cargoDtos
+            incomes.add(incomeCargo)
         }
 
         return incomes
@@ -313,13 +337,10 @@ open class IncomeRepository(
 
     suspend fun getSurvey() = survey
 
-    @Suppress("UNUSED_PARAMETER")
-    fun getSurveyResult(answers: List<Answer<*>>): SurveyResult {
+    fun getIncomeResult(answers: List<Answer<*>>): IncomeResult {
 
-        return SurveyResult(
-            library = "Compose",
-            result = R.string.survey_result,
-            description = R.string.survey_result_description
+        return IncomeResult(
+            result = answers,
         )
     }
 

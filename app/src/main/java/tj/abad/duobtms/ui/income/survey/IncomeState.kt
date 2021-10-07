@@ -1,6 +1,5 @@
 package tj.abad.duobtms.ui.income.survey
 
-import androidx.annotation.StringRes
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +27,6 @@ sealed class SurveyState {
 
     data class Result(
         val surveyTitle: String,
-        val surveyResult: SurveyResult
+        val incomeResult: IncomeResult
     ) : SurveyState()
 }

@@ -62,7 +62,7 @@ class BtPrinterViewModel @Inject constructor(val binder: PrinterBtBinder) : View
             list.add(DataForSendToPrinterTSC.gapBymm(2.0, 0.0))
             list.add(DataForSendToPrinterTSC.cls())
             list.add(DataForSendToPrinterTSC.direction(0))
-            list.add(DataForSendToPrinterTSC.barCode(10, 15, "128", 100, 1, 0, 2, 2, barcode))
+            list.add(DataForSendToPrinterTSC.barCode(10, 15, "128", 128, 1, 0, 2, 2, barcode))
             list.add(DataForSendToPrinterTSC.print(1))
 //            list.add(DataForSendToPrinterTSC.sound(5, 400))
             list

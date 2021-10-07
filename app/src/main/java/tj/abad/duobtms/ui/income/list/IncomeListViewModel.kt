@@ -1,12 +1,14 @@
 package tj.abad.duobtms.ui.income.list
 
 import android.view.KeyCharacterMap
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.android.decode.BarcodeManager
 import com.android.decode.ReadListener
 import dagger.hilt.android.lifecycle.HiltViewModel
+import tj.abad.duobtms.data.remote.model.IncomeCargo
 import tj.abad.duobtms.data.repository.IncomeRepository
-import tj.abad.duobtms.device.PrinterBtBinder
 import javax.inject.Inject
 
 @HiltViewModel
@@ -14,15 +16,15 @@ class IncomeListViewModel @Inject constructor(
     private val incomeRepository: IncomeRepository
 ) : ViewModel() {
     var barcodeManager: BarcodeManager? = null
+    private val _incomeCargoList = MutableLiveData<List<IncomeCargo>>(listOf())
+    val incomeCargoList: LiveData<List<IncomeCargo>>
+        get() = _incomeCargoList
 
     init {
-        initScan()
-    }
-
-    private fun initScan() {
         if (KeyCharacterMap.deviceHasKey(BarcodeManager.KEYCODE_BARCODE)) {
             barcodeManager = BarcodeManager()
         }
+        getAllIncomeCargos()
     }
 
     fun addScanListener(listener: ReadListener) {
@@ -31,5 +33,13 @@ class IncomeListViewModel @Inject constructor(
 
     fun removeScanListener(listener: ReadListener) {
         barcodeManager?.removeReadListener(listener)
+    }
+
+    fun getAllIncomeCargos() {
+        _incomeCargoList.postValue(incomeRepository.getAllIncomeCargo())
+    }
+
+    fun getIncomeCargoByBarcode(barcode: String): IncomeCargo {
+        return incomeRepository.getCargoInformationByBarcode(barcode)
     }
 }

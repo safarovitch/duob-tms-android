@@ -14,6 +14,7 @@ import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import tj.abad.duobtms.data.remote.model.CargoDimensionsModel
 import tj.abad.duobtms.ui.income.survey.Answer
@@ -25,20 +26,27 @@ fun CargoDimensions(
     modifier: Modifier = Modifier,
 ) {
     val selected = answer.answer
-    val focusRequester = remember { FocusRequester() }
     val focusMng = LocalFocusManager.current
 
-    val (dimensions, onDimensionsChanged) = remember(answer) { mutableStateOf(selected) }
+    val cWeight = remember { mutableStateOf(selected.cWeight) }
+    val cLength = remember { mutableStateOf(selected.cLength) }
+    val cWidth = remember { mutableStateOf(selected.cWidth) }
+    val cHeight = remember { mutableStateOf(selected.cHeight) }
+    val quantity = remember { mutableStateOf(selected.quantity) }
+    val groupCargo = remember { mutableStateOf(selected.groupCargo) }
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         OutlinedTextField(
-            value = dimensions.cWeight,
+            value = cWeight.value,
             onValueChange = {
-                onDimensionsChanged(
-                    getDimensionsOnChange(
-                        dimensionsModel = dimensions,
-                        cWeight = it
-                    )
+                cWeight.value = it
+                val dimensions = CargoDimensionsModel(
+                    cWeight = it,
+                    cLength = cLength.value,
+                    cWidth = cWidth.value,
+                    cHeight = cHeight.value,
+                    quantity = quantity.value,
+                    groupCargo = groupCargo.value
                 )
                 if (isFormValid(dimensions)) {
                     onAnswerSelected(dimensions)
@@ -51,18 +59,21 @@ fun CargoDimensions(
             trailingIcon = {
                 Text(text = "кг")
             },
-            isError = if (dimensions.cWeight.isNotEmpty()) dimensions.cWeight.toDoubleOrNull() == null else false,
+            isError = if (cWeight.value.isNotEmpty()) cWeight.value.toDoubleOrNull() == null else false,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
             keyboardActions = KeyboardActions(onNext = { focusMng.moveFocus(FocusDirection.Down) })
         )
         OutlinedTextField(
-            value = dimensions.cLength,
+            value = cLength.value,
             onValueChange = {
-                onDimensionsChanged(
-                    getDimensionsOnChange(
-                        dimensionsModel = dimensions,
-                        cLength = it
-                    )
+                cLength.value = it
+                val dimensions = CargoDimensionsModel(
+                    cWeight = cWeight.value,
+                    cLength = it,
+                    cWidth = cWidth.value,
+                    cHeight = cHeight.value,
+                    quantity = quantity.value,
+                    groupCargo = groupCargo.value
                 )
                 if (isFormValid(dimensions)) {
                     onAnswerSelected(dimensions)
@@ -75,18 +86,21 @@ fun CargoDimensions(
             trailingIcon = {
                 Text(text = "м")
             },
-            isError = if (dimensions.cLength.isNotEmpty()) dimensions.cLength.toDoubleOrNull() == null else false,
+            isError = if (cLength.value.isNotEmpty()) cLength.value.toDoubleOrNull() == null else false,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
             keyboardActions = KeyboardActions(onNext = { focusMng.moveFocus(FocusDirection.Down) })
         )
         OutlinedTextField(
-            value = dimensions.cWidth,
+            value = cWidth.value,
             onValueChange = {
-                onDimensionsChanged(
-                    getDimensionsOnChange(
-                        dimensionsModel = dimensions,
-                        cWidth = it
-                    )
+                cWidth.value = it
+                val dimensions = CargoDimensionsModel(
+                    cWeight = cWeight.value,
+                    cLength = cLength.value,
+                    cWidth = it,
+                    cHeight = cHeight.value,
+                    quantity = quantity.value,
+                    groupCargo = groupCargo.value
                 )
                 if (isFormValid(dimensions)) {
                     onAnswerSelected(dimensions)
@@ -99,18 +113,21 @@ fun CargoDimensions(
             trailingIcon = {
                 Text(text = "м")
             },
-            isError = if (dimensions.cWidth.isNotEmpty()) dimensions.cWidth.toDoubleOrNull() == null else false,
+            isError = if (cWidth.value.isNotEmpty()) cWidth.value.toDoubleOrNull() == null else false,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
             keyboardActions = KeyboardActions(onNext = { focusMng.moveFocus(FocusDirection.Down) })
         )
         OutlinedTextField(
-            value = dimensions.cHeight,
-            onValueChange = { v ->
-                onDimensionsChanged(
-                    getDimensionsOnChange(
-                        dimensionsModel = dimensions,
-                        cHeight = v
-                    )
+            value = cHeight.value,
+            onValueChange = {
+                cHeight.value = it
+                val dimensions = CargoDimensionsModel(
+                    cWeight = cWeight.value,
+                    cLength = cLength.value,
+                    cWidth = cWidth.value,
+                    cHeight = it,
+                    quantity = quantity.value,
+                    groupCargo = groupCargo.value
                 )
                 if (isFormValid(dimensions)) {
                     onAnswerSelected(dimensions)
@@ -123,18 +140,21 @@ fun CargoDimensions(
             trailingIcon = {
                 Text(text = "м")
             },
-            isError = if (dimensions.cHeight.isNotEmpty()) dimensions.cHeight.toDoubleOrNull() == null else false,
+            isError = if (cHeight.value.isNotEmpty()) cHeight.value.toDoubleOrNull() == null else false,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
             keyboardActions = KeyboardActions(onNext = { focusMng.moveFocus(FocusDirection.Down) })
         )
         OutlinedTextField(
-            value = dimensions.quantity,
+            value = quantity.value,
             onValueChange = {
-                onDimensionsChanged(
-                    getDimensionsOnChange(
-                        dimensionsModel = dimensions,
-                        amount = it
-                    )
+                quantity.value = it
+                val dimensions = CargoDimensionsModel(
+                    cWeight = cWeight.value,
+                    cLength = cLength.value,
+                    cWidth = cWidth.value,
+                    cHeight = cHeight.value,
+                    quantity = it,
+                    groupCargo = groupCargo.value
                 )
                 if (isFormValid(dimensions)) {
                     onAnswerSelected(dimensions)
@@ -147,7 +167,7 @@ fun CargoDimensions(
             trailingIcon = {
                 Text(text = "шт")
             },
-            isError = if (dimensions.quantity.isNotEmpty()) dimensions.quantity.toIntOrNull() == null else false,
+            isError = if (quantity.value.isNotEmpty()) quantity.value.toIntOrNull() == null else false,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Default),
             keyboardActions = KeyboardActions(onAny = { focusMng.clearFocus() })
         )
@@ -156,11 +176,14 @@ fun CargoDimensions(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable {
-                    onDimensionsChanged(
-                        getDimensionsOnChange(
-                            dimensionsModel = dimensions,
-                            groupCargo = !dimensions.groupCargo
-                        )
+                    groupCargo.value = !groupCargo.value
+                    val dimensions = CargoDimensionsModel(
+                        cWeight = cWeight.value,
+                        cLength = cLength.value,
+                        cWidth = cWidth.value,
+                        cHeight = cHeight.value,
+                        quantity = quantity.value,
+                        groupCargo = groupCargo.value
                     )
                     if (isFormValid(dimensions)) {
                         onAnswerSelected(dimensions)
@@ -173,20 +196,18 @@ fun CargoDimensions(
             Text(text = "Сборный груз")
             Checkbox(
                 colors = CheckboxDefaults.colors(MaterialTheme.colors.primary),
-                checked = dimensions.groupCargo,
+                checked = groupCargo.value,
                 onCheckedChange = {
-                    onDimensionsChanged(
-                        getDimensionsOnChange(
-                            dimensionsModel = dimensions,
-                            groupCargo = it
-                        )
+                    groupCargo.value = it
+                    val dimensions = CargoDimensionsModel(
+                        cWeight = cWeight.value,
+                        cLength = cLength.value,
+                        cWidth = cWidth.value,
+                        cHeight = cHeight.value,
+                        quantity = quantity.value,
+                        groupCargo = it
                     )
-                    if (isFormValid(
-                            getDimensionsOnChange(
-                                dimensionsModel = dimensions,
-                                groupCargo = it
-                            )
-                        )
+                    if (isFormValid(dimensions)
                     ) {
                         onAnswerSelected(dimensions)
                     }
@@ -200,22 +221,3 @@ fun isFormValid(dimensionsModel: CargoDimensionsModel): Boolean = dimensionsMode
             && dimensionsModel.cWidth.toDoubleOrNull() != null
             && dimensionsModel.cHeight.toDoubleOrNull() != null
             && dimensionsModel.quantity.toIntOrNull() != null
-
-fun getDimensionsOnChange(
-    dimensionsModel: CargoDimensionsModel,
-    cWeight: String? = null,
-    cLength: String? = null,
-    cWidth: String? = null,
-    cHeight: String? = null,
-    amount: String? = null,
-    groupCargo: Boolean? = null
-): CargoDimensionsModel {
-    return CargoDimensionsModel(
-        cWeight = cWeight ?: dimensionsModel.cWeight,
-        cWidth = cWidth ?: dimensionsModel.cWidth,
-        cLength = cLength ?: dimensionsModel.cLength,
-        cHeight = cHeight ?: dimensionsModel.cHeight,
-        quantity = amount ?: dimensionsModel.quantity,
-        groupCargo = groupCargo ?: dimensionsModel.groupCargo
-    )
-}

@@ -29,6 +29,10 @@ data class IncomeCargo(
     val providerId: Long,
     val cargoTypeId: Long,
     val tariffId: Long,
+    var cargoTypeDto: CargoType? = null,
+    var tariffDto: Tariff? = null,
+    var providerDto: Provider? = null,
+    var clientDto: Client? = null,
     var cargoDtos: List<Cargo> = listOf(),
     var createdDate: String? = null,
     var updatedDate: String? = null

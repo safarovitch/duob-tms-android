@@ -22,6 +22,7 @@ import tj.abad.duobtms.device.DeviceModel
 import tj.abad.duobtms.ui.login.LoginPage
 import tj.abad.duobtms.ui.model.MainDestinations
 import tj.abad.duobtms.ui.theme.DuobTMSTheme
+import tj.abad.duobtms.utils.LocalBackDispatcher
 
 @ExperimentalMaterialApi
 @Composable
@@ -32,9 +33,6 @@ fun MainContainer(viewModel: BaseViewModel, btList: List<DeviceModel>, setBlueto
             val systemUiController = rememberSystemUiController()
             val navController = rememberNavController()
             val coroutineScope = rememberCoroutineScope()
-            // This top level scaffold contains the app drawer, which needs to be accessible
-            // from multiple screens. An event to open the drawer is passed down to each
-            // screen that needs it.
             val bScaffoldState = rememberBottomSheetScaffoldState(
                 bottomSheetState = rememberBottomSheetState(BottomSheetValue.Collapsed)
             )
@@ -49,7 +47,6 @@ fun MainContainer(viewModel: BaseViewModel, btList: List<DeviceModel>, setBlueto
                     }
                 }
             }
-            val scaffoldState = rememberScaffoldState()
             val navBackStackEntry by navController.currentBackStackEntryAsState()
             val currentRoute = navBackStackEntry?.destination?.route ?: MainDestinations.HOME_ROUTE
 
@@ -69,12 +66,16 @@ fun MainContainer(viewModel: BaseViewModel, btList: List<DeviceModel>, setBlueto
                             },
                             closeDrawer = { coroutineScope.launch { bScaffoldState.drawerState.close() } },
                             logoutUser = { viewModel.logOutUser() },
-                                syncApp = { viewModel.syncApp() }
-                            )},
+                            syncApp = { viewModel.syncApp() }
+                        )
+                    },
                     sheetContent = {
                         SheetContent {
                             SheetExpanded {
-                                BtSettingScreen(btList = btList, btPrinterViewModel = hiltViewModel())
+                                BtSettingScreen(
+                                    btList = btList,
+                                    btPrinterViewModel = hiltViewModel()
+                                )
                             }
                         }
                     },
@@ -82,7 +83,7 @@ fun MainContainer(viewModel: BaseViewModel, btList: List<DeviceModel>, setBlueto
                 ) {
                     NavGraph(
                         navController = navController,
-                        scaffoldState = scaffoldState,
+                        scaffoldState = bScaffoldState,
                         openSheet = sheetToggle
                     )
                 }
@@ -93,7 +94,7 @@ fun MainContainer(viewModel: BaseViewModel, btList: List<DeviceModel>, setBlueto
                 LoginPage(loginViewModel = hiltViewModel())
             }
 
-            }
+        }
 //        }
     }
 }
