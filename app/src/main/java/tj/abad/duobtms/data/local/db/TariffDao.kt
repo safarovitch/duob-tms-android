@@ -18,7 +18,7 @@ interface TariffDao {
     fun getAll(): List<TariffEntity>
 
     @Query("SELECT * FROM ${TariffEntity.TABLE_NAME} t WHERE t.id=:charId ORDER BY t.name")
-    fun getProvider(charId: Long): Flow<TariffEntity?>
+    fun getTariffById(charId: Long): TariffEntity?
 
     @Delete
     suspend fun delete(entity: TariffEntity): Int

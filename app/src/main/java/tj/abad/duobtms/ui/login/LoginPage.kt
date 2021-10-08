@@ -26,6 +26,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import timber.log.Timber
+import tj.abad.duobtms.BaseViewModel
 import tj.abad.duobtms.R
 import tj.abad.duobtms.ui.theme.primaryColor
 import tj.abad.duobtms.ui.theme.whiteBackground
@@ -39,7 +40,6 @@ fun LoginPage(loginViewModel: LoginViewModel) {
     val passwordValue = loginViewModel.password.observeAsState("")
     val loading = loginViewModel.loading.observeAsState(false)
     val snackbarState = loginViewModel.snackbarState.observeAsState(false)
-    val isLoggedIn = loginViewModel.isLoggedIn.observeAsState(false)
 
     val passwordVisibility = remember { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
@@ -55,10 +55,6 @@ fun LoginPage(loginViewModel: LoginViewModel) {
         Toast.makeText(LocalContext.current, "Неверные имя пользователя или пароль.", Toast.LENGTH_LONG).show()
     }
 
-//    if (isLoggedIn.value) {
-//        actions.moveDetail.invoke(NavScreens.MAIN)
-//    }
-
     Box(
         modifier = Modifier
             .fillMaxHeight()
@@ -71,10 +67,10 @@ fun LoginPage(loginViewModel: LoginViewModel) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
             modifier = Modifier
-                .requiredWidthIn(300.dp, 450.dp)
+//                .requiredWidthIn(300.dp, 450.dp)
                 .fillMaxHeight()
                 .padding(5.dp)
-                .verticalScroll(rememberScrollState(), enabled = true)
+                .verticalScroll(rememberScrollState())
 
         ) {
 

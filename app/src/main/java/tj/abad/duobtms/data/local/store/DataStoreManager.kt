@@ -62,8 +62,8 @@ class DataStoreManager(private val context: Context) {
         it[longPreferencesKey("income_last_point")] ?: 0L
     }
 
-    val isUserLoggedIn: Flow<Boolean?> = context.datastore.data.map { preferences ->
-        preferences[booleanPreferencesKey(IS_USER_LOGGED_IN)]
+    val isUserLoggedIn: Flow<Boolean> = context.datastore.data.map { preferences ->
+        preferences[booleanPreferencesKey(IS_USER_LOGGED_IN)] ?: false
     }
 
 

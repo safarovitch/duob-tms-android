@@ -80,15 +80,20 @@ fun CargoCalculation(
     else
         Icons.Filled.ArrowDropDown
 
+    val initCalc = getCargoCalculations(
+        cargoType = cargoType,
+        dimensions = dimensions,
+        calcType = selectedText.first,
+        tariff = tariff,
+        manualPrice = manualPrice?.toDouble() ?: 0.0
+    )
+
+    if (selected == null) {
+        onAnswerSelected(initCalc)
+    }
     val (calculations, onCalculationsChanged) = remember(answer) {
         mutableStateOf(
-            selected ?: getCargoCalculations(
-                cargoType = cargoType,
-                dimensions = dimensions,
-                calcType = selectedText.first,
-                tariff = tariff,
-                manualPrice = manualPrice?.toDouble() ?: 0.0
-            )
+            selected ?: initCalc
         )
     }
 
