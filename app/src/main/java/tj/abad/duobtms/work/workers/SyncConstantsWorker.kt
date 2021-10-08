@@ -7,6 +7,7 @@ import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import timber.log.Timber
+import tj.abad.duobtms.data.repository.ConstantRepository
 import tj.abad.duobtms.data.repository.IncomeRepository
 import tj.abad.duobtms.work.Work
 
@@ -14,12 +15,12 @@ import tj.abad.duobtms.work.Work
 class SyncConstantsWorker @AssistedInject constructor(
     @Assisted val context: Context,
     @Assisted workerParameters: WorkerParameters,
-    val incomeRepository: IncomeRepository
+    private val constantRepository: ConstantRepository
 ) : Worker(context, workerParameters) {
 
     override fun doWork(): Result {
         Timber.d("HEYOOOUUUUUU 15 minutes passed for constants")
-        incomeRepository.syncConstants()
+        constantRepository.syncConstants()
         return Result.success()
     }
 

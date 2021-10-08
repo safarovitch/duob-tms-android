@@ -16,6 +16,9 @@ interface CargoDao {
     @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} c WHERE c.id=:id ORDER BY c.incomeCargoId DESC")
     fun getCargo(id: Long): Flow<CargoEntity?>
 
+    @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} c WHERE c.roadId = :roadId ORDER BY c.id DESC")
+    fun getAllCargosByRoadId(roadId: Long): List<CargoEntity>
+
     @Delete
     suspend fun delete(entity: CargoEntity): Int
 }
