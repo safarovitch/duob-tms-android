@@ -15,14 +15,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.VerticalAlignmentLine
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.drawable.toBitmap
+import com.skydoves.landscapist.glide.GlideImage
 import tj.abad.duobtms.R
+import tj.abad.duobtms.ui.model.BASE_URL
 import tj.abad.duobtms.ui.model.MainDestinations
 import tj.abad.duobtms.ui.theme.DuobTMSTheme
 
@@ -33,11 +39,13 @@ fun AppDrawer(
     navigateToIncome: () -> Unit,
     closeDrawer: () -> Unit,
     logoutUser: () -> Unit,
-    syncApp: () -> Unit
+    syncApp: () -> Unit,
+    userName: String,
+    userImageUrl: String
 ) {
 
     Column(modifier = Modifier.fillMaxSize()) {
-        UserAvatar()
+        UserAvatar(userName, userImageUrl)
         DrawerButton(
             icon = Icons.Filled.Home,
             label = stringResource(id = R.string.app_name),
@@ -81,7 +89,7 @@ fun AppDrawer(
 }
 
 @Composable
-private fun UserAvatar() {
+private fun UserAvatar(name: String, url: String) {
     Box(modifier = Modifier
         .background(color = MaterialTheme.colors.primary.copy(alpha = 0.8f))
         .padding(top = 24.dp)) {
@@ -96,20 +104,32 @@ private fun UserAvatar() {
                 shape = CircleShape,
                 elevation = 2.dp
             ) {
-                Image(
-                    painter = painterResource(R.drawable.person_filled),
-                    contentDescription = "",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                    colorFilter = ColorFilter.tint(color = MaterialTheme.colors.primary.copy(alpha = 0.2f))
+
+                GlideImage(imageModel = BASE_URL + url,
+                    success = {
+                        Image(
+                            bitmap = it.drawable!!.toBitmap().asImageBitmap(),
+                            contentDescription = "",
+                        )
+                    },
+                    failure = {
+//                        Image(
+//                            painter = painterResource(R.drawable.person_filled),
+//                            contentDescription = "",
+//                            colorFilter = ColorFilter.tint(color = MaterialTheme.colors.primary.copy(alpha = 0.2f))
+//                        )
+                        R.drawable.person_filled
+                    }
                 )
+
             }
 
-            Text(modifier = Modifier, text = "Qurboni chol")
+//            Text(modifier = Modifier, text = "Qurboni chol")
             Text(
                 modifier = Modifier,
-                text = "Qurboni chol",
-                style = MaterialTheme.typography.subtitle1
+                text = name,
+                style = MaterialTheme.typography.subtitle1,
+                color = Color.White
             )
             Spacer(Modifier.height(24.dp))
             Divider(color = MaterialTheme.colors.onSurface.copy(alpha = .2f))

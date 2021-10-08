@@ -52,6 +52,8 @@ fun MainContainer(viewModel: BaseViewModel, btList: List<DeviceModel>, setBlueto
             val navBackStackEntry by navController.currentBackStackEntryAsState()
             val currentRoute = navBackStackEntry?.destination?.route ?: MainDestinations.HOME_ROUTE
 
+            val userName by viewModel.userName.observeAsState()
+            val userImageUrl by viewModel.userImageUrl.observeAsState()
             val isUserLoggedIn by viewModel.isLoggedIn.observeAsState()
             if (isUserLoggedIn == true || isUserLoggedIn == null) {
                 SideEffect {
@@ -68,7 +70,9 @@ fun MainContainer(viewModel: BaseViewModel, btList: List<DeviceModel>, setBlueto
                             },
                             closeDrawer = { coroutineScope.launch { bScaffoldState.drawerState.close() } },
                             logoutUser = { viewModel.logOutUser() },
-                            syncApp = { viewModel.syncApp(context) }
+                            syncApp = { viewModel.syncApp(context) },
+                            userName = userName ?: "",
+                            userImageUrl = userImageUrl ?: ""
                         )
                     },
                     sheetContent = {

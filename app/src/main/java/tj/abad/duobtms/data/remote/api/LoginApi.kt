@@ -6,13 +6,8 @@ import tj.abad.duobtms.domain.model.UserRequest
 
 interface LoginApi {
 
-    @POST("duobtms/authenticate")
-    suspend fun login1(
-        @Body credentials: UserRequest
-        ): User
-
     @FormUrlEncoded
-    @POST("duobtms/authenticate")
+    @POST("authenticate")
     suspend fun login(
         @Field("username") username: String,
         @Field("password") password: String

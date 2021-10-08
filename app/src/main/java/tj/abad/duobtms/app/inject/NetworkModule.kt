@@ -21,7 +21,9 @@ import tj.abad.duobtms.BuildConfig
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.remote.api.IncomeApi
 import tj.abad.duobtms.data.remote.api.LoginApi
-import tj.abad.duobtms.data.remote.api.SyncApi
+import tj.abad.duobtms.data.remote.api.ConstantApi
+import tj.abad.duobtms.data.remote.api.RoadApi
+import tj.abad.duobtms.ui.model.BASE_URL
 import javax.inject.Singleton
 
 @Module
@@ -69,7 +71,7 @@ object NetworkModule {
         Retrofit.Builder()
             .client(okHttpClient)
             .addConverterFactory(GsonConverterFactory.create())
-            .baseUrl("http://192.168.1.166:8080/") //TODO add baseURL - duobtms/
+            .baseUrl(BASE_URL)
 
     @Provides
     @Singleton
@@ -78,8 +80,13 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideSyncApi(retrofit: Retrofit.Builder): SyncApi =
-        retrofit.build().create(SyncApi::class.java)
+    fun provideConstantApi(retrofit: Retrofit.Builder): ConstantApi =
+        retrofit.build().create(ConstantApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideRoadApi(retrofit: Retrofit.Builder): RoadApi =
+        retrofit.build().create(RoadApi::class.java)
 
     @Provides
     @Singleton
