@@ -27,8 +27,8 @@ open class BaseViewModel @Inject constructor(
 ) : ViewModel() {
     var isLoggedIn: LiveData<Boolean> = dataStoreManager.isUserLoggedIn.asLiveData()
 
-    val _userData = MutableLiveData<User>()
-    val userData: LiveData<User> = _userData
+    var userName: LiveData<String> = dataStoreManager.userName.asLiveData()
+    var userImageUrl: LiveData<String> = dataStoreManager.userImageUrl.asLiveData()
 
     val _btList = MutableLiveData<List<DeviceModel>>(arrayListOf())
     val btList: LiveData<List<DeviceModel>> = _btList
@@ -36,7 +36,7 @@ open class BaseViewModel @Inject constructor(
     fun logOutUser() {
         viewModelScope.launch {
             dataStoreManager.storeValue(
-                booleanPreferencesKey(IS_USER_LOGGED_IN),
+                IS_USER_LOGGED_IN,
                 false
             )
         }

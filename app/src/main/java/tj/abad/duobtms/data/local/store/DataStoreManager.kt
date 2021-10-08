@@ -4,10 +4,8 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.*
 import androidx.datastore.preferences.preferencesDataStore
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.*
 import java.io.IOException
-import javax.inject.Inject
 
 class DataStoreManager(private val context: Context) {
 
@@ -39,7 +37,7 @@ class DataStoreManager(private val context: Context) {
 
     suspend fun <T> readValue(key: Preferences.Key<T>, responseFunc: T.() -> Unit) {
         context.datastore.getFromLocalStorage(key) {
-            if (key == booleanPreferencesKey(IS_USER_LOGGED_IN) && this == null) {
+            if (key == IS_USER_LOGGED_IN && this == null) {
                 responseFunc.invoke(false as T)
             }
             responseFunc.invoke(this)
@@ -47,7 +45,7 @@ class DataStoreManager(private val context: Context) {
     }
 
     val userToken: Flow<String> = context.datastore.data.map { preferences ->
-        preferences[stringPreferencesKey(USER_JWT)].toString()
+        preferences[USER_JWT].toString()
     }
 
     val userId: Flow<Long> = context.datastore.data.map {
@@ -63,14 +61,24 @@ class DataStoreManager(private val context: Context) {
     }
 
     val isUserLoggedIn: Flow<Boolean> = context.datastore.data.map { preferences ->
-        preferences[booleanPreferencesKey(IS_USER_LOGGED_IN)] ?: false
+        preferences[IS_USER_LOGGED_IN] ?: false
+    }
+
+    val userName: Flow<String> = context.datastore.data.map { preferences ->
+        preferences[USER_NAME] ?: "DuobTMS"
+    }
+
+    val userImageUrl: Flow<String> = context.datastore.data.map { preferences ->
+        preferences[USER_IMAGE_URL] ?: ""
     }
 
 
     companion object {
         const val APP_STORE = "settings"
-        const val IS_USER_LOGGED_IN = "isUserLoggedIn"
-        const val USER_JWT = "token"
+        val IS_USER_LOGGED_IN = booleanPreferencesKey("isUserLoggedIn")
+        val USER_JWT = stringPreferencesKey("token")
+        val USER_NAME = stringPreferencesKey("user_name")
+        val USER_IMAGE_URL = stringPreferencesKey("user_image")
     }
 }
 

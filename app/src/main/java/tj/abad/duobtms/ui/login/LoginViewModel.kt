@@ -1,8 +1,6 @@
 package tj.abad.duobtms.ui.login
 
-import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
-import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.lifecycle.*
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -11,10 +9,11 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import timber.log.Timber
-import tj.abad.duobtms.BaseViewModel
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.local.store.DataStoreManager.Companion.IS_USER_LOGGED_IN
+import tj.abad.duobtms.data.local.store.DataStoreManager.Companion.USER_IMAGE_URL
 import tj.abad.duobtms.data.local.store.DataStoreManager.Companion.USER_JWT
+import tj.abad.duobtms.data.local.store.DataStoreManager.Companion.USER_NAME
 import tj.abad.duobtms.domain.model.User
 import tj.abad.duobtms.domain.usecase.LoginUserUseCase
 import javax.inject.Inject
@@ -27,9 +26,6 @@ open class LoginViewModel @Inject constructor(
 
     private val _snackbarState = MutableLiveData(false)
     val snackbarState: LiveData<Boolean> = _snackbarState
-
-//    private val _isLoggedIn = MutableLiveData(false)
-//    val isLoggedIn: LiveData<Boolean> = _isLoggedIn
 
     private val _loading = MutableLiveData(false)
     val loading: LiveData<Boolean> = _loading
@@ -67,17 +63,10 @@ open class LoginViewModel @Inject constructor(
     }
 
     private suspend fun setUserDataToDataStore(user: User) {
-//        dataStoreManager.storeValue(stringPreferencesKey("user"), user.toString())
-        dataStoreManager.storeValue(booleanPreferencesKey(IS_USER_LOGGED_IN), true)
-        dataStoreManager.storeValue(stringPreferencesKey(USER_JWT), user.jwt)
+        dataStoreManager.storeValue(IS_USER_LOGGED_IN, true)
+        dataStoreManager.storeValue(USER_JWT, user.jwt)
+        dataStoreManager.storeValue(USER_NAME, user.name)
+        dataStoreManager.storeValue(USER_IMAGE_URL, user.avatar)
         dataStoreManager.storeValue(longPreferencesKey("user_id"), user.userId)
-//        dataStoreManager.isUserLoggedIn
-//            .flowOn(Dispatchers.IO)
-//            .onEach { Timber.i("====>>>>>>>>>>${it}") }
-//            .catch { e -> e.printStackTrace() }
-//            .launchIn(viewModelScope)
-//        dataStoreManager.readValue(stringPreferencesKey("user")) {
-//            Timber.d((this as User).name)
-//        }
     }
 }
