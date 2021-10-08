@@ -21,7 +21,7 @@ import tj.abad.duobtms.BuildConfig
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.remote.api.IncomeApi
 import tj.abad.duobtms.data.remote.api.LoginApi
-import tj.abad.duobtms.data.remote.api.SyncApi
+import tj.abad.duobtms.data.remote.api.ConstantApi
 import javax.inject.Singleton
 
 @Module
@@ -78,8 +78,8 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideSyncApi(retrofit: Retrofit.Builder): SyncApi =
-        retrofit.build().create(SyncApi::class.java)
+    fun provideSyncApi(retrofit: Retrofit.Builder): ConstantApi =
+        retrofit.build().create(ConstantApi::class.java)
 
     @Provides
     @Singleton

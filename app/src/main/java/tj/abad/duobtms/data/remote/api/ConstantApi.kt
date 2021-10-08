@@ -4,6 +4,6 @@ import retrofit2.http.GET
 import retrofit2.http.Query
 import java.time.LocalDateTime
 
-interface SyncApi {
+interface ConstantApi {
 
 }
