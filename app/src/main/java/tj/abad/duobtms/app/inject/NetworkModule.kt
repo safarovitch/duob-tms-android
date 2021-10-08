@@ -71,7 +71,7 @@ object NetworkModule {
         Retrofit.Builder()
             .client(okHttpClient)
             .addConverterFactory(GsonConverterFactory.create())
-            .baseUrl(BASE_URL) //TODO add baseURL - duobtms/
+            .baseUrl(BASE_URL)
 
     @Provides
     @Singleton
