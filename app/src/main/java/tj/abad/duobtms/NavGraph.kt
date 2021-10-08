@@ -6,22 +6,29 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.*
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.navArgument
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
+import tj.abad.duobtms.ui.income.cargo.CargoPage
 import tj.abad.duobtms.ui.income.list.IncomeListPage
 import tj.abad.duobtms.ui.income.survey.IncomePage
 import tj.abad.duobtms.ui.model.MainDestinations
 
+@ExperimentalMaterialApi
 @Composable
 fun NavGraph(
     navController: NavHostController = rememberNavController(),
-    scaffoldState: ScaffoldState = rememberScaffoldState(),
+    scaffoldState: BottomSheetScaffoldState = rememberBottomSheetScaffoldState(),
     startDestination: String = MainDestinations.HOME_ROUTE,
     openSheet: () -> Unit
 ) {
     val actions = remember(navController) { MainActions(navController) }
     val coroutineScope = rememberCoroutineScope()
-    val openDrawer: () -> Unit = { coroutineScope.launch { scaffoldState.drawerState.open() } }
+    val openDrawer: () -> Unit = {
+        coroutineScope.launch {
+            scaffoldState.drawerState.open()
+        }
+    }
 
     NavHost(
         navController = navController,
@@ -30,27 +37,45 @@ fun NavGraph(
         composable(MainDestinations.HOME_ROUTE) {
             IncomeListPage(
                 listViewModel = hiltViewModel(),
-                btPrinterViewModel = hiltViewModel(),
                 openDrawer = openDrawer,
-                openSheet = openSheet
+                addNewIncome = actions.navigateToIncomeCargo,
+                navigateToCargo = actions.navigateToCargo
             )
         }
 
         composable(MainDestinations.INCOME_ROUTE) {
             IncomePage(
                 viewModel = hiltViewModel(),
-                onBackPressed = actions.upPress
+                onBackPressed = actions.upPress,
+                openSheet = openSheet
+            )
+        }
+
+        composable(
+            MainDestinations.CARGO_ROUTE + "/{barcode}",
+            arguments = listOf(navArgument("barcode") { type = NavType.StringType })
+        ) {
+            CargoPage(
+                listViewModel = hiltViewModel(),
+                btPrinterViewModel = hiltViewModel(),
+                onBackPressed = actions.upPress,
+                openSheet = openSheet,
+                barcode = it.arguments?.getString("barcode") ?: ""
             )
         }
     }
 }
+
 /**
  * Models the navigation actions in the app.
  */
 class MainActions(navController: NavHostController) {
-//    val navigateToArticle: (String) -> Unit = { postId: String ->
-//        navController.navigate("${MainDestinations.ARTICLE_ROUTE}/$postId")
-//    }
+    val navigateToCargo: (String) -> Unit = { barcode: String ->
+        navController.navigate("${MainDestinations.CARGO_ROUTE}/$barcode")
+    }
+    val navigateToIncomeCargo: () -> Unit = {
+        navController.navigate(MainDestinations.INCOME_ROUTE)
+    }
     val upPress: () -> Unit = {
         navController.navigateUp()
     }

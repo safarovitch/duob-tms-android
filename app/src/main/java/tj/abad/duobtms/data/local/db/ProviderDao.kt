@@ -17,7 +17,7 @@ interface ProviderDao {
     fun getAll(): List<ProviderEntity>
 
     @Query("SELECT * FROM ${ProviderEntity.TABLE_NAME} t WHERE t.id=:charId ORDER BY t.name")
-    fun getProvider(charId: Long): Flow<ProviderEntity?>
+    fun getProvider(charId: Long): ProviderEntity?
 
     @Delete
     suspend fun delete(entity: ProviderEntity): Int

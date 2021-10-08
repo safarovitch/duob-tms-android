@@ -4,12 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.hilt.navigation.compose.hiltViewModel
 import timber.log.Timber
-import tj.abad.duobtms.ui.income.list.IncomeListViewModel
 
 @Composable
 fun IncomePage(
     viewModel: IncomeViewModel,
-    onBackPressed: () -> Unit
+    onBackPressed: () -> Unit,
+    openSheet: () -> Unit
 ) {
     viewModel.uiState.observeAsState().value?.let { surveyState ->
         when (surveyState) {
@@ -18,16 +18,17 @@ fun IncomePage(
                 onDonePressed = {
                     viewModel.setResult(surveyState)
                     viewModel.postIncomeCargo()
-//                    viewModel.computeResult(surveyState)
+                    viewModel.computeResult(surveyState)
                                 },
                 onBackPressed = { onBackPressed() },
                 viewModel = hiltViewModel()
             )
-            is SurveyState.Result -> SurveyResultScreen(
+            is SurveyState.Result -> IncomeResultScreen(
+                incomeViewModel = viewModel,
+                btPrinterViewModel = hiltViewModel(),
                 result = surveyState,
-                onDonePressed = {
-                    Timber.d("IT'S DOOOONE!")
-                }
+                onBackPressed = onBackPressed,
+                openSheet = openSheet
             )
         }
     }

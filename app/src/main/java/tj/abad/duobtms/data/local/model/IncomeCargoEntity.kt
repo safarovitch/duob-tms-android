@@ -50,7 +50,7 @@ data class IncomeCargoEntity (
     }
 
     fun toDto(): IncomeCargo {
-        val dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
+        val dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss")
         return   IncomeCargo(
             id = UUID,
             weightCargo = cWeight,

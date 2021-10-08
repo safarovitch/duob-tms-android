@@ -22,12 +22,8 @@ import javax.inject.Inject
 @HiltViewModel
 open class LoginViewModel @Inject constructor(
     private val loginUserUseCase: LoginUserUseCase,
-    dataStoreManager: DataStoreManager
-) : BaseViewModel(dataStoreManager) {
-
-    init {
-        Timber.d("THIS${_isLoggedIn.value.toString()}")
-    }
+    private val dataStoreManager: DataStoreManager
+): ViewModel() {
 
     private val _snackbarState = MutableLiveData(false)
     val snackbarState: LiveData<Boolean> = _snackbarState
@@ -70,12 +66,11 @@ open class LoginViewModel @Inject constructor(
             .launchIn(viewModelScope)
     }
 
-    suspend fun setUserDataToDataStore(user: User) {
+    private suspend fun setUserDataToDataStore(user: User) {
 //        dataStoreManager.storeValue(stringPreferencesKey("user"), user.toString())
         dataStoreManager.storeValue(booleanPreferencesKey(IS_USER_LOGGED_IN), true)
         dataStoreManager.storeValue(stringPreferencesKey(USER_JWT), user.jwt)
         dataStoreManager.storeValue(longPreferencesKey("user_id"), user.userId)
-        _isLoggedIn.value = true
 //        dataStoreManager.isUserLoggedIn
 //            .flowOn(Dispatchers.IO)
 //            .onEach { Timber.i("====>>>>>>>>>>${it}") }

@@ -48,15 +48,15 @@ fun AppDrawer(
             }
         )
 
-        DrawerButton(
-            icon = Icons.Filled.ListAlt,
-            label = stringResource(id = R.string.income_create),
-            isSelected = currentRoute == MainDestinations.INCOME_ROUTE,
-            action = {
-                navigateToIncome()
-                closeDrawer()
-            }
-        )
+//        DrawerButton(
+//            icon = Icons.Filled.ListAlt,
+//            label = stringResource(id = R.string.income_create),
+//            isSelected = currentRoute == MainDestinations.INCOME_ROUTE,
+//            action = {
+//                navigateToIncome()
+//                closeDrawer()
+//            }
+//        )
 
         DrawerButton(
             icon = Icons.Filled.Logout,

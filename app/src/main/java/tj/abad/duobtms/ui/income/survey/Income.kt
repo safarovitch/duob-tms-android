@@ -3,10 +3,8 @@ package tj.abad.duobtms.ui.income.survey
 import androidx.annotation.StringRes
 import tj.abad.duobtms.data.remote.model.*
 
-data class SurveyResult(
-    val library: String,
-    @StringRes val result: Int,
-    @StringRes val description: Int
+data class IncomeResult(
+    val result: List<Answer<*>>,
 )
 
 data class Survey(

@@ -1,6 +1,8 @@
 package tj.abad.duobtms.ui.income.survey
 
+import android.widget.Toast
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -10,20 +12,38 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import tj.abad.duobtms.R
 import tj.abad.duobtms.ui.InsetAwareTopAppBar
+import tj.abad.duobtms.ui.bottomsheet.BtPrinterViewModel
 import tj.abad.duobtms.ui.theme.progressIndicatorBackground
 import tj.abad.duobtms.utils.supportWideScreen
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import android.graphics.Bitmap
+
+import com.google.zxing.BarcodeFormat
+
+import android.graphics.Color
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+
+import com.google.zxing.MultiFormatWriter
+import tj.abad.duobtms.data.remote.model.IncomeCargo
+
 
 @Composable
 fun SurveyQuestionsScreen(
@@ -62,10 +82,9 @@ fun SurveyQuestionsScreen(
             content = { innerPadding ->
 
                 Column(modifier = Modifier.fillMaxSize()) {
-                    SurveyTopAppBar(
+                    IncomeTopAppBar(
                         questionIndex = questionState.questionIndex,
-                        totalQuestionsCount = questionState.totalQuestionsCount,
-                        onBackPressed = onBackPressed
+                        totalQuestionsCount = questionState.totalQuestionsCount
                     )
                     Question(
                         question = questionState.question,
@@ -86,7 +105,7 @@ fun SurveyQuestionsScreen(
                 }
             },
             bottomBar = {
-                SurveyBottomBar(
+                IncomeBottomBar(
                     questionState = questionState,
                     onPreviousPressed = { questions.currentQuestionIndex-- },
                     onNextPressed = {
@@ -102,24 +121,81 @@ fun SurveyQuestionsScreen(
 }
 
 @Composable
-fun SurveyResultScreen(
+fun IncomeResultScreen(
+    incomeViewModel: IncomeViewModel,
+    btPrinterViewModel: BtPrinterViewModel,
     result: SurveyState.Result,
-    onDonePressed: () -> Unit
+    onBackPressed: () -> Unit,
+    openSheet: () -> Unit
 ) {
+    val incomeCargoList by incomeViewModel.incomeCargoResult.observeAsState()
+    val context = LocalContext.current
+
+
     Surface(modifier = Modifier.supportWideScreen()) {
         Scaffold(
+            topBar = {
+                InsetAwareTopAppBar(
+                    title = { Text(result.surveyTitle) },
+                    navigationIcon = {
+                        IconButton(onClick = onBackPressed) {
+                            Icon(
+                                imageVector = Icons.Filled.ArrowBack,
+                                contentDescription = stringResource(id = R.string.close)
+                            )
+                        }
+                    }
+                )
+            },
             content = { innerPadding ->
                 val modifier = Modifier.padding(innerPadding)
-                SurveyResult(result = result, modifier = modifier)
+                IncomeResultInfo(result = result, modifier = modifier, list = incomeCargoList)
             },
             bottomBar = {
-                OutlinedButton(
-                    onClick = { onDonePressed() },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 24.dp)
+                Surface(
+                    elevation = 7.dp,
+                    modifier = Modifier.fillMaxWidth() // .border(1.dp, MaterialTheme.colors.primary)
                 ) {
-                    Text(text = stringResource(id = R.string.done))
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 20.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = onBackPressed,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                        ) {
+                            Text(text = stringResource(id = R.string.to_main))
+                        }
+                        Spacer(modifier = Modifier.width(16.dp))
+                        Button(
+                            onClick = {
+                                if (btPrinterViewModel.binder.isConnected) {
+                                    incomeCargoList?.forEach { v ->
+                                        v.cargoDtos.forEach {
+                                            btPrinterViewModel.printBarcode(context, it.barcode)
+                                        }
+                                    }
+
+                                } else {
+                                    openSheet()
+                                    Toast.makeText(
+                                        context,
+                                        "Принтер не соединен!",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                        ) {
+                            Text(text = stringResource(id = R.string.print_barcode))
+                        }
+                    }
                 }
             }
         )
@@ -127,31 +203,177 @@ fun SurveyResultScreen(
 }
 
 @Composable
-private fun SurveyResult(result: SurveyState.Result, modifier: Modifier = Modifier) {
+private fun IncomeResultInfo(
+    result: SurveyState.Result,
+    modifier: Modifier = Modifier,
+    list: List<IncomeCargo>?
+) {
+    val client by remember {
+        mutableStateOf((result.incomeResult.result[1] as Answer.ClientAnswer).answer.code)
+    }
+
+    val tariff by remember {
+        mutableStateOf((result.incomeResult.result[4] as Answer.TariffAnswer).answer.name)
+    }
+    val cargoType by remember {
+        mutableStateOf((result.incomeResult.result[3] as Answer.CargoTypeAnswer).answer.name)
+    }
+    val volume by remember {
+        mutableStateOf((result.incomeResult.result[8] as Answer.Calculations).answer.totalVolume)
+    }
+    val weight by remember {
+        mutableStateOf((result.incomeResult.result[8] as Answer.Calculations).answer.totalWeight)
+    }
+    val totalPrice by remember {
+        mutableStateOf((result.incomeResult.result[8] as Answer.Calculations).answer.totalPrice)
+    }
+    val writer = MultiFormatWriter()
+
     LazyColumn(modifier = modifier.fillMaxSize()) {
         item {
-            Spacer(modifier = Modifier.height(44.dp))
-            Text(
-                text = result.surveyResult.library,
-                style = MaterialTheme.typography.h3,
-                modifier = Modifier.padding(horizontal = 20.dp)
-            )
-            Text(
-                text = stringResource(
-                    result.surveyResult.result,
-                    result.surveyResult.library
-                ),
-                style = MaterialTheme.typography.subtitle1,
-                modifier = Modifier.padding(20.dp)
-            )
-            Text(
-                text = stringResource(result.surveyResult.description),
-                style = MaterialTheme.typography.body1,
-                modifier = Modifier.padding(horizontal = 20.dp)
-            )
+            Spacer(modifier = Modifier.height(12.dp))
+            Card(
+                modifier = Modifier
+                    .padding(16.dp)
+                    .fillMaxWidth()
+                    .clickable { },
+                elevation = 4.dp
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp)
+                ) {
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(text = "Код клиента: ")
+                        Text(
+                            buildAnnotatedString {
+                                withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
+                                    append(client)
+                                }
+                            }
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(text = "Тарифный план: ")
+                        Text(
+                            buildAnnotatedString {
+                                withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
+                                    append(tariff)
+                                }
+                            }
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(text = "Вид груза: ")
+                        Text(
+                            buildAnnotatedString {
+                                withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
+                                    append(cargoType)
+                                }
+                            }
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(text = "Объём: ")
+                        Text(
+                            buildAnnotatedString {
+                                withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
+                                    append("$volume м³")
+                                }
+                            }
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(text = "Вес: ")
+                        Text(
+                            buildAnnotatedString {
+                                withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
+                                    append("$weight кг")
+                                }
+                            }
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(text = "Сумма: ")
+                        Text(
+                            buildAnnotatedString {
+                                withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
+                                    append("$totalPrice $")
+                                }
+                            }
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(text = "Дата и время: ")
+                        Text(
+                            buildAnnotatedString {
+                                withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
+                                    append(
+                                        LocalDateTime.now()
+                                            .format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"))
+                                    )
+                                }
+                            }
+                        )
+                    }
+                    list?.forEach { v ->
+                        v.cargoDtos.forEach {
+                            val bm = writer.encode(it.barcode, BarcodeFormat.CODE_128, 512, 128)
+                            val imageBitmap = Bitmap.createBitmap(512, 128, Bitmap.Config.ARGB_8888)
+
+                            for (i in 0 until 512) { //width
+                                for (j in 0 until 128) { //height
+                                    imageBitmap.setPixel(
+                                        i,
+                                        j,
+                                        if (bm[i, j]) Color.BLACK else Color.WHITE
+                                    )
+                                }
+                            }
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Spacer(modifier = Modifier.height(16.dp))
+                                Image(imageBitmap.asImageBitmap(), it.barcode)
+                                Text(text = it.barcode)
+                            }
+                        }
+                    }
+                }
+
+            }
         }
     }
 }
+
 
 @Composable
 private fun TopAppBarTitle(
@@ -179,10 +401,9 @@ private fun TopAppBarTitle(
 }
 
 @Composable
-private fun SurveyTopAppBar(
+private fun IncomeTopAppBar(
     questionIndex: Int,
     totalQuestionsCount: Int,
-    onBackPressed: () -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Box(modifier = Modifier.fillMaxWidth()) {
@@ -193,21 +414,6 @@ private fun SurveyTopAppBar(
                     .padding(vertical = 20.dp)
                     .align(Alignment.Center)
             )
-
-//            CompositionLocalProvider(LocalContentAlpha provides ContentAlpha.medium) {
-//                IconButton(
-//                    onClick = onBackPressed,
-//                    modifier = Modifier
-//                        .padding(horizontal = 20.dp, vertical = 20.dp)
-//                        .fillMaxWidth()
-//                ) {
-//                    Icon(
-//                        Icons.Filled.Close,
-//                        contentDescription = stringResource(id = R.string.close),
-//                        modifier = Modifier.align(Alignment.CenterEnd)
-//                    )
-//                }
-//            }
         }
         val animatedProgress by animateFloatAsState(
             targetValue = (questionIndex + 1) / totalQuestionsCount.toFloat(),
@@ -224,7 +430,7 @@ private fun SurveyTopAppBar(
 }
 
 @Composable
-private fun SurveyBottomBar(
+private fun IncomeBottomBar(
     questionState: QuestionState,
     onPreviousPressed: () -> Unit,
     onNextPressed: () -> Unit,
@@ -261,7 +467,10 @@ private fun SurveyBottomBar(
                     enabled = if (loading) false else questionState.enableNext
                 ) {
                     if (loading) {
-                        CircularProgressIndicator(modifier = Modifier.size(size = 25.dp), strokeWidth = 2.dp)
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(size = 25.dp),
+                            strokeWidth = 2.dp
+                        )
                         Spacer(modifier = Modifier.padding(5.dp))
                     }
                     Text(text = stringResource(id = R.string.done))
