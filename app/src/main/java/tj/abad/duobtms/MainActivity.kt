@@ -25,6 +25,7 @@ import timber.log.Timber
 import tj.abad.duobtms.device.DeviceModel
 import tj.abad.duobtms.device.DeviceReceiver
 import tj.abad.duobtms.work.workers.SyncIncomeFromServerToLocalWorker
+import tj.abad.duobtms.work.workers.SyncRoadWorker
 
 
 @AndroidEntryPoint
@@ -56,6 +57,8 @@ class MainActivity : ComponentActivity() {
             val fromServerToLocalRequest = PeriodicWorkRequestBuilder<SyncIncomeFromServerToLocalWorker>(15, TimeUnit.MINUTES).setConstraints(constraints).build()
             WorkManager.getInstance(this).enqueueUniquePeriodicWork("fromServerToLocal", ExistingPeriodicWorkPolicy.KEEP, fromServerToLocalRequest)
 
+            val roadRequest = PeriodicWorkRequestBuilder<SyncRoadWorker>(15, TimeUnit.MINUTES).setConstraints(constraints).build()
+            WorkManager.getInstance(this).enqueueUniquePeriodicWork("road", ExistingPeriodicWorkPolicy.KEEP, roadRequest)
         }
     }
 

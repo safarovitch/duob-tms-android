@@ -10,12 +10,14 @@ import kotlinx.coroutines.runBlocking
 import tj.abad.duobtms.BaseViewModel
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.remote.model.*
+import tj.abad.duobtms.data.repository.ConstantRepository
 import tj.abad.duobtms.data.repository.IncomeRepository
 import javax.inject.Inject
 
 @HiltViewModel
 class IncomeViewModel @Inject constructor(
     private val incomeRepository: IncomeRepository,
+    private val constantRepository: ConstantRepository,
     dataStoreManager: DataStoreManager
 ) : BaseViewModel(dataStoreManager) {
 
@@ -65,13 +67,13 @@ class IncomeViewModel @Inject constructor(
 
     init {
         runBlocking(Dispatchers.IO) {
-            _cargoTypeList.postValue(incomeRepository.getCargoTypesList())
-            _warehouseList.postValue(incomeRepository.getWarehouseList())
-            _clientList.postValue(incomeRepository.getClientList())
-            _providerList.postValue(incomeRepository.getProviderList())
-            _tariffList.postValue(incomeRepository.getTariffList())
-            _productList.postValue(incomeRepository.getProductList())
-            _customsCodeList.postValue(incomeRepository.getCustomsCodeList())
+            _cargoTypeList.postValue(constantRepository.getCargoTypesList())
+            _warehouseList.postValue(constantRepository.getWarehouseList())
+            _clientList.postValue(constantRepository.getClientList())
+            _providerList.postValue(constantRepository.getProviderList())
+            _tariffList.postValue(constantRepository.getTariffList())
+            _productList.postValue(constantRepository.getProductList())
+            _customsCodeList.postValue(constantRepository.getCustomsCodeList())
         }
         viewModelScope.launch {
             val survey = incomeRepository.getSurvey()

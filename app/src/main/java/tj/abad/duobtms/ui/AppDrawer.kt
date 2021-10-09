@@ -36,7 +36,7 @@ import tj.abad.duobtms.ui.theme.DuobTMSTheme
 fun AppDrawer(
     currentRoute: String,
     navigateToHome: () -> Unit,
-    navigateToIncome: () -> Unit,
+    navigateToLoadingIntoRoad: () -> Unit,
     closeDrawer: () -> Unit,
     logoutUser: () -> Unit,
     syncApp: () -> Unit,
@@ -56,15 +56,15 @@ fun AppDrawer(
             }
         )
 
-//        DrawerButton(
-//            icon = Icons.Filled.ListAlt,
-//            label = stringResource(id = R.string.income_create),
-//            isSelected = currentRoute == MainDestinations.INCOME_ROUTE,
-//            action = {
-//                navigateToIncome()
-//                closeDrawer()
-//            }
-//        )
+        DrawerButton(
+            icon = Icons.Filled.ListAlt,
+            label = stringResource(id = R.string.road_loading_create),
+            isSelected = currentRoute == MainDestinations.ROAD_ROUTE,
+            action = {
+                navigateToLoadingIntoRoad()
+                closeDrawer()
+            }
+        )
 
         DrawerButton(
             icon = Icons.Filled.Logout,
@@ -105,7 +105,7 @@ private fun UserAvatar(name: String, url: String) {
                 elevation = 2.dp
             ) {
 
-                GlideImage(imageModel = BASE_URL + url,
+                GlideImage(imageModel = BASE_URL+"employees/image/" + url,
                     success = {
                         Image(
                             bitmap = it.drawable!!.toBitmap().asImageBitmap(),

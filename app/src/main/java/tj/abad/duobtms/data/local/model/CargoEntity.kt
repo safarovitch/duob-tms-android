@@ -14,7 +14,10 @@ data class CargoEntity(
     @PrimaryKey
     val id: String,
     val barcode: String,
-    val incomeCargoId: String
+    val incomeCargoId: String,
+    var roadId: Long? = null,
+    var warehouseId: Long? = null,
+    var description: String? = null
 ) {
     companion object {
         const val TABLE_NAME = "cargos"
@@ -25,6 +28,9 @@ data class CargoEntity(
             id = id,
             barcode = barcode,
             incomeCargoId = incomeCargoId,
+            roadId = roadId,
+            warehouseId = warehouseId,
+            description = description,
             syncDate = 0L
         )
     }

@@ -50,14 +50,14 @@ fun IncomeListPage(
     val writer = MultiFormatWriter()
 
     // adding barcode scanner listener
-    listViewModel.addScanListener(readListener)
+
     DisposableEffect(Unit) {
         onDispose {
             listViewModel.removeScanListener(readListener)
         }
     }
-
     LaunchedEffect(Unit) {
+        listViewModel.addScanListener(readListener)
         listViewModel.getAllIncomeCargos()
     }
     Surface(modifier = Modifier.supportWideScreen()) {

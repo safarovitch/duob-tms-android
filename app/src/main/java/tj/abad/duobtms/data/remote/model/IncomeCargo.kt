@@ -71,12 +71,18 @@ data class Cargo(
     val barcode: String,
     val syncDate: Long,
     val incomeCargoId: String,
+    val roadId: Long? = null,
+    val warehouseId: Long? = null,
+    val description: String? = null
 ) {
     fun toEntity(): CargoEntity {
         return CargoEntity(
             id = id,
             incomeCargoId = incomeCargoId,
             barcode = barcode,
+            roadId = roadId,
+            warehouseId = warehouseId,
+            description = description
         )
     }
 }

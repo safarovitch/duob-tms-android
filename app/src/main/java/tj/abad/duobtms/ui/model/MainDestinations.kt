@@ -2,8 +2,10 @@ package tj.abad.duobtms.ui.model
 
 object MainDestinations {
     const val HOME_ROUTE = "home"
-    const val INCOME_ROUTE = "income"
-    const val CARGO_ROUTE = "cargo"
+    const val INCOME_ROUTE = "incomes"
+    const val CARGO_ROUTE = "cargos"
+    const val ROAD_ROUTE = "roads"
+    const val LOAD_CARGO_INTO_ROAD = "loading_cargos"
     const val LOGOUT = "logout"
     const val SYNC = "sync"
 }
