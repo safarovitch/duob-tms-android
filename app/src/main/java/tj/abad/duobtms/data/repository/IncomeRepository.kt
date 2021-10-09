@@ -90,9 +90,6 @@ open class IncomeRepository(
             ic.cargoTypeDto = db.cargoTypeDao().getCargoTypeById(ic.cargoTypeId)?.toDto()
             ic
         }
-//                    ic.cargoDtos = it.cargo.map { v -> v.toDto() }
-//        ic.cargoDtos = db.incomeCargoWithCargosDao().getIncomeCargoById(it.id!!).cargo.map { v -> v.toDto() }
-
     }
 
 

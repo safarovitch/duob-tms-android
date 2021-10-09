@@ -13,6 +13,8 @@ import tj.abad.duobtms.ui.income.cargo.CargoPage
 import tj.abad.duobtms.ui.income.list.IncomeListPage
 import tj.abad.duobtms.ui.income.survey.IncomePage
 import tj.abad.duobtms.ui.model.MainDestinations
+import tj.abad.duobtms.ui.road.RoadListPage
+import tj.abad.duobtms.ui.road.loading.RoadLoadingPage
 
 @ExperimentalMaterialApi
 @Composable
@@ -63,6 +65,27 @@ fun NavGraph(
                 barcode = it.arguments?.getString("barcode") ?: ""
             )
         }
+
+        composable(MainDestinations.ROAD_ROUTE) {
+            RoadListPage(
+                listViewModel = hiltViewModel(),
+                onBackPressed = actions.upPress,
+                navigateToLoadingCargo = actions.navigateToLoadCargo
+            )
+        }
+
+        composable(
+            MainDestinations.LOAD_CARGO_INTO_ROAD + "/{roadId}",
+            arguments = listOf(navArgument("roadId") { type = NavType.LongType })
+        ) {
+            RoadLoadingPage(
+                roadId = it.arguments?.getLong("roadId")!!,
+                roadLoadingViewModel = hiltViewModel(),
+                onBackPressed = actions.upPress
+            )
+        }
+
+
     }
 }
 
@@ -70,6 +93,10 @@ fun NavGraph(
  * Models the navigation actions in the app.
  */
 class MainActions(navController: NavHostController) {
+    val navigateToLoadCargo: (Long) -> Unit = { roadId: Long ->
+        navController.navigate("${MainDestinations.LOAD_CARGO_INTO_ROAD}/$roadId")
+    }
+
     val navigateToCargo: (String) -> Unit = { barcode: String ->
         navController.navigate("${MainDestinations.CARGO_ROUTE}/$barcode")
     }

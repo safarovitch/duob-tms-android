@@ -15,7 +15,7 @@ import javax.inject.Inject
 class IncomeListViewModel @Inject constructor(
     private val incomeRepository: IncomeRepository
 ) : ViewModel() {
-    var barcodeManager: BarcodeManager? = null
+    private var barcodeManager: BarcodeManager? = null
     private val _incomeCargoList = MutableLiveData<List<IncomeCargo>>(listOf())
     val incomeCargoList: LiveData<List<IncomeCargo>>
         get() = _incomeCargoList
@@ -28,11 +28,15 @@ class IncomeListViewModel @Inject constructor(
     }
 
     fun addScanListener(listener: ReadListener) {
-        barcodeManager?.addReadListener(listener)
+        if (barcodeManager != null) {
+            barcodeManager!!.addReadListener(listener)
+        }
     }
 
     fun removeScanListener(listener: ReadListener) {
-        barcodeManager?.removeReadListener(listener)
+        if (barcodeManager != null) {
+            barcodeManager!!.removeReadListener(listener)
+        }
     }
 
     fun getAllIncomeCargos() {
