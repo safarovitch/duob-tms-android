@@ -82,14 +82,15 @@ open class IncomeRepository(
         }
     }
 
-    fun getCargoInformationByBarcode(barcode: String): IncomeCargo {
-        return runBlocking(Dispatchers.IO) {
-            val ic = db.incomeCargoWithCargosDao().getCargoInformationByBarcode(barcode).toDto()
+    fun getCargoInformationByBarcode(barcode: String): IncomeCargo? {
+        val icOrNull = runBlocking(Dispatchers.IO) {db.incomeCargoWithCargosDao().getCargoInformationByBarcode(barcode)}
+        return if (icOrNull != null) runBlocking(Dispatchers.IO) {
+            val ic = icOrNull.toDto()
             ic.clientDto = db.clientDao().getClient(ic.clientId)?.toDto()
             ic.tariffDto = db.tariffDao().getTariffById(ic.tariffId)?.toDto()
             ic.cargoTypeDto = db.cargoTypeDao().getCargoTypeById(ic.cargoTypeId)?.toDto()
             ic
-        }
+        } else null
     }
 
 

@@ -31,7 +31,7 @@ interface IncomeCargoWithCargosDao {
     fun getIncomeCargoEntityByUUID(UUID: String): IncomeCargoEntity
 
     @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} WHERE barcode = :barcode ")
-    fun getCargoEntityByBarcode(barcode: String): CargoEntity
+    fun getCargoEntityByBarcode(barcode: String): CargoEntity?
 
     @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} WHERE incomeCargoId = :incomeId ")
     fun getCargoEntitiesByIncomeId(incomeId: String): List<CargoEntity>
@@ -43,9 +43,9 @@ interface IncomeCargoWithCargosDao {
         return IncomeCargoWithCargos(incomeCargoEntity = incomeCargoEntity, cargo = cargos)
     }
 
-    fun getCargoInformationByBarcode(barcode: String): IncomeCargoEntity {
+    fun getCargoInformationByBarcode(barcode: String): IncomeCargoEntity? {
         val cargo = getCargoEntityByBarcode(barcode)
-        return getIncomeCargoEntityByUUID(cargo.incomeCargoId)
+        return if (cargo != null) getIncomeCargoEntityByUUID(cargo.incomeCargoId) else null
 
     }
 //    @Transaction

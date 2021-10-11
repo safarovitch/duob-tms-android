@@ -30,7 +30,7 @@ open class RoadRepository(
 
     fun loadCargoIntoRoad(roadId: Long, cargoBarcode: String) {
         runBlocking(Dispatchers.IO) {
-            val cargo = db.incomeCargoWithCargosDao().getCargoEntityByBarcode(cargoBarcode)
+            val cargo = db.incomeCargoWithCargosDao().getCargoEntityByBarcode(cargoBarcode)!!
             val userId = runBlocking { dataStoreManager.userId }
             cargo.description += "Пользователь $userId" + if (cargo.roadId != null) "Рейс - ${cargo.roadId};" else "Склад - ${cargo.warehouseId};"
             cargo.warehouseId = null
@@ -66,26 +66,27 @@ open class RoadRepository(
         }
 
         cargos.forEach { c ->
-            incList.add(getCargoInformationByBarcode(c.barcode, listOf(c.toDto())))
+            incList.add(getCargoInformationByBarcode(c.barcode, listOf(c.toDto()))!!)
         }
         return incList
     }
 
-    fun getCargoInformationByBarcode(barcode: String, cargoDtos: List<Cargo>? = null): IncomeCargo {
-        return runBlocking(Dispatchers.IO) {
-            val ic = db.incomeCargoWithCargosDao().getCargoInformationByBarcode(barcode).toDto()
+    fun getCargoInformationByBarcode(barcode: String, cargoDtos: List<Cargo>? = null): IncomeCargo? {
+        val icOrNull = runBlocking(Dispatchers.IO) {db.incomeCargoWithCargosDao().getCargoInformationByBarcode(barcode)}
+        return if (icOrNull != null) runBlocking(Dispatchers.IO) {
+            val ic = icOrNull.toDto()
             ic.clientDto = db.clientDao().getClient(ic.clientId)?.toDto()
             ic.tariffDto = db.tariffDao().getTariffById(ic.tariffId)?.toDto()
             ic.cargoTypeDto = db.cargoTypeDao().getCargoTypeById(ic.cargoTypeId)?.toDto()
             ic.cargoDtos = cargoDtos ?: listOf(db.cargoDao().getCargoByBarcode(barcode)!!.toDto())
             ic
-        }
+        } else null
     }
 
     fun syncCargo(barcode: String?) {
         if (barcode != null) {
             runBlocking {
-                val cargo = db.incomeCargoWithCargosDao().getCargoEntityByBarcode(barcode).toDto()
+                val cargo = db.incomeCargoWithCargosDao().getCargoEntityByBarcode(barcode)!!.toDto()
                 api.updateCargo(cargo)
             }
         } else {

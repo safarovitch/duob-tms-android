@@ -46,195 +46,200 @@ fun CargoPage(
         mutableStateOf(listViewModel.getIncomeCargoByBarcode(barcode))
     }
     val writer = MultiFormatWriter()
-    Surface(modifier = Modifier.supportWideScreen()) {
-        Scaffold(
-            scaffoldState = scaffoldState,
-            topBar = {
-                InsetAwareTopAppBar(
-                    title = { Text(stringResource(id = R.string.income_cargo)) },
-                    navigationIcon = {
-                        IconButton(onClick = onBackPressed) {
-                            Icon(
-                                imageVector = Icons.Filled.ArrowBack,
-                                contentDescription = stringResource(id = R.string.close)
-                            )
-                        }
-                    },
-                    actions = {
-                        PrintAction {
-                            if (btPrinterViewModel.binder.isConnected) {
-                                btPrinterViewModel.printBarcode(context, barcode)
-                            } else {
-                                openSheet()
-                                Toast.makeText(context,"Принтер не соединен!", Toast.LENGTH_SHORT).show()
+
+    if (incomeCargo == null) {
+        Toast.makeText(context, "Такого груза нет в базе!", Toast.LENGTH_LONG).show()
+        onBackPressed()
+    } else {
+        Surface(modifier = Modifier.supportWideScreen()) {
+            Scaffold(
+                scaffoldState = scaffoldState,
+                topBar = {
+                    InsetAwareTopAppBar(
+                        title = { Text(stringResource(id = R.string.income_cargo)) },
+                        navigationIcon = {
+                            IconButton(onClick = onBackPressed) {
+                                Icon(
+                                    imageVector = Icons.Filled.ArrowBack,
+                                    contentDescription = stringResource(id = R.string.close)
+                                )
+                            }
+                        },
+                        actions = {
+                            PrintAction {
+                                if (btPrinterViewModel.binder.isConnected) {
+                                    btPrinterViewModel.printBarcode(context, barcode)
+                                } else {
+                                    openSheet()
+                                    Toast.makeText(context,"Принтер не соединен!", Toast.LENGTH_SHORT).show()
+                                }
                             }
                         }
-                    }
-                )
-            },
-            content = {
-                LazyColumn(modifier = Modifier.fillMaxSize()) {
-                    item {
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Card(
-                            modifier = Modifier
-                                .padding(16.dp)
-                                .fillMaxWidth()
-                                .clickable { },
-                            elevation = 4.dp
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(16.dp)
+                    )
+                },
+                content = {
+                    LazyColumn(modifier = Modifier.fillMaxSize()) {
+                        item {
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Card(
+                                modifier = Modifier
+                                    .padding(16.dp)
+                                    .fillMaxWidth()
+                                    .clickable { },
+                                elevation = 4.dp
                             ) {
-                                if (incomeCargo.groupCargo) {
-                                    val backgroundColor = if (MaterialTheme.colors.isLight) {
-                                        MaterialTheme.colors.onSurface.copy(alpha = 0.04f)
-                                    } else {
-                                        MaterialTheme.colors.onSurface.copy(alpha = 0.06f)
-                                    }
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .background(
-                                                color = backgroundColor,
-                                                shape = MaterialTheme.shapes.small
-                                            ),
-                                        horizontalArrangement = Arrangement.Center
-                                    ) {
-                                        Text(
-                                            text = "Сборный груз",
-                                            style = MaterialTheme.typography.h6,
+                                Column(
+                                    modifier = Modifier.padding(16.dp)
+                                ) {
+                                    if (incomeCargo!!.groupCargo) {
+                                        val backgroundColor = if (MaterialTheme.colors.isLight) {
+                                            MaterialTheme.colors.onSurface.copy(alpha = 0.04f)
+                                        } else {
+                                            MaterialTheme.colors.onSurface.copy(alpha = 0.06f)
+                                        }
+                                        Row(
                                             modifier = Modifier
-                                                .padding(vertical = 4.dp, horizontal = 8.dp)
+                                                .fillMaxWidth()
+                                                .background(
+                                                    color = backgroundColor,
+                                                    shape = MaterialTheme.shapes.small
+                                                ),
+                                            horizontalArrangement = Arrangement.Center
+                                        ) {
+                                            Text(
+                                                text = "Сборный груз",
+                                                style = MaterialTheme.typography.h6,
+                                                modifier = Modifier
+                                                    .padding(vertical = 4.dp, horizontal = 8.dp)
+                                            )
+                                        }
+                                    }
+                                    Spacer(modifier = Modifier.height(16.dp))
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(text = "Код клиента: ")
+                                        Text(
+                                            buildAnnotatedString {
+                                                withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
+                                                    append(incomeCargo?.clientDto?.code ?: "code")
+                                                }
+                                            }
                                         )
                                     }
-                                }
-                                Spacer(modifier = Modifier.height(16.dp))
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(text = "Код клиента: ")
-                                    Text(
-                                        buildAnnotatedString {
-                                            withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
-                                                append(incomeCargo.clientDto?.code ?: "code")
+                                    Spacer(modifier = Modifier.height(16.dp))
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(text = "Тарифный план: ")
+                                        Text(
+                                            buildAnnotatedString {
+                                                withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
+                                                    append(incomeCargo?.tariffDto?.name ?: "name")
+                                                }
                                             }
-                                        }
-                                    )
-                                }
-                                Spacer(modifier = Modifier.height(16.dp))
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(text = "Тарифный план: ")
-                                    Text(
-                                        buildAnnotatedString {
-                                            withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
-                                                append(incomeCargo.tariffDto?.name ?: "name")
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.height(16.dp))
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(text = "Вид груза: ")
+                                        Text(
+                                            buildAnnotatedString {
+                                                withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
+                                                    append(incomeCargo?.cargoTypeDto?.name ?: "name")
+                                                }
                                             }
-                                        }
-                                    )
-                                }
-                                Spacer(modifier = Modifier.height(16.dp))
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(text = "Вид груза: ")
-                                    Text(
-                                        buildAnnotatedString {
-                                            withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
-                                                append(incomeCargo.cargoTypeDto?.name ?: "name")
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.height(16.dp))
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(text = "Объём: ")
+                                        Text(
+                                            buildAnnotatedString {
+                                                withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
+                                                    append("${incomeCargo?.totalVolume} м³")
+                                                }
                                             }
-                                        }
-                                    )
-                                }
-                                Spacer(modifier = Modifier.height(16.dp))
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(text = "Объём: ")
-                                    Text(
-                                        buildAnnotatedString {
-                                            withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
-                                                append("${incomeCargo.totalVolume} м³")
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.height(16.dp))
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(text = "Вес: ")
+                                        Text(
+                                            buildAnnotatedString {
+                                                withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
+                                                    append("${incomeCargo?.totalWeight} кг")
+                                                }
                                             }
-                                        }
-                                    )
-                                }
-                                Spacer(modifier = Modifier.height(16.dp))
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(text = "Вес: ")
-                                    Text(
-                                        buildAnnotatedString {
-                                            withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
-                                                append("${incomeCargo.totalWeight} кг")
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.height(16.dp))
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(text = "Сумма: ")
+                                        Text(
+                                            buildAnnotatedString {
+                                                withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
+                                                    append("${incomeCargo?.amount} $")
+                                                }
                                             }
-                                        }
-                                    )
-                                }
-                                Spacer(modifier = Modifier.height(16.dp))
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(text = "Сумма: ")
-                                    Text(
-                                        buildAnnotatedString {
-                                            withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
-                                                append("${incomeCargo.amount} $")
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.height(16.dp))
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(text = "Дата и время: ")
+                                        Text(
+                                            buildAnnotatedString {
+                                                withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
+                                                    append(
+                                                        LocalDateTime.now()
+                                                            .format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"))
+                                                    )
+                                                }
                                             }
-                                        }
-                                    )
-                                }
-                                Spacer(modifier = Modifier.height(16.dp))
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(text = "Дата и время: ")
-                                    Text(
-                                        buildAnnotatedString {
-                                            withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
-                                                append(
-                                                    LocalDateTime.now()
-                                                        .format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"))
-                                                )
-                                            }
-                                        }
-                                    )
-                                }
-                                        val bm = writer.encode(barcode, BarcodeFormat.CODE_128, 512, 128)
-                                        val imageBitmap = Bitmap.createBitmap(512, 128, Bitmap.Config.ARGB_8888)
+                                        )
+                                    }
+                                    val bm = writer.encode(barcode, BarcodeFormat.CODE_128, 512, 128)
+                                    val imageBitmap = Bitmap.createBitmap(512, 128, Bitmap.Config.ARGB_8888)
 
-                                        for (i in 0 until 512) { //width
-                                            for (j in 0 until 128) { //height
-                                                imageBitmap.setPixel(
-                                                    i,
-                                                    j,
-                                                    if (bm[i, j]) Color.BLACK else Color.WHITE
-                                                )
-                                            }
+                                    for (i in 0 until 512) { //width
+                                        for (j in 0 until 128) { //height
+                                            imageBitmap.setPixel(
+                                                i,
+                                                j,
+                                                if (bm[i, j]) Color.BLACK else Color.WHITE
+                                            )
                                         }
-                                        Column(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalAlignment = Alignment.CenterHorizontally
-                                        ) {
-                                            Spacer(modifier = Modifier.height(16.dp))
-                                            Image(imageBitmap.asImageBitmap(), barcode)
-                                            Text(text = barcode)
-                                        }
+                                    }
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
+                                        Spacer(modifier = Modifier.height(16.dp))
+                                        Image(imageBitmap.asImageBitmap(), barcode)
+                                        Text(text = barcode)
+                                    }
+                                }
+
                             }
-
                         }
                     }
-                }
 //                Column {
 //                    Text(text = barcode)
 //                    Spacer(modifier = Modifier.height(16.dp))
@@ -257,8 +262,9 @@ fun CargoPage(
 //
 //                }
 
-            }
-        )
+                }
+            )
+        }
     }
 }
 

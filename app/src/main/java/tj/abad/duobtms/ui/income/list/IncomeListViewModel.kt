@@ -43,7 +43,7 @@ class IncomeListViewModel @Inject constructor(
         _incomeCargoList.postValue(incomeRepository.getAllIncomeCargo())
     }
 
-    fun getIncomeCargoByBarcode(barcode: String): IncomeCargo {
+    fun getIncomeCargoByBarcode(barcode: String): IncomeCargo? {
         return incomeRepository.getCargoInformationByBarcode(barcode)
     }
 }

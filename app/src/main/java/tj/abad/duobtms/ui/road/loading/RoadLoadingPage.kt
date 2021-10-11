@@ -49,13 +49,18 @@ fun RoadLoadingPage(
     // adding barcode scanner listener
     val barcodeReadListener = ReadListener { DecodeResult ->
         val d = roadLoadingViewModel.getIncomeCargoByBarcode(DecodeResult.text.dropLast(1))
-        if (roadCargos.find { v -> v.id == d.id } == null) {
-            roadCargos.add(d)
-            roadLoadingViewModel.loadCargoIntoRoad(DecodeResult.text.dropLast(1), roadId)
-            Toast.makeText(context, "Успешно загружено!", Toast.LENGTH_LONG).show()
+        if (d == null) {
+            Toast.makeText(context, "Такого груза нет в базе!", Toast.LENGTH_LONG).show()
         } else {
-            Toast.makeText(context, "Груз уже в рейсе!", Toast.LENGTH_LONG).show()
+            if (roadCargos.find { v -> v.id == d.id } == null) {
+                roadCargos.add(d)
+                roadLoadingViewModel.loadCargoIntoRoad(DecodeResult.text.dropLast(1), roadId)
+                Toast.makeText(context, "Успешно загружено!", Toast.LENGTH_LONG).show()
+            } else {
+                Toast.makeText(context, "Груз уже в рейсе!", Toast.LENGTH_LONG).show()
+            }
         }
+
     }
 
     DisposableEffect(Unit) {
