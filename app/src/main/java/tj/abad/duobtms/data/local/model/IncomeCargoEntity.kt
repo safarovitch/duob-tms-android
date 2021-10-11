@@ -1,7 +1,5 @@
 package tj.abad.duobtms.data.local.model
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Immutable
 import androidx.room.Entity
 import androidx.room.Index
@@ -9,7 +7,6 @@ import androidx.room.PrimaryKey
 import tj.abad.duobtms.data.remote.model.IncomeCargo
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
-import java.util.*
 
 @Immutable
 @Entity(
@@ -50,7 +47,7 @@ data class IncomeCargoEntity (
     }
 
     fun toDto(): IncomeCargo {
-        val dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss")
+        val dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")
         return   IncomeCargo(
             id = UUID,
             weightCargo = cWeight,
