@@ -10,6 +10,7 @@ import tj.abad.duobtms.data.local.db.AppDatabase
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.remote.api.RoadApi
 import tj.abad.duobtms.data.remote.model.Cargo
+import tj.abad.duobtms.data.remote.model.CargoStatus
 import tj.abad.duobtms.data.remote.model.IncomeCargo
 import tj.abad.duobtms.data.remote.model.Road
 import tj.abad.duobtms.work.workers.SyncCargoWorker
@@ -25,10 +26,10 @@ open class RoadRepository(
         runBlocking(Dispatchers.IO) {
             val cargo = db.incomeCargoWithCargosDao().getCargoEntityByBarcode(cargoBarcode)!!
             val userName = runBlocking { dataStoreManager.userName }
-            if (cargo.description == null) cargo.description = ""
-            cargo.description += "Пользователь ${userName.first()}" + if (cargo.roadId != null) "Рейс - ${cargo.roadId};" else "Склад - ${cargo.warehouseId}; \n"
+            cargo.description += "Пользователь - ${userName.first()}, " + if (cargo.roadId != null) "Рейс - №${cargo.roadId};" else "Склад - ${db.warehouseDao().getWarehouseById(cargo.warehouseId ?: 1L).name}; \n"
             cargo.warehouseId = null
             cargo.roadId = roadId
+            cargo.status = CargoStatus.ONROAD
             db.cargoDao().insert(cargo)
 
             val constraint = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)

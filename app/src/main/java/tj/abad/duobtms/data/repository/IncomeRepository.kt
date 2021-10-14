@@ -11,10 +11,7 @@ import timber.log.Timber
 import tj.abad.duobtms.data.local.db.AppDatabase
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.remote.api.IncomeApi
-import tj.abad.duobtms.data.remote.model.Cargo
-import tj.abad.duobtms.data.remote.model.CargoCalculationModel
-import tj.abad.duobtms.data.remote.model.CargoDimensionsModel
-import tj.abad.duobtms.data.remote.model.IncomeCargo
+import tj.abad.duobtms.data.remote.model.*
 import tj.abad.duobtms.ui.income.survey.Answer
 import tj.abad.duobtms.ui.income.survey.IncomeResult
 import tj.abad.duobtms.ui.income.survey.Question
@@ -170,7 +167,8 @@ open class IncomeRepository(
                         ).toString(),
                         syncDate = 0,
                         incomeCargoId = incomeCargo.id!!,
-                        warehouseId = runBlocking { dataStoreManager.warehouseId.first() }
+                        warehouseId = runBlocking { dataStoreManager.warehouseId.first() },
+                        status = CargoStatus.FORMALIZED
                     )
                 )
                 incomes.add(incomeCargo)
@@ -188,7 +186,8 @@ open class IncomeRepository(
                         ).toString(),
                         syncDate = 0,
                         incomeCargoId = incomeCargo.id!!,
-                        warehouseId = runBlocking { dataStoreManager.warehouseId.first() }
+                        warehouseId = runBlocking { dataStoreManager.warehouseId.first() },
+                        status = CargoStatus.FORMALIZED
                     )
                 )
             }

@@ -64,11 +64,11 @@ open class LoginViewModel @Inject constructor(
     }
 
     private suspend fun setUserDataToDataStore(user: User) {
-        dataStoreManager.storeValue(IS_USER_LOGGED_IN, true)
         dataStoreManager.storeValue(USER_JWT, user.jwt)
-        dataStoreManager.storeValue(USER_NAME, user.name)
         dataStoreManager.storeValue(USER_WAREHOUSE_ID, user.warehouseId ?: 0L)
+        dataStoreManager.storeValue(USER_NAME, user.name)
         dataStoreManager.storeValue(USER_IMAGE_URL, user.avatar)
         dataStoreManager.storeValue(longPreferencesKey("user_id"), user.userId)
+        dataStoreManager.storeValue(IS_USER_LOGGED_IN, true)
     }
 }

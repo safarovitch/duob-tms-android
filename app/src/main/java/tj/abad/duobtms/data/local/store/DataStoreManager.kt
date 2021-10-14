@@ -56,7 +56,7 @@ class DataStoreManager(private val context: Context) {
     }
 
     val warehouseId: Flow<Long> = context.datastore.data.map {
-        it[USER_WAREHOUSE_ID]!!
+        it[USER_WAREHOUSE_ID] ?: 0L
     }
 
     val constantsLastPoint: Flow<Long> = context.datastore.data.map {

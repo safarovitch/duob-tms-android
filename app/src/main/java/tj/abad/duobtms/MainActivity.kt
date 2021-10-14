@@ -43,14 +43,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
-        baseViewModel.isLoggedIn.observe(this, Observer {
+        baseViewModel.warehouseId.observe(this) {
             it.let {
-                if (it) {
+                if (it != 0L) {
                     val fromServerToLocalRequest = PeriodicWorkRequestBuilder<SyncIncomeFromServerToLocalWorker>(15, TimeUnit.MINUTES).setConstraints(constraints).build()
                     WorkManager.getInstance(this).enqueueUniquePeriodicWork("fromServerToLocal", ExistingPeriodicWorkPolicy.KEEP, fromServerToLocalRequest)
                 }
             }
-        })
+        }
         setContent {
             val isLoggedIn by baseViewModel.isLoggedIn.observeAsState()
                 MainContainer(
