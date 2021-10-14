@@ -5,7 +5,8 @@ import java.util.*
 
 class Warehouse(
     val id: Long?,
-    val name: String
+    val name: String,
+    val syncDate: Long = 0L
 ) {
     fun toEntity(): WarehouseEntity {
         return WarehouseEntity(

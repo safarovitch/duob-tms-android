@@ -10,7 +10,8 @@ class CargoType(
     val calculationRateWeight: Boolean,
     val discount: Boolean,
     val manualPrice: Boolean,
-    val negotiatedPrice: Boolean
+    val negotiatedPrice: Boolean,
+    val syncDate: Long = 0L
 ) {
     fun toEntity(): CargoTypeEntity {
         return CargoTypeEntity(id = id, name = name, calculationRateWeight = calculationRateWeight, discount = discount,

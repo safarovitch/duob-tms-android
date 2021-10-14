@@ -10,7 +10,8 @@ class Employee(
     val code: String,
     val phoneNumber: String? = null,
     val address: String? = null,
-    val warehouseId: Long
+    val warehouseId: Long,
+    val syncDate: Long = 0L
 ) {
     fun toEntity(): EmployeeEntity {
         return EmployeeEntity(

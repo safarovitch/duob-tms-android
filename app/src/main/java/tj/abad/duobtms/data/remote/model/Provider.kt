@@ -9,7 +9,8 @@ class Provider(
     val name: String,
     val address: String? = null,
     val code: String,
-    val phoneNumber: String? = null
+    val phoneNumber: String? = null,
+    val syncDate: Long = 0L
 ) {
     fun toEntity(): ProviderEntity {
         return ProviderEntity(

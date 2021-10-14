@@ -35,7 +35,8 @@ data class IncomeCargo(
     var clientDto: Client? = null,
     var cargoDtos: List<Cargo> = listOf(),
     var createdDate: String? = null,
-    var updatedDate: String? = null
+    var updatedDate: String? = null,
+    val syncDate: Long = 0L
 ) {
     fun toEntity(): IncomeCargoEntity {
         return IncomeCargoEntity(

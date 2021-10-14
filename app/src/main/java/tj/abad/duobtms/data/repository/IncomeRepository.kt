@@ -83,7 +83,9 @@ open class IncomeRepository(
     }
 
     fun getCargoInformationByBarcode(barcode: String): IncomeCargo? {
-        val icOrNull = runBlocking(Dispatchers.IO) {db.incomeCargoWithCargosDao().getCargoInformationByBarcode(barcode)}
+        val icOrNull = runBlocking(Dispatchers.IO) {
+            db.incomeCargoWithCargosDao().getCargoInformationByBarcode(barcode)
+        }
         return if (icOrNull != null) runBlocking(Dispatchers.IO) {
             val ic = icOrNull.toDto()
             ic.clientDto = db.clientDao().getClient(ic.clientId)?.toDto()
@@ -97,7 +99,8 @@ open class IncomeRepository(
     fun syncIncomeFromServerToLocal() {
         runBlocking {
             val lastPoint = dataStoreManager.incomeLastPoint.first()
-            val income = api.getIncomesCargos(lastPoint)
+            val warehouseId =  dataStoreManager.warehouseId.first()
+            val income = api.getIncomesCargos(lastPoint, warehouseId)
 
             income.forEach { incomeCargo ->
                 val cargosEntity = incomeCargo.cargoDtos.map { it.toEntity() }
@@ -107,12 +110,12 @@ open class IncomeRepository(
                     .insert(incomeCargoEntity = incomeCargoEntity, cargoEntities = cargosEntity)
 
             }
-            dataStoreManager.storeValue(longPreferencesKey("income_last_point"), Date().time)
+            dataStoreManager.storeValue(longPreferencesKey("income_last_point"), if(income.isNotEmpty()) income.last().syncDate else lastPoint)
         }
     }
 
 
-    fun createIncomeCargo(
+    private fun createIncomeCargo(
         result: List<Answer<*>>,
         userId: Long,
         dimensions: CargoDimensionsModel,
@@ -163,10 +166,11 @@ open class IncomeRepository(
                         id = UUID.randomUUID().toString(),
                         barcode = AtomicLong(
                             LocalDateTime.now().atZone(ZoneId.systemDefault()).toInstant()
-                                .toEpochMilli()
+                                .toEpochMilli() + i.toLong()
                         ).toString(),
                         syncDate = 0,
-                        incomeCargoId = incomeCargo.id!!
+                        incomeCargoId = incomeCargo.id!!,
+                        warehouseId = runBlocking { dataStoreManager.warehouseId.first() }
                     )
                 )
                 incomes.add(incomeCargo)
@@ -180,10 +184,11 @@ open class IncomeRepository(
                         id = UUID.randomUUID().toString(),
                         barcode = AtomicLong(
                             LocalDateTime.now().atZone(ZoneId.systemDefault()).toInstant()
-                                .toEpochMilli()
+                                .toEpochMilli() + i.toLong()
                         ).toString(),
                         syncDate = 0,
-                        incomeCargoId = incomeCargo.id!!
+                        incomeCargoId = incomeCargo.id!!,
+                        warehouseId = runBlocking { dataStoreManager.warehouseId.first() }
                     )
                 )
             }

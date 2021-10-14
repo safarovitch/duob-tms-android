@@ -4,7 +4,10 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.*
 import androidx.datastore.preferences.preferencesDataStore
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.map
 import java.io.IOException
 
 class DataStoreManager(private val context: Context) {
@@ -52,6 +55,10 @@ class DataStoreManager(private val context: Context) {
         it[longPreferencesKey("user_id")]!!
     }
 
+    val warehouseId: Flow<Long> = context.datastore.data.map {
+        it[USER_WAREHOUSE_ID]!!
+    }
+
     val constantsLastPoint: Flow<Long> = context.datastore.data.map {
         it[longPreferencesKey("constants_last_point")] ?: 0L
     }
@@ -83,6 +90,7 @@ class DataStoreManager(private val context: Context) {
         val USER_JWT = stringPreferencesKey("token")
         val USER_NAME = stringPreferencesKey("user_name")
         val USER_IMAGE_URL = stringPreferencesKey("user_image")
+        val USER_WAREHOUSE_ID = longPreferencesKey("user_warehouse_id")
     }
 }
 

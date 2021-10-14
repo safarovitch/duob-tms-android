@@ -24,7 +24,8 @@ class Tariff(
     val cargoTypeId: Long,
     val warehouseId: Long,
     val cargoTypeDto: CargoType?,
-    val warehouseDto: Warehouse?
+    val warehouseDto: Warehouse?,
+    val syncDate: Long = 0L
 ) {
     fun toEntity(): TariffEntity {
         return TariffEntity(
