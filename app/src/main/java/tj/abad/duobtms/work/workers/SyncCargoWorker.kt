@@ -18,9 +18,12 @@ class SyncCargoWorker @AssistedInject constructor(
 ) : Worker(context, workerParameters) {
 
     override fun doWork(): Result {
-        Timber.d("HEYOOOUUUUUU 15 minutes passed for constants")
-        val cargoBarcode = inputData.getString("CARGO_BARCODE")
-        roadRepository.syncCargo(cargoBarcode)
+        try {
+            val cargoBarcode = inputData.getString("CARGO_BARCODE")
+            roadRepository.syncCargo(cargoBarcode)
+        } catch (e: Exception) {
+            return Result.retry()
+        }
         return Result.success()
     }
 

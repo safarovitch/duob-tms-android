@@ -2,12 +2,11 @@ package tj.abad.duobtms.work.workers
 
 import android.content.Context
 import androidx.hilt.work.HiltWorker
-import androidx.work.*
+import androidx.work.Worker
+import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
-import timber.log.Timber
 import tj.abad.duobtms.data.repository.IncomeRepository
-import java.util.concurrent.TimeUnit
 
 @HiltWorker
 class SyncIncomeFromServerToLocalWorker @AssistedInject constructor(
@@ -17,13 +16,11 @@ class SyncIncomeFromServerToLocalWorker @AssistedInject constructor(
 ) : Worker(context, workerParameters) {
 
     override fun doWork(): Result {
-        incomeRepository.syncIncomeFromServerToLocal()
-        Timber.d("HEYOOOUUUUUU 15 minutes passed for from server to local incomes")
-
-//        val constraint = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
-//            .setRequiresBatteryNotLow(true).build()
-//        val newWork = OneTimeWorkRequestBuilder<SyncIncomeFromServerToLocalWorker>().setConstraints(constraint).setInitialDelay(5, TimeUnit.SECONDS).build()
-//        WorkManager.getInstance(context).enqueue(newWork)
+        try {
+            incomeRepository.syncIncomeFromServerToLocal()
+        } catch (e: Exception) {
+            return Result.retry()
+        }
         return Result.success()
     }
 
