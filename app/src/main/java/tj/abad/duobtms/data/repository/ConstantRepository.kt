@@ -5,12 +5,10 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import timber.log.Timber
 import tj.abad.duobtms.data.local.db.AppDatabase
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.remote.api.ConstantApi
 import tj.abad.duobtms.data.remote.model.*
-import java.util.*
 
 open class ConstantRepository(
     private val api: ConstantApi,
@@ -22,70 +20,98 @@ open class ConstantRepository(
     fun syncConstants() {
         runBlocking {
             val lastPoint = dataStoreManager.constantsLastPoint.first()
-            getNewClients(lastPoint)
-            getNewCargoTypes(lastPoint)
-            getNewCustomCodes(lastPoint)
+            var newLastPoint = 0L
+
+            val clients = getNewClients(lastPoint)
+            if (clients.isNotEmpty() && newLastPoint < clients.last().syncDate) newLastPoint =
+                clients.last().syncDate
+            val cargoTypes = getNewCargoTypes(lastPoint)
+            if (cargoTypes.isNotEmpty() && newLastPoint < cargoTypes.last().syncDate) newLastPoint =
+                cargoTypes.last().syncDate
+            val customsCodes = getNewCustomCodes(lastPoint)
+            if (customsCodes.isNotEmpty() && newLastPoint < customsCodes.last().syncDate) newLastPoint =
+                customsCodes.last().syncDate
 //            getNewEmployees(lastPoint) //enable if there is need of employee
-            getNewProducts(lastPoint)
-            getNewProviders(lastPoint)
-            getNewTariffs(lastPoint)
-            getNewWarehouses(lastPoint)
-            dataStoreManager.storeValue(longPreferencesKey("constants_last_point"), Date().time)
+            val products = getNewProducts(lastPoint)
+            if (products.isNotEmpty() && newLastPoint < products.last().syncDate) newLastPoint =
+                products.last().syncDate
+            val providers = getNewProviders(lastPoint)
+            if (providers.isNotEmpty() && newLastPoint < providers.last().syncDate) newLastPoint =
+                providers.last().syncDate
+            val tariffs = getNewTariffs(lastPoint)
+            if (tariffs.isNotEmpty() && newLastPoint < tariffs.last().syncDate) newLastPoint =
+                tariffs.last().syncDate
+            val warehouses = getNewWarehouses(lastPoint)
+            if (warehouses.isNotEmpty() && newLastPoint < warehouses.last().syncDate) newLastPoint =
+                warehouses.last().syncDate
+            dataStoreManager.storeValue(
+                longPreferencesKey("constants_last_point"),
+                newLastPoint
+            )
         }
     }
-    private fun getNewClients(lastPoint: Long) {
-        runBlocking(Dispatchers.IO) {
+
+    private fun getNewClients(lastPoint: Long): List<Client> {
+        return runBlocking(Dispatchers.IO) {
             val clients = api.getClients(lastPoint)
             db.clientDao().insertAll(clients.map { it.toEntity() })
+            clients
         }
     }
 
-    private fun getNewProviders(lastPoint: Long) {
-        runBlocking(Dispatchers.IO) {
+    private fun getNewProviders(lastPoint: Long): List<Provider> {
+        return runBlocking(Dispatchers.IO) {
             val providers = api.getProviders(lastPoint)
             db.providerDao().insertAll(providers.map { it.toEntity() })
+            providers
         }
     }
 
-    private fun getNewProducts(lastPoint: Long) {
-        runBlocking(Dispatchers.IO) {
+    private fun getNewProducts(lastPoint: Long): List<Product> {
+        return runBlocking(Dispatchers.IO) {
             val products = api.getProducts(lastPoint)
             db.productDao().insertAll(products.map { it.toEntity() })
+            products
         }
     }
 
-    private fun getNewWarehouses(lastPoint: Long) {
-        runBlocking(Dispatchers.IO) {
+    private fun getNewWarehouses(lastPoint: Long): List<Warehouse> {
+        return runBlocking(Dispatchers.IO) {
             val warehouses = api.getWarehouses(lastPoint)
             db.warehouseDao().insertAll(warehouses.map { it.toEntity() })
+            warehouses
         }
     }
 
-    private fun getNewCargoTypes(lastPoint: Long) {
-        runBlocking(Dispatchers.IO) {
+    private fun getNewCargoTypes(lastPoint: Long): List<CargoType> {
+        return runBlocking(Dispatchers.IO) {
             val cargoTypes = api.getCargoTypes(lastPoint)
             db.cargoTypeDao().insertAll(cargoTypes.map { it.toEntity() })
+            cargoTypes
         }
     }
 
-    private fun getNewTariffs(lastPoint: Long) {
-        runBlocking(Dispatchers.IO) {
+    private fun getNewTariffs(lastPoint: Long): List<Tariff> {
+        return runBlocking(Dispatchers.IO) {
             val tariffs = api.getTariffs(lastPoint)
             db.tariffDao().insertAll(tariffs.map { it.toEntity() })
+            tariffs
         }
     }
 
-    private fun getNewCustomCodes(lastPoint: Long) {
-        runBlocking(Dispatchers.IO) {
+    private fun getNewCustomCodes(lastPoint: Long): List<CustomsCode> {
+        return runBlocking(Dispatchers.IO) {
             val customsCodes = api.getCustomsCodes(lastPoint)
             db.customsCodeDao().insertAll(customsCodes.map { it.toEntity() })
+            customsCodes
         }
     }
 
-    private fun getNewEmployees(lastPoint: Long) {
-        runBlocking(Dispatchers.IO) {
+    private fun getNewEmployees(lastPoint: Long): List<Employee> {
+        return runBlocking(Dispatchers.IO) {
             val employees = api.getEmployees(lastPoint)
             db.employeeDao().insertAll(employees.map { it.toEntity() })
+            employees
         }
     }
 

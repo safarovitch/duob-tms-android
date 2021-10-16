@@ -4,22 +4,16 @@ import android.content.Context
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.work.*
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
-import timber.log.Timber
 import tj.abad.duobtms.data.local.db.AppDatabase
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.remote.api.RoadApi
 import tj.abad.duobtms.data.remote.model.Cargo
+import tj.abad.duobtms.data.remote.model.CargoStatus
 import tj.abad.duobtms.data.remote.model.IncomeCargo
 import tj.abad.duobtms.data.remote.model.Road
 import tj.abad.duobtms.work.workers.SyncCargoWorker
-import tj.abad.duobtms.work.workers.SyncIncomeFromLocalToServerWorker
-import java.lang.Exception
-import java.util.*
 
 open class RoadRepository(
     private val api: RoadApi,
@@ -31,10 +25,11 @@ open class RoadRepository(
     fun loadCargoIntoRoad(roadId: Long, cargoBarcode: String) {
         runBlocking(Dispatchers.IO) {
             val cargo = db.incomeCargoWithCargosDao().getCargoEntityByBarcode(cargoBarcode)!!
-            val userId = runBlocking { dataStoreManager.userId }
-            cargo.description += "Пользователь $userId" + if (cargo.roadId != null) "Рейс - ${cargo.roadId};" else "Склад - ${cargo.warehouseId};"
+            val userName = runBlocking { dataStoreManager.userName }
+            cargo.description += "Пользователь - ${userName.first()}, " + if (cargo.roadId != null) "Рейс - №${cargo.roadId};" else "Склад - ${db.warehouseDao().getWarehouseById(cargo.warehouseId ?: 1L).name}; \n"
             cargo.warehouseId = null
             cargo.roadId = roadId
+            cargo.status = CargoStatus.ONROAD
             db.cargoDao().insert(cargo)
 
             val constraint = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
@@ -51,7 +46,10 @@ open class RoadRepository(
             val lastPoint = dataStoreManager.roadLastPoint.first()
             val roads = api.getRoads(lastPoint)
             db.roadDao().insert(roads.map { it.toEntity() })
-            dataStoreManager.storeValue(longPreferencesKey("road_last_point"), Date().time)
+            dataStoreManager.storeValue(
+                longPreferencesKey("road_last_point"),
+                if (roads.isNotEmpty()) roads.last().syncDate else lastPoint
+            )
         }
     }
 
@@ -62,7 +60,7 @@ open class RoadRepository(
     fun getAllCargosByRoadId(roadId: Long): List<IncomeCargo> {
         val incList = mutableListOf<IncomeCargo>()
         val cargos = runBlocking(Dispatchers.IO) {
-             db.cargoDao().getAllCargosByRoadId(roadId)
+            db.cargoDao().getAllCargosByRoadId(roadId)
         }
 
         cargos.forEach { c ->
@@ -71,8 +69,13 @@ open class RoadRepository(
         return incList
     }
 
-    fun getCargoInformationByBarcode(barcode: String, cargoDtos: List<Cargo>? = null): IncomeCargo? {
-        val icOrNull = runBlocking(Dispatchers.IO) {db.incomeCargoWithCargosDao().getCargoInformationByBarcode(barcode)}
+    fun getCargoInformationByBarcode(
+        barcode: String,
+        cargoDtos: List<Cargo>? = null
+    ): IncomeCargo? {
+        val icOrNull = runBlocking(Dispatchers.IO) {
+            db.incomeCargoWithCargosDao().getCargoInformationByBarcode(barcode)
+        }
         return if (icOrNull != null) runBlocking(Dispatchers.IO) {
             val ic = icOrNull.toDto()
             ic.clientDto = db.clientDao().getClient(ic.clientId)?.toDto()

@@ -4,6 +4,7 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import tj.abad.duobtms.data.local.model.CargoEntity
 import tj.abad.duobtms.data.local.model.IncomeCargoEntity
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
 
@@ -35,7 +36,8 @@ data class IncomeCargo(
     var clientDto: Client? = null,
     var cargoDtos: List<Cargo> = listOf(),
     var createdDate: String? = null,
-    var updatedDate: String? = null
+    var updatedDate: String? = null,
+    val syncDate: Long = 0L
 ) {
     fun toEntity(): IncomeCargoEntity {
         return IncomeCargoEntity(
@@ -73,7 +75,10 @@ data class Cargo(
     val incomeCargoId: String,
     val roadId: Long? = null,
     val warehouseId: Long? = null,
-    val description: String? = null
+    val description: String = "",
+    val status: CargoStatus,
+    val arrivalDate: String? = null,
+    val dateOfIssue: String? = null
 ) {
     fun toEntity(): CargoEntity {
         return CargoEntity(
@@ -82,7 +87,18 @@ data class Cargo(
             barcode = barcode,
             roadId = roadId,
             warehouseId = warehouseId,
-            description = description
+            description = description,
+            status = status,
+            arrivalDate = null,
+            dateOfIssue = null
         )
     }
 }
+
+enum class CargoStatus(val value: String, val description: String) {
+    FORMALIZED("formalized", "Груз оформлен"),
+    ONROAD("onroad", "Груз в пути"),
+    ARRIVED("arrived", "Груз прибыл в конечном складе"),
+    ISSUED("issued", "Груз выдано клиентом");
+}
+

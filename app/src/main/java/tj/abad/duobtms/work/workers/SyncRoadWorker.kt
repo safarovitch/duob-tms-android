@@ -6,7 +6,6 @@ import androidx.work.Worker
 import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
-import timber.log.Timber
 import tj.abad.duobtms.data.repository.RoadRepository
 
 @HiltWorker
@@ -17,8 +16,11 @@ class SyncRoadWorker @AssistedInject constructor(
 ) : Worker(context, workerParameters) {
 
     override fun doWork(): Result {
-        Timber.d("HEYOOOUUUUUU 15 minutes passed for constants")
-        roadRepository.getNewRoads()
+        try {
+            roadRepository.getNewRoads()
+        } catch (e: Exception) {
+            return Result.retry()
+        }
         return Result.success()
     }
 

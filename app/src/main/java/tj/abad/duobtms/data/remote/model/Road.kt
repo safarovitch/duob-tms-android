@@ -11,6 +11,7 @@ data class Road(
     val departureDate: String,
     val road: String,
     val status: Boolean,
+    val syncDate: Long = 0L,
     val cargoDtos: List<Cargo> = listOf()
 ) {
     fun toEntity(): RoadEntity {

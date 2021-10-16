@@ -13,7 +13,8 @@ class CustomsCode(
     val totalRate: Double,
     val description: String,
     val unit: String,
-    val productDto: Product?
+    val productDto: Product?,
+    val syncDate: Long = 0L
 ) {
     fun toEntity(): CustomsCodeEntity {
         return CustomsCodeEntity(

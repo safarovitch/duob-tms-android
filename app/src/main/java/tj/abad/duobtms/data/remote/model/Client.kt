@@ -12,7 +12,8 @@ class Client(
     val phoneNumber: String? = null,
     val address: String? = null,
     val amount: Double,
-    val balance: Double
+    val balance: Double,
+    val syncDate: Long = 0L
 ) {
     fun toEntity(): ClientEntity {
         return ClientEntity(

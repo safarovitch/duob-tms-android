@@ -6,6 +6,10 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import tj.abad.duobtms.data.local.model.CargoEntity.Companion.TABLE_NAME
 import tj.abad.duobtms.data.remote.model.Cargo
+import tj.abad.duobtms.data.remote.model.CargoStatus
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import java.util.*
 
 @Immutable
@@ -17,13 +21,17 @@ data class CargoEntity(
     val incomeCargoId: String,
     var roadId: Long? = null,
     var warehouseId: Long? = null,
-    var description: String? = null
+    var description: String = "",
+    var status: CargoStatus,
+    val arrivalDate: LocalDateTime? = null,
+    val dateOfIssue: LocalDateTime? = null
 ) {
     companion object {
         const val TABLE_NAME = "cargos"
     }
 
     fun toDto(): Cargo {
+        val dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")
         return Cargo(
             id = id,
             barcode = barcode,
@@ -31,7 +39,10 @@ data class CargoEntity(
             roadId = roadId,
             warehouseId = warehouseId,
             description = description,
-            syncDate = 0L
+            syncDate = 0L,
+            status = status,
+            arrivalDate = arrivalDate?.format(dateFormatter),
+            dateOfIssue = dateOfIssue?.format(dateFormatter)
         )
     }
 }

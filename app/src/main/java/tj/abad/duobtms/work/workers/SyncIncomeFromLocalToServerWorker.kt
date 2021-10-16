@@ -16,8 +16,12 @@ class SyncIncomeFromLocalToServerWorker @AssistedInject constructor(
 ) : Worker(context, workerParameters) {
 
     override fun doWork(): Result {
-        val incomeId = inputData.getLong("INCOME_ID", 0)
-        incomeRepository.syncIncomeFromLocalToServer(incomeId)
+        try {
+            val incomeId = inputData.getLong("INCOME_ID", 0)
+            incomeRepository.syncIncomeFromLocalToServer(incomeId)
+        } catch (e: Exception) {
+            return Result.retry()
+        }
         return Result.success()
     }
 

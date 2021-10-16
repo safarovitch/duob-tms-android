@@ -5,7 +5,8 @@ import java.util.*
 
 class Product(
     val id: Long?,
-    val name: String
+    val name: String,
+    val syncDate: Long = 0L
 ) {
     fun toEntity(): ProductEntity {
         return ProductEntity(

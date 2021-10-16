@@ -21,6 +21,7 @@ open class BaseViewModel @Inject constructor(
     val dataStoreManager: DataStoreManager
 ) : ViewModel() {
     var isLoggedIn: LiveData<Boolean> = dataStoreManager.isUserLoggedIn.asLiveData()
+    var warehouseId: LiveData<Long> = dataStoreManager.warehouseId.asLiveData()
 
     var userName: LiveData<String> = dataStoreManager.userName.asLiveData()
     var userImageUrl: LiveData<String> = dataStoreManager.userImageUrl.asLiveData()

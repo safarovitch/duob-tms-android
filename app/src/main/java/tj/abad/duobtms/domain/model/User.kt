@@ -10,6 +10,7 @@ data class User(
     val avatar: String = "",
     val roles: List<String> = listOf(),
     val jwt: String = "",
+    val warehouseId: Long? = null
 )
 
 @Immutable

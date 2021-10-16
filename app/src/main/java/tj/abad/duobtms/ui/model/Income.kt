@@ -21,5 +21,6 @@ data class IncomeCargo(
     val clientId: Long,
     val providerId: Long,
     val cargoTypeId: Long,
-    val tariffId: Long
+    val tariffId: Long,
+    val syncDate: Long
 )
