@@ -91,6 +91,12 @@ open class IncomeRepository(
         } else null
     }
 
+    fun getCargoByBarcode(barcode: String): Cargo? {
+        return runBlocking(Dispatchers.IO){
+            db.cargoDao().getCargoByBarcode(barcode)?.toDto()
+        }
+    }
+
 
     fun syncIncomeFromServerToLocal() {
         runBlocking {
