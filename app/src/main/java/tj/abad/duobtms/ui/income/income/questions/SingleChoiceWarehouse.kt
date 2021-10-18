@@ -1,11 +1,9 @@
-package tj.abad.duobtms.ui.income.survey.questions
+package tj.abad.duobtms.ui.income.income.questions
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -14,57 +12,31 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import tj.abad.duobtms.R
-import tj.abad.duobtms.data.remote.model.Provider
-import tj.abad.duobtms.ui.income.survey.Answer
-import tj.abad.duobtms.ui.income.survey.IncomeViewModel
+import timber.log.Timber
+import tj.abad.duobtms.data.remote.model.Warehouse
+import tj.abad.duobtms.ui.income.income.Answer
+import tj.abad.duobtms.ui.income.income.IncomeViewModel
 
 @Composable
-fun SingleChoiceProvider(
-    answer: Answer.ProviderAnswer?,
-    onAnswerSelected: (Provider) -> Unit,
+fun SingleChoiceWarehouse(
+    answer: Answer.WarehouseAnswer?,
+    onAnswerSelected: (Warehouse) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: IncomeViewModel
 ) {
-    val options by viewModel.providerList.observeAsState()
-    val focusMng = LocalFocusManager.current
+    val options by viewModel.warehouseList.observeAsState()
+    val warehouseId by viewModel.warehouseId.observeAsState()
     val selected = answer?.answer
 
     val (selectedOption, onOptionSelected) = remember(answer) { mutableStateOf(selected) }
-    val (searchTxt, onSearchTxtChanged) = remember { mutableStateOf("") }
-    val (searchedOptions, onOptionsSearched) = remember { mutableStateOf(options) }
+    if (warehouseId != 0L) {
+        val warehouse = options?.find { v -> v.id == warehouseId }
+        if (warehouse != null) onAnswerSelected(warehouse)
+    }
 
     Column(modifier = modifier) {
-        OutlinedTextField(
-            value = searchTxt,
-            onValueChange = {
-                onSearchTxtChanged(it)
-                onOptionsSearched(options?.filter { v -> v.code?.contains(it, true) ?: false })
-            },
-            leadingIcon = {
-                Icon(
-                    painter = painterResource(id = R.drawable.search_icon),
-                    contentDescription = "",
-                    tint = Color.Gray
-                )
-            },
-            placeholder = { Text(text = "Поиск") },
-            singleLine = true,
-            modifier = Modifier
-                .fillMaxWidth(),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = {
-                onOptionsSearched(options?.filter { v -> v.code?.contains(searchTxt, true) ?: false })
-                focusMng.clearFocus()
-            })
-
-        )
-        searchedOptions?.forEach { text ->
+        options?.forEach { text ->
             val onClickHandle = {
                 onOptionSelected(text)
                 val index = options!!.indexOf(text)
@@ -96,7 +68,8 @@ fun SingleChoiceProvider(
                         .fillMaxWidth()
                         .selectable(
                             selected = optionSelected,
-                            onClick = onClickHandle
+                            onClick = onClickHandle,
+                            enabled = warehouseId == 0L
                         )
                         .background(answerBackgroundColor)
                         .padding(vertical = 16.dp, horizontal = 16.dp),
@@ -104,7 +77,7 @@ fun SingleChoiceProvider(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = text.code ?: ""
+                        text = text.name
                     )
 
                     RadioButton(

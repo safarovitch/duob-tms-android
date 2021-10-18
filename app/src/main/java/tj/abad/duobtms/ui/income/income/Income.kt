@@ -1,6 +1,5 @@
-package tj.abad.duobtms.ui.income.survey
+package tj.abad.duobtms.ui.income.income
 
-import androidx.annotation.StringRes
 import tj.abad.duobtms.data.remote.model.*
 
 data class IncomeResult(

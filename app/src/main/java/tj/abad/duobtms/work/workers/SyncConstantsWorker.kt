@@ -19,6 +19,7 @@ class SyncConstantsWorker @AssistedInject constructor(
         try {
             constantRepository.syncConstants()
         } catch (e: Exception) {
+            e.printStackTrace()
             return Result.retry()
         }
         return Result.success()

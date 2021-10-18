@@ -1,11 +1,9 @@
-package tj.abad.duobtms.ui.income.survey.questions
+package tj.abad.duobtms.ui.income.income.questions
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -14,57 +12,27 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import tj.abad.duobtms.R
-import tj.abad.duobtms.data.remote.model.Client
-import tj.abad.duobtms.ui.income.survey.Answer
-import tj.abad.duobtms.ui.income.survey.IncomeViewModel
+import tj.abad.duobtms.data.remote.model.CustomsCode
+import tj.abad.duobtms.ui.income.income.Answer
+import tj.abad.duobtms.ui.income.income.IncomeViewModel
 
 @Composable
-fun SingleChoiceClient(
-    answer: Answer.ClientAnswer?,
-    onAnswerSelected: (Client) -> Unit,
+fun SingleChoiceCustomsCode(
+    answer: Answer.CustomsCodeAnswer?,
+    onAnswerSelected: (CustomsCode) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: IncomeViewModel
 ) {
-    val options by viewModel.clientList.observeAsState()
-    val focusMng = LocalFocusManager.current
+    val result by viewModel.result.observeAsState()
+    val options by viewModel.customsCodeList.observeAsState()
     val selected = answer?.answer
 
     val (selectedOption, onOptionSelected) = remember(answer) { mutableStateOf(selected) }
-    val (searchTxt, onSearchTxtChanged) = remember { mutableStateOf("") }
-    val (searchedOptions, onOptionsSearched) = remember { mutableStateOf(options) }
+    val (filteredOptions) = remember { mutableStateOf(options?.filter { v -> v.productId == (result?.get(5) as Answer.ProductAnswer).answer.id }) }
 
     Column(modifier = modifier) {
-        OutlinedTextField(
-            value = searchTxt,
-            onValueChange = {
-                onSearchTxtChanged(it)
-                onOptionsSearched(options?.filter { v -> v.code.contains(it, true) })
-            },
-            leadingIcon = {
-                Icon(
-                    painter = painterResource(id = R.drawable.search_icon),
-                    contentDescription = "",
-                    tint = Color.Gray
-                )
-            },
-            placeholder = { Text(text = "Поиск") },
-            singleLine = true,
-            modifier = Modifier
-                .fillMaxWidth(),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = {
-                onOptionsSearched(options?.filter { v -> v.code.contains(searchTxt, true) })
-                focusMng.clearFocus()
-            })
-
-        )
-        searchedOptions?.forEach { text ->
+        filteredOptions?.forEach { text ->
             val onClickHandle = {
                 onOptionSelected(text)
                 val index = options!!.indexOf(text)

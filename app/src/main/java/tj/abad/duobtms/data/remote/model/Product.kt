@@ -1,7 +1,6 @@
 package tj.abad.duobtms.data.remote.model
 
 import tj.abad.duobtms.data.local.model.ProductEntity
-import java.util.*
 
 class Product(
     val id: Long?,
