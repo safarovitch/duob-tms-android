@@ -1,8 +1,6 @@
-package tj.abad.duobtms.ui.income.survey
+package tj.abad.duobtms.ui.income.income
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.*
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -18,9 +16,10 @@ import javax.inject.Inject
 class IncomeViewModel @Inject constructor(
     private val incomeRepository: IncomeRepository,
     private val constantRepository: ConstantRepository,
-    dataStoreManager: DataStoreManager
-) : BaseViewModel(dataStoreManager) {
+    val dataStoreManager: DataStoreManager
+) : ViewModel() {
 
+    val warehouseId: LiveData<Long> = dataStoreManager.warehouseId.asLiveData()
     private val _uiState = MutableLiveData<SurveyState>()
     val uiState: LiveData<SurveyState>
         get() = _uiState

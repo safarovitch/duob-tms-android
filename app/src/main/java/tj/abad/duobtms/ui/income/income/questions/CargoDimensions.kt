@@ -1,4 +1,4 @@
-package tj.abad.duobtms.ui.income.survey.questions
+package tj.abad.duobtms.ui.income.income.questions
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -11,13 +11,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import tj.abad.duobtms.data.remote.model.CargoDimensionsModel
-import tj.abad.duobtms.ui.income.survey.Answer
+import tj.abad.duobtms.ui.income.income.Answer
 
 @Composable
 fun CargoDimensions(

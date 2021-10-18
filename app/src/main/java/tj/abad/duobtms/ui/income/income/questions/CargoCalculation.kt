@@ -1,39 +1,31 @@
-package tj.abad.duobtms.ui.income.survey.questions
+package tj.abad.duobtms.ui.income.income.questions
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ArrowDropUp
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.CornerRadius.Companion.Zero
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.geometry.Size.Companion.Zero
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
-import androidx.compose.ui.zIndex
-import kotlinx.coroutines.selects.select
 import tj.abad.duobtms.data.remote.model.CargoCalculationModel
-import tj.abad.duobtms.data.remote.model.CargoDimensionsModel
-import tj.abad.duobtms.ui.income.survey.Answer
-import tj.abad.duobtms.ui.income.survey.IncomeViewModel
+import tj.abad.duobtms.ui.income.income.Answer
+import tj.abad.duobtms.ui.income.income.IncomeViewModel
 import tj.abad.duobtms.ui.theme.primaryColor
 import tj.abad.duobtms.utils.getCargoCalculations
 
@@ -73,7 +65,7 @@ fun CargoCalculation(
         if (manualPriceEnabled != true) suggestions[0] else suggestions.filter { v -> v.first == "manualPrice" }[0]
     ) }
 
-    var textfieldSize by remember { mutableStateOf(Size.Zero) }
+    var textFieldSize by remember { mutableStateOf(Size.Zero) }
 
     val icon = if (expanded)
         Icons.Filled.ArrowDropUp
@@ -110,7 +102,7 @@ fun CargoCalculation(
                     .onFocusChanged { if (it.isFocused) expanded = !expanded }
                     .fillMaxWidth()
                     .focusRequester(focusRequester)
-                    .onGloballyPositioned { textfieldSize = it.size.toSize() },
+                    .onGloballyPositioned { textFieldSize = it.size.toSize() },
                 trailingIcon = {
                     IconButton(onClick = { focusRequester.requestFocus() }) {
                         Icon(icon, contentDescription = "")
@@ -124,7 +116,7 @@ fun CargoCalculation(
                     focusMng.clearFocus()
                 },
                 modifier = Modifier
-                    .width(with(LocalDensity.current) { textfieldSize.width.toDp() })
+                    .width(with(LocalDensity.current) { textFieldSize.width.toDp() })
             ) {
                 suggestions.toList().forEachIndexed { index, label ->
                     DropdownMenuItem(onClick = {
@@ -208,7 +200,7 @@ fun CargoCalculation(
                     Text(
                         buildAnnotatedString {
                             withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
-                                append(calculations?.priceOne.toString() + " $")
+                                append(calculations.priceOne.toString() + " $")
                             }
                         }
                     )
@@ -222,7 +214,7 @@ fun CargoCalculation(
                     Text(
                         buildAnnotatedString {
                             withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
-                                append(calculations?.priceOneVolume.toString() + " $")
+                                append(calculations.priceOneVolume.toString() + " $")
                             }
                         }
                     )
@@ -236,7 +228,7 @@ fun CargoCalculation(
                     Text(
                         buildAnnotatedString {
                             withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
-                                append(calculations?.totalWeight.toString() + " кг")
+                                append(calculations.totalWeight.toString() + " кг")
                             }
                         }
                     )
@@ -250,7 +242,7 @@ fun CargoCalculation(
                     Text(
                         buildAnnotatedString {
                             withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
-                                append(calculations?.totalVolume.toString() + " м³")
+                                append(calculations.totalVolume.toString() + " м³")
                             }
                         }
                     )
@@ -264,7 +256,7 @@ fun CargoCalculation(
                     Text(
                         buildAnnotatedString {
                             withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
-                                append(calculations?.totalPrice.toString() + " $")
+                                append(calculations.totalPrice.toString() + " $")
                             }
                         }
                     )

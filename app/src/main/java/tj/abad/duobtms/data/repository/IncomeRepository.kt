@@ -12,10 +12,10 @@ import tj.abad.duobtms.data.local.db.AppDatabase
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.remote.api.IncomeApi
 import tj.abad.duobtms.data.remote.model.*
-import tj.abad.duobtms.ui.income.survey.Answer
-import tj.abad.duobtms.ui.income.survey.IncomeResult
-import tj.abad.duobtms.ui.income.survey.Question
-import tj.abad.duobtms.ui.income.survey.Survey
+import tj.abad.duobtms.ui.income.income.Answer
+import tj.abad.duobtms.ui.income.income.IncomeResult
+import tj.abad.duobtms.ui.income.income.Question
+import tj.abad.duobtms.ui.income.income.Survey
 import tj.abad.duobtms.work.workers.SyncIncomeFromLocalToServerWorker
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -29,6 +29,15 @@ open class IncomeRepository(
     val context: Context
 ) {
 
+    val warehouse = runBlocking(Dispatchers.IO) {
+        val id = dataStoreManager.warehouseId.first()
+        if (id != 0L) {
+            db.warehouseDao().getWarehouseById(id)
+        } else {
+            null
+        }
+    }
+
     fun getAllIncomeCargo(): List<IncomeCargo> {
         val incomesCargos = mutableListOf<IncomeCargo>()
         runBlocking(Dispatchers.IO) {
@@ -37,7 +46,6 @@ open class IncomeRepository(
 
                 ic.clientDto = db.clientDao().getClient(ic.clientId)?.toDto()
                 ic.providerDto = db.providerDao().getProvider(ic.providerId)?.toDto()
-//                    ic.cargoDtos = it.cargo.map { v -> v.toDto() }
                 ic.cargoDtos = db.incomeCargoWithCargosDao()
                     .getIncomeCargoById(it.id!!).cargo.map { v -> v.toDto() }
                 Timber.d(ic.toString())
@@ -253,7 +261,7 @@ open class IncomeRepository(
     )
 
 
-    suspend fun getSurvey() = survey
+    fun getSurvey() = survey
 
     fun getIncomeResult(answers: List<Answer<*>>): IncomeResult {
 

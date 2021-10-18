@@ -11,7 +11,7 @@ import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
 import tj.abad.duobtms.ui.income.cargo.CargoPage
 import tj.abad.duobtms.ui.income.list.IncomeListPage
-import tj.abad.duobtms.ui.income.survey.IncomePage
+import tj.abad.duobtms.ui.income.income.IncomePage
 import tj.abad.duobtms.ui.model.MainDestinations
 import tj.abad.duobtms.ui.road.RoadListPage
 import tj.abad.duobtms.ui.road.loading.RoadLoadingPage

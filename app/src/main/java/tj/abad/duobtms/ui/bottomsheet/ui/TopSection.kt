@@ -13,7 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import tj.abad.duobtms.device.DeviceModel
-import tj.abad.duobtms.ui.income.survey.QuestionTitle
+import tj.abad.duobtms.ui.income.income.QuestionTitle
 
 @Composable
 fun TopSection(onSelectDevice: (DeviceModel) -> Unit, btList: List<DeviceModel>) {

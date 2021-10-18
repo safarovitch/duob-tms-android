@@ -1,4 +1,4 @@
-package tj.abad.duobtms.ui.income.survey
+package tj.abad.duobtms.ui.income.income
 
 import android.widget.Toast
 import androidx.compose.animation.core.animateFloatAsState
@@ -38,7 +38,6 @@ import com.google.zxing.BarcodeFormat
 
 import android.graphics.Color
 import androidx.compose.foundation.Image
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 
 import com.google.zxing.MultiFormatWriter

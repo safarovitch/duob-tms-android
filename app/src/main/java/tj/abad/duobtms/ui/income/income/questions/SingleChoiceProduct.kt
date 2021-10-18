@@ -1,9 +1,11 @@
-package tj.abad.duobtms.ui.income.survey.questions
+package tj.abad.duobtms.ui.income.income.questions
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -12,29 +14,57 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import tj.abad.duobtms.data.remote.model.Tariff
-import tj.abad.duobtms.ui.income.survey.Answer
-import tj.abad.duobtms.ui.income.survey.IncomeViewModel
+import tj.abad.duobtms.R
+import tj.abad.duobtms.data.remote.model.Product
+import tj.abad.duobtms.ui.income.income.Answer
+import tj.abad.duobtms.ui.income.income.IncomeViewModel
 
 @Composable
-fun SingleChoiceTariff(
-    answer: Answer.TariffAnswer?,
-    onAnswerSelected: (Tariff) -> Unit,
+fun SingleChoiceProduct(
+    answer: Answer.ProductAnswer?,
+    onAnswerSelected: (Product) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: IncomeViewModel
 ) {
-    val result by viewModel.result.observeAsState()
-    val options by viewModel.tariffList.observeAsState()
+    val options by viewModel.productList.observeAsState()
+    val focusMng = LocalFocusManager.current
     val selected = answer?.answer
 
     val (selectedOption, onOptionSelected) = remember(answer) { mutableStateOf(selected) }
-    val (filteredOptions) = remember { mutableStateOf(options?.filter { v ->
-        v.cargoTypeId == (result?.get(3) as Answer.CargoTypeAnswer).answer.id &&
-        v.warehouseId == (result?.get(0) as Answer.WarehouseAnswer).answer.id }) }
+    val (searchTxt, onSearchTxtChanged) = remember { mutableStateOf("") }
+    val (searchedOptions, onOptionsSearched) = remember { mutableStateOf(options) }
 
     Column(modifier = modifier) {
-        filteredOptions?.forEach { text ->
+        OutlinedTextField(
+            value = searchTxt,
+            onValueChange = {
+                onSearchTxtChanged(it)
+                onOptionsSearched(options?.filter { v -> v.name.contains(it, true) })
+            },
+            leadingIcon = {
+                Icon(
+                    painter = painterResource(id = R.drawable.search_icon),
+                    contentDescription = "",
+                    tint = Color.Gray
+                )
+            },
+            placeholder = { Text(text = "Поиск") },
+            singleLine = true,
+            modifier = Modifier
+                .fillMaxWidth(),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = {
+                onOptionsSearched(options?.filter { v -> v.name.contains(searchTxt, true) })
+                focusMng.clearFocus()
+            })
+
+        )
+        searchedOptions?.forEach { text ->
             val onClickHandle = {
                 onOptionSelected(text)
                 val index = options!!.indexOf(text)

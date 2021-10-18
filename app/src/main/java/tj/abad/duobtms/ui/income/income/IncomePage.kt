@@ -1,9 +1,8 @@
-package tj.abad.duobtms.ui.income.survey
+package tj.abad.duobtms.ui.income.income
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.hilt.navigation.compose.hiltViewModel
-import timber.log.Timber
 
 @Composable
 fun IncomePage(
