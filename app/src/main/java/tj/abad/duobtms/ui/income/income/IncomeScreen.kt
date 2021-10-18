@@ -175,7 +175,16 @@ fun IncomeResultScreen(
                                 if (btPrinterViewModel.binder.isConnected) {
                                     incomeCargoList?.forEach { v ->
                                         v.cargoDtos.forEach {
-                                            btPrinterViewModel.printBarcode(context, it.barcode)
+                                            btPrinterViewModel.printBarcode(
+                                                context = context,
+                                                cargo = it,
+                                                length = v.lengthCargo,
+                                                width = v.widthCargo,
+                                                height = v.heightCargo,
+                                                weight = v.weightCargo,
+                                                cargoType = v.cargoTypeDto!!.name,
+                                                client = v.clientDto!!.code
+                                            )
                                         }
                                     }
 

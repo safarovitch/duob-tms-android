@@ -10,8 +10,12 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Print
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
@@ -22,7 +26,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import com.android.decode.ReadListener
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.MultiFormatWriter
 import tj.abad.duobtms.R
@@ -40,10 +43,14 @@ fun CargoPage(
     btPrinterViewModel: BtPrinterViewModel,
     onBackPressed: () -> Unit,
     scaffoldState: ScaffoldState = rememberScaffoldState(),
-    openSheet: () -> Unit) {
+    openSheet: () -> Unit
+) {
     val context = LocalContext.current
     val incomeCargo by remember {
         mutableStateOf(listViewModel.getIncomeCargoByBarcode(barcode))
+    }
+    val cargo by remember {
+        mutableStateOf(listViewModel.getCargoByBarcode(barcode))
     }
     val writer = MultiFormatWriter()
 
@@ -68,10 +75,23 @@ fun CargoPage(
                         actions = {
                             PrintAction {
                                 if (btPrinterViewModel.binder.isConnected) {
-                                    btPrinterViewModel.printBarcode(context, barcode)
+                                    btPrinterViewModel.printBarcode(
+                                        context = context,
+                                        cargo = cargo!!,
+                                        length = incomeCargo!!.lengthCargo,
+                                        width = incomeCargo!!.widthCargo,
+                                        height = incomeCargo!!.heightCargo,
+                                        weight = incomeCargo!!.totalWeight,
+                                        client = incomeCargo!!.clientDto!!.code,
+                                        cargoType = incomeCargo!!.cargoTypeDto!!.name
+                                    )
                                 } else {
                                     openSheet()
-                                    Toast.makeText(context,"Принтер не соединен!", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(
+                                        context,
+                                        "Принтер не соединен!",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
                                 }
                             }
                         }
@@ -107,8 +127,32 @@ fun CargoPage(
                                             horizontalArrangement = Arrangement.Center
                                         ) {
                                             Text(
-                                                text = "Сборный груз",
+                                                text = "Сборный груз 1/${incomeCargo!!.qtyInGroup}",
                                                 style = MaterialTheme.typography.h6,
+                                                modifier = Modifier
+                                                    .padding(vertical = 4.dp, horizontal = 8.dp)
+                                            )
+                                        }
+                                    }
+
+                                    if (cargo != null) {
+                                        val backgroundColor = if (MaterialTheme.colors.isLight) {
+                                            MaterialTheme.colors.onSurface.copy(alpha = 0.04f)
+                                        } else {
+                                            MaterialTheme.colors.onSurface.copy(alpha = 0.06f)
+                                        }
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .background(
+                                                    color = backgroundColor,
+                                                    shape = MaterialTheme.shapes.small
+                                                ),
+                                            horizontalArrangement = Arrangement.Center
+                                        ) {
+                                            Text(
+                                                text = "Статус: ${cargo!!.status.description}",
+                                                style = MaterialTheme.typography.subtitle2,
                                                 modifier = Modifier
                                                     .padding(vertical = 4.dp, horizontal = 8.dp)
                                             )
@@ -151,7 +195,23 @@ fun CargoPage(
                                         Text(
                                             buildAnnotatedString {
                                                 withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
-                                                    append(incomeCargo?.cargoTypeDto?.name ?: "name")
+                                                    append(
+                                                        incomeCargo?.cargoTypeDto?.name ?: "name"
+                                                    )
+                                                }
+                                            }
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.height(16.dp))
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(text = "Д/Ш/В: ")
+                                        Text(
+                                            buildAnnotatedString {
+                                                withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
+                                                    append("${incomeCargo?.lengthCargo} / ${incomeCargo?.widthCargo} / ${incomeCargo?.heightCargo} м")
                                                 }
                                             }
                                         )
@@ -215,8 +275,10 @@ fun CargoPage(
                                             }
                                         )
                                     }
-                                    val bm = writer.encode(barcode, BarcodeFormat.CODE_128, 512, 128)
-                                    val imageBitmap = Bitmap.createBitmap(512, 128, Bitmap.Config.ARGB_8888)
+                                    val bm =
+                                        writer.encode(barcode, BarcodeFormat.CODE_128, 512, 128)
+                                    val imageBitmap =
+                                        Bitmap.createBitmap(512, 128, Bitmap.Config.ARGB_8888)
 
                                     for (i in 0 until 512) { //width
                                         for (j in 0 until 128) { //height
@@ -240,28 +302,6 @@ fun CargoPage(
                             }
                         }
                     }
-//                Column {
-//                    Text(text = barcode)
-//                    Spacer(modifier = Modifier.height(16.dp))
-//                    Button(onClick = openSheet ) {
-//                        Text(text = "openSheet")
-//                    }
-//                    Spacer(modifier = Modifier.height(16.dp))
-//                    Button(onClick = {
-//                        if (btPrinterViewModel.binder.isConnected) {
-//                            btPrinterViewModel.printBarcode(context, text1.dropLast(2))
-//                        } else {
-//                            openSheet()
-//                            Toast.makeText(context,"Принтер не соединен!", Toast.LENGTH_SHORT).show()
-//                        }
-//
-//                    }) {
-//                        Text(text = "Print")
-//                    }
-//
-//
-//                }
-
                 }
             )
         }

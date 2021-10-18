@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import com.android.decode.BarcodeManager
 import com.android.decode.ReadListener
 import dagger.hilt.android.lifecycle.HiltViewModel
+import tj.abad.duobtms.data.remote.model.Cargo
 import tj.abad.duobtms.data.remote.model.IncomeCargo
 import tj.abad.duobtms.data.repository.IncomeRepository
 import javax.inject.Inject
@@ -45,5 +46,9 @@ class IncomeListViewModel @Inject constructor(
 
     fun getIncomeCargoByBarcode(barcode: String): IncomeCargo? {
         return incomeRepository.getCargoInformationByBarcode(barcode)
+    }
+
+    fun getCargoByBarcode(barcode: String): Cargo? {
+        return incomeRepository.getCargoByBarcode(barcode)
     }
 }

@@ -99,6 +99,6 @@ enum class CargoStatus(val value: String, val description: String) {
     FORMALIZED("formalized", "Груз оформлен"),
     ONROAD("onroad", "Груз в пути"),
     ARRIVED("arrived", "Груз прибыл в конечном складе"),
-    ISSUED("issued", "Груз выдано клиентом");
+    ISSUED("issued", "Груз выдан клиенту");
 }
 

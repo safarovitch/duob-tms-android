@@ -2,17 +2,13 @@ package tj.abad.duobtms.ui.bottomsheet
 
 import android.content.Context
 import android.widget.Toast
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import com.android.decode.ReadListener
 import dagger.hilt.android.lifecycle.HiltViewModel
-import net.posprinter.posprinterface.ProcessData
 import net.posprinter.posprinterface.TaskCallback
 import net.posprinter.utils.DataForSendToPrinterTSC
 import timber.log.Timber
+import tj.abad.duobtms.data.remote.model.Cargo
 import tj.abad.duobtms.device.PrinterBtBinder
-import java.util.ArrayList
 import javax.inject.Inject
 
 @HiltViewModel
@@ -36,33 +32,97 @@ class BtPrinterViewModel @Inject constructor(val binder: PrinterBtBinder) : View
 
     }
 
-    fun printBarcode(context: Context, barcode: String) {
+    fun printBarcode(
+        context: Context,
+        cargo: Cargo,
+        client: String,
+        length: Double,
+        width: Double,
+        height: Double,
+        weight: Double,
+        cargoType: String
+    ) {
         binder.myBinder.WriteSendData(
             object : TaskCallback {
                 override fun OnSucceed() {
-            Toast.makeText(
-                context,
-                "Успешно отправлено",
-                Toast.LENGTH_SHORT
-            ).show()
+                    Toast.makeText(
+                        context,
+                        "Успешно отправлено",
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
 
                 override fun OnFailed() {
-            Toast.makeText(
-                context,
-                "Ошибка отправки",
-                Toast.LENGTH_SHORT
-            ).show()
+                    Toast.makeText(
+                        context,
+                        "Ошибка отправки",
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
         ) {
-            Timber.d(barcode)
             val list: MutableList<ByteArray> = mutableListOf()
-            list.add(DataForSendToPrinterTSC.sizeBymm(50.0, 30.0))
+            list.add(DataForSendToPrinterTSC.sizeBymm(50.0, 60.0))
             list.add(DataForSendToPrinterTSC.gapBymm(2.0, 0.0))
             list.add(DataForSendToPrinterTSC.cls())
             list.add(DataForSendToPrinterTSC.direction(0))
-            list.add(DataForSendToPrinterTSC.barCode(10, 15, "128", 128, 1, 0, 2, 2, barcode))
+            list.add(DataForSendToPrinterTSC.barCode(10, 15, "128", 128, 1, 0, 2, 2, cargo.barcode))
+            list.add(
+                DataForSendToPrinterTSC.text(
+                    10,
+                    180,
+                    "TSS24.BF2",
+                    0,
+                    1,
+                    1,
+                    "Владелец: $client"
+                )
+            )
+            list.add(
+                DataForSendToPrinterTSC.text(
+                    10,
+                    210,
+                    "TSS24.BF2",
+                    0,
+                    1,
+                    1,
+                    "Д/Ш/В: $length / $width / $height"
+                )
+            )
+
+            list.add(
+                DataForSendToPrinterTSC.text(
+                    10,
+                    240,
+                    "TSS24.BF2",
+                    0,
+                    1,
+                    1,
+                    "Вес: $weight кг"
+                )
+            )
+            list.add(
+                DataForSendToPrinterTSC.text(
+                    10,
+                    270,
+                    "TSS24.BF2",
+                    0,
+                    1,
+                    1,
+                    "Груз: $cargoType"
+                )
+            )
+            list.add(
+                DataForSendToPrinterTSC.text(
+                    10,
+                    300,
+                    "TSS24.BF2",
+                    0,
+                    1,
+                    1,
+                    "Дата: ${cargo.arrivalDate}"
+                )
+            )
             list.add(DataForSendToPrinterTSC.print(1))
 //            list.add(DataForSendToPrinterTSC.sound(5, 400))
             list
