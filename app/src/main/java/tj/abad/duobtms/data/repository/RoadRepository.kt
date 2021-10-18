@@ -22,14 +22,27 @@ open class RoadRepository(
     private val context: Context
 ) {
 
-    fun loadCargoIntoRoad(roadId: Long, cargoBarcode: String) {
+    fun loadCargoIntoRoadOrWarehouse(
+        roadId: Long? = null,
+        warehouseId: Long? = null,
+        cargoBarcode: String,
+    ) {
         runBlocking(Dispatchers.IO) {
             val cargo = db.incomeCargoWithCargosDao().getCargoEntityByBarcode(cargoBarcode)!!
             val userName = runBlocking { dataStoreManager.userName }
-            cargo.description += "Пользователь - ${userName.first()}, " + if (cargo.roadId != null) "Рейс - №${cargo.roadId};" else "Склад - ${db.warehouseDao().getWarehouseById(cargo.warehouseId ?: 1L).name}; \n"
-            cargo.warehouseId = null
+            cargo.description += "Пользователь - ${userName.first()}, " + if (cargo.roadId != null) "Рейс - №${cargo.roadId};" else "Склад - ${
+                db.warehouseDao().getWarehouseById(cargo.warehouseId ?: 1L).name
+            }; \n"
+
+            val warehouse =
+                if (warehouseId != null) db.warehouseDao().getWarehouseById(warehouseId) else null
+            cargo.warehouseId = warehouseId
             cargo.roadId = roadId
-            cargo.status = CargoStatus.ONROAD
+            if (warehouse != null && warehouse.destination) {
+                cargo.status = CargoStatus.ARRIVED
+            } else {
+                cargo.status = CargoStatus.ONROAD
+            }
             db.cargoDao().insert(cargo)
 
             val constraint = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)

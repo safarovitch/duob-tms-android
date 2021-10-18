@@ -45,6 +45,6 @@ class RoadLoadingViewModel @Inject constructor(
     }
 
     fun loadCargoIntoRoad(barcode: String, roadId: Long) {
-        roadRepository.loadCargoIntoRoad(roadId, barcode)
+        roadRepository.loadCargoIntoRoadOrWarehouse(roadId = roadId, cargoBarcode = barcode)
     }
 }

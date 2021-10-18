@@ -12,14 +12,15 @@ import java.util.*
 data class WarehouseEntity(
     @PrimaryKey
     val id: Long? = null,
-    val name: String
+    val name: String,
+    val destination: Boolean
 ) {
     companion object {
         const val TABLE_NAME = "warehouses"
     }
 
     fun toDto(): Warehouse {
-        return Warehouse(id, name)
+        return Warehouse(id, name, destination)
     }
 
 }
