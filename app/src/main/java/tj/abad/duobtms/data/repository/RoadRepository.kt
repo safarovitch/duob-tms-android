@@ -40,8 +40,9 @@ open class RoadRepository(
             cargo.roadId = roadId
             if (warehouse != null && warehouse.destination) {
                 cargo.status = CargoStatus.ARRIVED
+            } else {
+                cargo.status = CargoStatus.ONROAD
             }
-            cargo.status = CargoStatus.ONROAD
             db.cargoDao().insert(cargo)
 
             val constraint = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
