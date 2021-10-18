@@ -182,8 +182,8 @@ fun IncomeResultScreen(
                                                 width = v.widthCargo,
                                                 height = v.heightCargo,
                                                 weight = v.weightCargo,
-                                                cargoType = v.cargoTypeDto!!.name,
-                                                client = v.clientDto!!.code
+                                                cargoType = (result.incomeResult.result[3] as Answer.CargoTypeAnswer).answer.name,
+                                                client = (result.incomeResult.result[1] as Answer.ClientAnswer).answer.code
                                             )
                                         }
                                     }
