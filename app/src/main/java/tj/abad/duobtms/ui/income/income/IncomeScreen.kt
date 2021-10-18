@@ -216,6 +216,7 @@ private fun IncomeResultInfo(
     modifier: Modifier = Modifier,
     list: List<IncomeCargo>?
 ) {
+    val calc = (result.incomeResult.result[8] as Answer.Calculations).answer
     val client by remember {
         mutableStateOf((result.incomeResult.result[1] as Answer.ClientAnswer).answer.code)
     }
@@ -227,13 +228,16 @@ private fun IncomeResultInfo(
         mutableStateOf((result.incomeResult.result[3] as Answer.CargoTypeAnswer).answer.name)
     }
     val volume by remember {
-        mutableStateOf((result.incomeResult.result[8] as Answer.Calculations).answer.totalVolume)
+        mutableStateOf(calc.totalVolume)
     }
     val weight by remember {
-        mutableStateOf((result.incomeResult.result[8] as Answer.Calculations).answer.totalWeight)
+        mutableStateOf(calc.totalWeight)
     }
     val totalPrice by remember {
-        mutableStateOf((result.incomeResult.result[8] as Answer.Calculations).answer.totalPrice)
+        mutableStateOf(calc.totalPrice)
+    }
+    val dimensions by remember {
+        mutableStateOf((result.incomeResult.result[7] as Answer.Dimensions).answer)
     }
     val writer = MultiFormatWriter()
 
@@ -288,6 +292,20 @@ private fun IncomeResultInfo(
                             buildAnnotatedString {
                                 withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
                                     append(cargoType)
+                                }
+                            }
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(text = "Д/Ш/В: ")
+                        Text(
+                            buildAnnotatedString {
+                                withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
+                                    append("${dimensions.cLength} / ${dimensions.cWidth} / ${dimensions.cHeight} м")
                                 }
                             }
                         )
