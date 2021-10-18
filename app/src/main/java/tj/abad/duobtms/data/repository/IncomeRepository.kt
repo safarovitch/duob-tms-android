@@ -29,15 +29,6 @@ open class IncomeRepository(
     val context: Context
 ) {
 
-    val warehouse = runBlocking(Dispatchers.IO) {
-        val id = dataStoreManager.warehouseId.first()
-        if (id != 0L) {
-            db.warehouseDao().getWarehouseById(id)
-        } else {
-            null
-        }
-    }
-
     fun getAllIncomeCargo(): List<IncomeCargo> {
         val incomesCargos = mutableListOf<IncomeCargo>()
         runBlocking(Dispatchers.IO) {
