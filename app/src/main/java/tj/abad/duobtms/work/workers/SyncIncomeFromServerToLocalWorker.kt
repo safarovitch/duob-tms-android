@@ -19,6 +19,7 @@ class SyncIncomeFromServerToLocalWorker @AssistedInject constructor(
         try {
             incomeRepository.syncIncomeFromServerToLocal()
         } catch (e: Exception) {
+            e.printStackTrace()
             return Result.retry()
         }
         return Result.success()

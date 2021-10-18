@@ -1,4 +1,4 @@
-package tj.abad.duobtms.ui.income.survey.questions
+package tj.abad.duobtms.ui.income.income.questions
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -14,8 +14,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import tj.abad.duobtms.data.remote.model.CargoType
-import tj.abad.duobtms.ui.income.survey.Answer
-import tj.abad.duobtms.ui.income.survey.IncomeViewModel
+import tj.abad.duobtms.ui.income.income.Answer
+import tj.abad.duobtms.ui.income.income.IncomeViewModel
 
 @Composable
 fun SingleChoiceCargoType(

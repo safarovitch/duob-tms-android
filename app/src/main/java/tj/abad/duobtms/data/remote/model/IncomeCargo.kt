@@ -1,12 +1,8 @@
 package tj.abad.duobtms.data.remote.model
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import tj.abad.duobtms.data.local.model.CargoEntity
 import tj.abad.duobtms.data.local.model.IncomeCargoEntity
-import java.time.LocalDate
 import java.time.LocalDateTime
-import java.util.*
 
 data class IncomeCargo(
     var id: String?,
@@ -62,8 +58,12 @@ data class IncomeCargo(
             tariffId = tariffId,
             warehouseId = warehouseId,
             customCodeId = customCodeId,
-            createdDate = if (createdDate == null) LocalDateTime.now() else LocalDateTime.parse(createdDate),
-            updatedDate = if (updatedDate == null) LocalDateTime.now() else  LocalDateTime.parse(updatedDate)
+            createdDate = if (createdDate == null) LocalDateTime.now() else LocalDateTime.parse(
+                createdDate
+            ),
+            updatedDate = if (updatedDate == null) LocalDateTime.now() else LocalDateTime.parse(
+                updatedDate
+            )
         )
     }
 }

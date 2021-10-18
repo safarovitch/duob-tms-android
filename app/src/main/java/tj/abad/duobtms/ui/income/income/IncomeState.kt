@@ -1,4 +1,4 @@
-package tj.abad.duobtms.ui.income.survey
+package tj.abad.duobtms.ui.income.income
 
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
