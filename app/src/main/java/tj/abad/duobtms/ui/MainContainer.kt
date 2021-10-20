@@ -66,7 +66,10 @@ fun MainContainer(viewModel: BaseViewModel, btList: List<DeviceModel>, setBlueto
                             currentRoute = currentRoute,
                             navigateToHome = { navController.navigate(MainDestinations.HOME_ROUTE) },
                             navigateToLoadingIntoRoad = {
-                                navController.navigate(MainDestinations.ROAD_ROUTE)
+                                navController.navigate(MainDestinations.ROAD_ROUTE + "/false")
+                            },
+                            navigateToIncomeFromRoad = {
+                                navController.navigate(MainDestinations.ROAD_ROUTE + "/true")
                             },
                             closeDrawer = { coroutineScope.launch { bScaffoldState.drawerState.close() } },
                             logoutUser = { viewModel.logOutUser() },

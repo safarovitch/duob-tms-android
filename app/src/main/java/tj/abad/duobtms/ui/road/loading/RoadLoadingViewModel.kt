@@ -36,8 +36,8 @@ class RoadLoadingViewModel @Inject constructor(
         }
     }
 
-    fun getAllRoadCargos(roadId: Long) {
-        roadCargos.postValue(roadRepository.getAllCargosByRoadId(roadId))
+    fun getAllRoadCargos(roadId: Long): List<IncomeCargo> {
+        return roadRepository.getAllCargosByRoadId(roadId)
     }
 
     fun getIncomeCargoByBarcode(barcode: String): IncomeCargo? {

@@ -1,51 +1,38 @@
 package tj.abad.duobtms.ui.road
 
-import android.graphics.Bitmap
-import android.graphics.Color
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.PlusOne
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.google.zxing.BarcodeFormat
-import com.google.zxing.MultiFormatWriter
 import tj.abad.duobtms.R
 import tj.abad.duobtms.data.remote.model.Road
 import tj.abad.duobtms.ui.InsetAwareTopAppBar
-import tj.abad.duobtms.ui.income.list.IncomeCargoCard
-import tj.abad.duobtms.ui.income.list.IncomeListViewModel
 import tj.abad.duobtms.utils.supportWideScreen
 
 @Composable
 fun RoadListPage(
     navigateToLoadingCargo: (Long) -> Unit,
+    navigateToIncomeCargo: (Long) -> Unit,
     listViewModel: RoadListViewModel,
     onBackPressed: () -> Unit,
+    isIncome: Boolean,
     scaffoldState: ScaffoldState = rememberScaffoldState()
 ) {
 
     val roadList by listViewModel.roadList.observeAsState()
-    val focusMng = LocalFocusManager.current
 
     LaunchedEffect(Unit) {
         listViewModel.getAllRoads()
@@ -105,8 +92,12 @@ fun RoadListPage(
                         .padding(12.dp)
                 ) {
                     items(filteredList!!) { road ->
-                        RoadCard(road = road){
-                            navigateToLoadingCargo(it)
+                        RoadCard(road = road) {
+                            if (isIncome) {
+                                navigateToIncomeCargo(it)
+                            } else {
+                                navigateToLoadingCargo(it)
+                            }
                         }
                     }
                 }

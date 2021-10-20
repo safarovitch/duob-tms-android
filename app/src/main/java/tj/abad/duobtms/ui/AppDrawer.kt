@@ -15,28 +15,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.VerticalAlignmentLine
-import androidx.compose.ui.res.imageResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import com.skydoves.landscapist.glide.GlideImage
 import tj.abad.duobtms.R
 import tj.abad.duobtms.ui.model.BASE_URL
 import tj.abad.duobtms.ui.model.MainDestinations
-import tj.abad.duobtms.ui.theme.DuobTMSTheme
 
 @Composable
 fun AppDrawer(
     currentRoute: String,
     navigateToHome: () -> Unit,
     navigateToLoadingIntoRoad: () -> Unit,
+    navigateToIncomeFromRoad: () -> Unit,
     closeDrawer: () -> Unit,
     logoutUser: () -> Unit,
     syncApp: () -> Unit,
@@ -59,9 +53,19 @@ fun AppDrawer(
         DrawerButton(
             icon = Icons.Filled.ListAlt,
             label = stringResource(id = R.string.road_loading_create),
-            isSelected = currentRoute == MainDestinations.ROAD_ROUTE,
+            isSelected = currentRoute == (MainDestinations.ROAD_ROUTE + "/false"),
             action = {
                 navigateToLoadingIntoRoad()
+                closeDrawer()
+            }
+        )
+
+        DrawerButton(
+            icon = Icons.Filled.ListAlt,
+            label = stringResource(id = R.string.income_from_road),
+            isSelected = currentRoute == (MainDestinations.ROAD_ROUTE + "/true"),
+            action = {
+                navigateToIncomeFromRoad()
                 closeDrawer()
             }
         )
@@ -90,9 +94,11 @@ fun AppDrawer(
 
 @Composable
 private fun UserAvatar(name: String, url: String) {
-    Box(modifier = Modifier
-        .background(color = MaterialTheme.colors.primary.copy(alpha = 0.8f))
-        .padding(top = 24.dp)) {
+    Box(
+        modifier = Modifier
+            .background(color = MaterialTheme.colors.primary.copy(alpha = 0.8f))
+            .padding(top = 24.dp)
+    ) {
 
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -105,7 +111,7 @@ private fun UserAvatar(name: String, url: String) {
                 elevation = 2.dp
             ) {
 
-                GlideImage(imageModel = BASE_URL+"employees/image/" + url,
+                GlideImage(imageModel = BASE_URL + "employees/image/" + url,
                     success = {
                         Image(
                             bitmap = it.drawable!!.toBitmap().asImageBitmap(),
