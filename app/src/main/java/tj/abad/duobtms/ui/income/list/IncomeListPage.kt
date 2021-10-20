@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color.Companion.White
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -89,10 +90,11 @@ fun IncomeListPage(
 
             },
             floatingActionButton = {
-                FloatingActionButton(onClick = addNewIncome) {
+                FloatingActionButton(onClick = addNewIncome, backgroundColor = MaterialTheme.colors.primary) {
                     Icon(
                         imageVector = Icons.Filled.Add,
-                        contentDescription = stringResource(id = R.string.add_income)
+                        contentDescription = stringResource(id = R.string.add_income),
+                        tint = White
                     )
                 }
             }
