@@ -14,6 +14,7 @@ import tj.abad.duobtms.data.remote.model.CargoStatus
 import tj.abad.duobtms.data.remote.model.IncomeCargo
 import tj.abad.duobtms.data.remote.model.Road
 import tj.abad.duobtms.work.workers.SyncCargoWorker
+import java.time.LocalDateTime
 
 open class RoadRepository(
     private val api: RoadApi,
@@ -40,6 +41,7 @@ open class RoadRepository(
             cargo.roadId = roadId
             if (warehouse != null && warehouse.destination) {
                 cargo.status = CargoStatus.ARRIVED
+                cargo.arrivalDate = LocalDateTime.now()
             } else {
                 cargo.status = CargoStatus.ONROAD
             }

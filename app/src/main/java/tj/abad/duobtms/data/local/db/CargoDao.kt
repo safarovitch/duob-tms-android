@@ -15,8 +15,8 @@ interface CargoDao {
     @Query("SELECT * FROM ${CargoEntity.TABLE_NAME}")
     fun getAll(): Flow<List<CargoEntity>>
 
-    @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} c WHERE c.id=:id ORDER BY c.incomeCargoId DESC")
-    fun getCargo(id: Long): Flow<CargoEntity?>
+    @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} c WHERE c.id = :id")
+    fun getCargo(id: String): CargoEntity
 
     @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} c WHERE c.barcode=:barcode ORDER BY c.incomeCargoId DESC")
     fun getCargoByBarcode(barcode: String): CargoEntity?

@@ -23,8 +23,8 @@ data class CargoEntity(
     var warehouseId: Long? = null,
     var description: String = "",
     var status: CargoStatus,
-    val arrivalDate: LocalDateTime? = null,
-    val dateOfIssue: LocalDateTime? = null
+    var arrivalDate: LocalDateTime? = null,
+    var dateOfIssue: LocalDateTime? = null
 ) {
     companion object {
         const val TABLE_NAME = "cargos"
