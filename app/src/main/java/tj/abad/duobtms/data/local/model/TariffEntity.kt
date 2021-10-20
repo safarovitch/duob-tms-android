@@ -41,12 +41,3 @@ data class TariffEntity(
         )
     }
 }
-
-data class UserWithPlaylists(
-    @Embedded val cc: CustomsCodeEntity,
-    @Relation(
-        parentColumn = "userId",
-        entityColumn = "userCreatorId"
-    )
-    val playlists: List<TariffEntity>
-)

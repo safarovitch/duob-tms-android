@@ -52,6 +52,9 @@ object AppModule {
     fun provideCargoDao(appDatabase: AppDatabase): CargoDao = appDatabase.cargoDao()
 
     @[Provides Singleton]
+    fun provideApplicationDao(appDatabase: AppDatabase): ApplicationDao = appDatabase.applicationDao()
+
+    @[Provides Singleton]
     fun provideIncomeCargoWithCargosDao(appDatabase: AppDatabase): IncomeCargoWithCargosDao = appDatabase.incomeCargoWithCargosDao()
 
     @Provides

@@ -19,10 +19,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 import timber.log.Timber
 import tj.abad.duobtms.BuildConfig
 import tj.abad.duobtms.data.local.store.DataStoreManager
-import tj.abad.duobtms.data.remote.api.IncomeApi
-import tj.abad.duobtms.data.remote.api.LoginApi
-import tj.abad.duobtms.data.remote.api.ConstantApi
-import tj.abad.duobtms.data.remote.api.RoadApi
+import tj.abad.duobtms.data.remote.api.*
 import tj.abad.duobtms.ui.model.BASE_URL
 import javax.inject.Singleton
 
@@ -87,6 +84,11 @@ object NetworkModule {
     @Singleton
     fun provideRoadApi(retrofit: Retrofit.Builder): RoadApi =
         retrofit.build().create(RoadApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideApplicationApi(retrofit: Retrofit.Builder): ApplicationApi =
+        retrofit.build().create(ApplicationApi::class.java)
 
     @Provides
     @Singleton

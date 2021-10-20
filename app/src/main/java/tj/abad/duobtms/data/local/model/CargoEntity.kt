@@ -21,6 +21,7 @@ data class CargoEntity(
     val incomeCargoId: String,
     var roadId: Long? = null,
     var warehouseId: Long? = null,
+    var applicationId: String? = null,
     var description: String = "",
     var status: CargoStatus,
     var arrivalDate: LocalDateTime? = null,

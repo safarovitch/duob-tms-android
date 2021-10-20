@@ -7,6 +7,7 @@ object MainDestinations {
     const val ROAD_ROUTE = "roads"
     const val LOAD_CARGO_INTO_ROAD = "loading_cargos"
     const val INCOME_CARGO_FROM_ROAD = "incoming_cargos"
+    const val APPLICATIONS = "applications"
     const val LOGOUT = "logout"
     const val SYNC = "sync"
 }

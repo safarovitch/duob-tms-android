@@ -1,18 +1,24 @@
 package tj.abad.duobtms
 
-import androidx.compose.material.*
-import androidx.compose.runtime.*
+import androidx.compose.material.BottomSheetScaffoldState
+import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.material.rememberBottomSheetScaffoldState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.*
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navArgument
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
 import tj.abad.duobtms.ui.income.cargo.CargoPage
-import tj.abad.duobtms.ui.income.list.IncomeListPage
 import tj.abad.duobtms.ui.income.income.IncomePage
+import tj.abad.duobtms.ui.income.list.IncomeListPage
 import tj.abad.duobtms.ui.model.MainDestinations
+import tj.abad.duobtms.ui.outcome.ApplicationListPage
 import tj.abad.duobtms.ui.road.RoadListPage
 import tj.abad.duobtms.ui.road.income.IncomeFromRoadPage
 import tj.abad.duobtms.ui.road.loading.RoadLoadingPage
@@ -51,6 +57,15 @@ fun NavGraph(
                 viewModel = hiltViewModel(),
                 onBackPressed = actions.upPress,
                 openSheet = openSheet
+            )
+        }
+
+        composable(MainDestinations.APPLICATIONS) {
+            ApplicationListPage(
+                listViewModel = hiltViewModel(),
+                onBackPressed = actions.upPress,
+                addNewApplication = actions.navigateToCreateApplication,
+                navigateToApplicationDetail = actions.navigateToApplicationDetail
             )
         }
 
@@ -110,6 +125,12 @@ fun NavGraph(
  * Models the navigation actions in the app.
  */
 class MainActions(navController: NavHostController) {
+    val navigateToCreateApplication: () -> Unit = {
+    }
+
+    val navigateToApplicationDetail: () -> Unit = {
+    }
+
     val navigateToIncomeCargoFromRoad: (Long) -> Unit = { roadId: Long ->
         navController.navigate("${MainDestinations.INCOME_CARGO_FROM_ROAD}/$roadId")
     }

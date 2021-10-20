@@ -44,7 +44,6 @@ open class ApplicationRepository(
             id = UUID.randomUUID().toString(),
             clientId = clientId,
             amount = amount,
-            cargoIds = cargoIds,
             status = CargoStatus.PENDING
         ).toEntity()
         db.applicationDao().insert(listOf(application))
@@ -55,6 +54,16 @@ open class ApplicationRepository(
         val workRequest = OneTimeWorkRequestBuilder<ApplicationSyncToServerWorker>()
             .setConstraints(constraint).setInputData(applicationId).build()
         WorkManager.getInstance(context).enqueue(workRequest)
+
+        cargoIds.forEach {
+            val cargo = db.cargoDao().getCargo(it)
+            cargo.applicationId = application.id
+            db.cargoDao().insert(cargo)
+            val cargoBarcodeData = workDataOf("CARGO_BARCODE" to cargo.barcode)
+            val cargoWorkRequest = OneTimeWorkRequestBuilder<SyncCargoWorker>()
+                .setConstraints(constraint).setInputData(cargoBarcodeData).build()
+            WorkManager.getInstance(context).enqueue(cargoWorkRequest)
+        }
     }
 
     fun syncApplication(applicationId: String?) {
@@ -70,11 +79,13 @@ open class ApplicationRepository(
 
     fun changeApplicationStatus(applicationId: String) {
         runBlocking {
+            val constraint =
+                Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
+                    .setRequiresBatteryNotLow(true).build()
             val application = db.applicationDao().getById(applicationId)
             application.status = CargoStatus.ISSUED
             if (application.status == CargoStatus.PAID) {
-                application.cargoIds.forEach {
-                    val cargo = db.cargoDao().getCargo(it)
+                db.cargoDao().getAllCargosByApplicationId(applicationId).forEach { cargo ->
                     cargo.status = CargoStatus.ISSUED
                     val userName = runBlocking { dataStoreManager.userName }
                     cargo.description =
@@ -86,9 +97,7 @@ open class ApplicationRepository(
                     cargo.arrivalDate = null
                     cargo.dateOfIssue = LocalDateTime.now()
                     db.cargoDao().insert(cargo)
-                    val constraint =
-                        Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
-                            .setRequiresBatteryNotLow(true).build()
+
                     val cargoBarcodeData = workDataOf("CARGO_BARCODE" to cargo.barcode)
                     val workRequest = OneTimeWorkRequestBuilder<SyncCargoWorker>()
                         .setConstraints(constraint).setInputData(cargoBarcodeData).build()
@@ -96,6 +105,10 @@ open class ApplicationRepository(
                 }
             }
             db.applicationDao().insert(listOf(application))
+            val applicationIdData = workDataOf("APPLICATION_ID" to application.id)
+            val workRequest = OneTimeWorkRequestBuilder<ApplicationSyncToServerWorker>()
+                .setConstraints(constraint).setInputData(applicationIdData).build()
+            WorkManager.getInstance(context).enqueue(workRequest)
         }
     }
 }
