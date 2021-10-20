@@ -14,6 +14,7 @@ import tj.abad.duobtms.ui.income.list.IncomeListPage
 import tj.abad.duobtms.ui.income.income.IncomePage
 import tj.abad.duobtms.ui.model.MainDestinations
 import tj.abad.duobtms.ui.road.RoadListPage
+import tj.abad.duobtms.ui.road.income.IncomeFromRoadPage
 import tj.abad.duobtms.ui.road.loading.RoadLoadingPage
 
 @ExperimentalMaterialApi
@@ -66,11 +67,16 @@ fun NavGraph(
             )
         }
 
-        composable(MainDestinations.ROAD_ROUTE) {
+        composable(
+            MainDestinations.ROAD_ROUTE + "/{isIncome}",
+            arguments = listOf(navArgument("isIncome") { type = NavType.BoolType })
+        ) {
             RoadListPage(
                 listViewModel = hiltViewModel(),
                 onBackPressed = actions.upPress,
-                navigateToLoadingCargo = actions.navigateToLoadCargo
+                navigateToLoadingCargo = actions.navigateToLoadCargo,
+                navigateToIncomeCargo = actions.navigateToIncomeCargoFromRoad,
+                isIncome = it.arguments?.getBoolean("isIncome")!!
             )
         }
 
@@ -85,6 +91,17 @@ fun NavGraph(
             )
         }
 
+        composable(
+            MainDestinations.INCOME_CARGO_FROM_ROAD + "/{roadId}",
+            arguments = listOf(navArgument("roadId") { type = NavType.LongType })
+        ) {
+            IncomeFromRoadPage(
+                roadId = it.arguments?.getLong("roadId")!!,
+                incomeFromRoadViewModel = hiltViewModel(),
+                onBackPressed = actions.upPress
+            )
+        }
+
 
     }
 }
@@ -93,6 +110,10 @@ fun NavGraph(
  * Models the navigation actions in the app.
  */
 class MainActions(navController: NavHostController) {
+    val navigateToIncomeCargoFromRoad: (Long) -> Unit = { roadId: Long ->
+        navController.navigate("${MainDestinations.INCOME_CARGO_FROM_ROAD}/$roadId")
+    }
+
     val navigateToLoadCargo: (Long) -> Unit = { roadId: Long ->
         navController.navigate("${MainDestinations.LOAD_CARGO_INTO_ROAD}/$roadId")
     }

@@ -4,6 +4,7 @@
     <string name="income_cargo_list">Остаток склада</string>
     <string name="income_cargo">Груз</string>
     <string name="income_create">Оформление груза</string>
+    <string name="income_from_road">Приход из рейса</string>
     <string name="road_loading_create">Загрузка в рейс</string>
     <string name="road_list">Список рейсов</string>
     <string name="load_into_road">Загрузить в рейс</string>

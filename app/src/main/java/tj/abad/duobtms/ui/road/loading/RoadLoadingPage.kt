@@ -36,12 +36,9 @@ fun RoadLoadingPage(
     onBackPressed: () -> Unit
 ) {
 
-
-    val cargoList by roadLoadingViewModel.roadCargos.observeAsState()
-
     val context = LocalContext.current
-    val roadCargos = remember(cargoList) {
-        cargoList!!.toList().toMutableStateList()
+    val roadCargos = remember {
+        roadLoadingViewModel.getAllRoadCargos(roadId = roadId).toMutableStateList()
     }
     val scaffoldState = rememberScaffoldState()
     val writer = MultiFormatWriter()
@@ -71,7 +68,7 @@ fun RoadLoadingPage(
 
     LaunchedEffect(Unit) {
         roadLoadingViewModel.addScanListener(barcodeReadListener)
-        roadLoadingViewModel.getAllRoadCargos(roadId = roadId)
+
     }
     Surface(modifier = Modifier.supportWideScreen()) {
         Scaffold(
@@ -97,8 +94,6 @@ fun RoadLoadingPage(
                 ) {
                     itemsIndexed(roadCargos) { index, cargo ->
                         LoadCargoCard(cargo = cargo, index = index, writer = writer)
-
-//                        Text(text = cargo.totalVolume.toString())
                     }
                 }
 

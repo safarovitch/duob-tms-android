@@ -123,6 +123,16 @@ class BtPrinterViewModel @Inject constructor(val binder: PrinterBtBinder) : View
                     "Дата: ${cargo.arrivalDate}"
                 )
             )
+//            list.add(DataForSendToPrinterTSC.text(10,60,"2",0,1,1,"Date:")); //5chars*12dots=60dots
+//            list.add(DataForSendToPrinterTSC.text(150,60,"2",0,1,1,"18.10,2021 16:00"));//16chars*12dots=192dots
+//            list.add(DataForSendToPrinterTSC.text(10,86,"2",0,1,1,"Title 1:")); //8chars*12dots=96dots
+//            list.add(DataForSendToPrinterTSC.text(150,86,"2",0,1,1,"subtitle1"));//9chars*12dots=108dots
+//            list.add(DataForSendToPrinterTSC.text(10,112,"2",0,1,1,"Привет")); //8chars*12dots=96dots
+//            list.add(DataForSendToPrinterTSC.text(150,112,"2",0,1,1,"subtitle2"));//9chars*12dots=108dots
+//            list.add(DataForSendToPrinterTSC.text(10,138,"2",0,1,1,"Title 3:")); //8chars*12dots=96dots
+//            list.add(DataForSendToPrinterTSC.text(150,138,"2",0,1,1,"subtitle3"));//9chars*12dots=108dots
+//            list.add(DataForSendToPrinterTSC.text(10,164,"2",0,1,1,"Title 4:")); //8chars*12dots=96dots
+//            list.add(DataForSendToPrinterTSC.text(150,164,"2",0,1,1,"subtitle4"));//9chars*12dots=108dots
             list.add(DataForSendToPrinterTSC.print(1))
 //            list.add(DataForSendToPrinterTSC.sound(5, 400))
             list
