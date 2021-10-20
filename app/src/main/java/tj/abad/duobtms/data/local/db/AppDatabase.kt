@@ -41,4 +41,5 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun incomeCargoWithCargosDao(): IncomeCargoWithCargosDao
     abstract fun cargoDao(): CargoDao
     abstract fun roadDao(): RoadDao
+    abstract fun applicationDao(): ApplicationDao
 }
