@@ -32,13 +32,13 @@ open class IncomeRepository(
     fun getAllIncomeCargo(): List<IncomeCargo> {
         val incomesCargos = mutableListOf<IncomeCargo>()
         runBlocking(Dispatchers.IO) {
-            db.incomeCargoWithCargosDao().getAllIncomeCargosWithCargos().forEach {
+            db.incomeCargoWithCargosDao().getAllIncomeCargosWithCargos(dataStoreManager.warehouseId.first()).forEach {
                 val ic = it.toDto()
 
                 ic.clientDto = db.clientDao().getClient(ic.clientId)?.toDto()
                 ic.providerDto = db.providerDao().getProvider(ic.providerId)?.toDto()
                 ic.cargoDtos = db.incomeCargoWithCargosDao()
-                    .getIncomeCargoById(it.id!!).cargo.map { v -> v.toDto() }
+                    .getIncomeCargoById(it.UUID).cargo.map { v -> v.toDto() }
                 Timber.d(ic.toString())
                 incomesCargos.add(ic)
             }
@@ -68,7 +68,7 @@ open class IncomeRepository(
         return incomesCargos
     }
 
-    fun syncIncomeFromLocalToServer(incomeId: Long) {
+    fun syncIncomeFromLocalToServer(incomeId: String) {
         runBlocking {
             val income = db.incomeCargoWithCargosDao().getIncomeCargoById(incomeId)
             val cargoDtos = income.cargo.map { it.toDto() }
@@ -101,8 +101,7 @@ open class IncomeRepository(
     fun syncIncomeFromServerToLocal() {
         runBlocking {
             val lastPoint = dataStoreManager.incomeLastPoint.first()
-            val warehouseId =  dataStoreManager.warehouseId.first()
-            val income = api.getIncomesCargos(lastPoint, warehouseId)
+            val income = api.getIncomesCargos(lastPoint)
 
             income.forEach { incomeCargo ->
                 val cargosEntity = incomeCargo.cargoDtos.map { it.toEntity() }

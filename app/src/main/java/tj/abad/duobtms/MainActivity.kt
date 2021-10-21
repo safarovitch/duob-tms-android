@@ -11,7 +11,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.activity.viewModels
 import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.core.view.WindowCompat
 import androidx.work.*
@@ -41,22 +40,7 @@ class MainActivity : ComponentActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         val constraints =
             Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
-        baseViewModel.warehouseId.observe(this) {
-            it.let {
-                if (it != 0L) {
-                    val fromServerToLocalRequest =
-                        PeriodicWorkRequestBuilder<SyncIncomeFromServerToLocalWorker>(
-                            15,
-                            TimeUnit.MINUTES
-                        ).setConstraints(constraints).build()
-                    WorkManager.getInstance(this).enqueueUniquePeriodicWork(
-                        "fromServerToLocal",
-                        ExistingPeriodicWorkPolicy.KEEP,
-                        fromServerToLocalRequest
-                    )
-                }
-            }
-        }
+
         setContent {
             MainContainer(
                 viewModel = baseViewModel,
@@ -71,6 +55,16 @@ class MainActivity : ComponentActivity() {
                 "constants",
                 ExistingPeriodicWorkPolicy.KEEP,
                 constraintWorkRequest
+            )
+            val fromServerToLocalRequest =
+                PeriodicWorkRequestBuilder<SyncIncomeFromServerToLocalWorker>(
+                    15,
+                    TimeUnit.MINUTES
+                ).setConstraints(constraints).build()
+            WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+                "fromServerToLocal",
+                ExistingPeriodicWorkPolicy.KEEP,
+                fromServerToLocalRequest
             )
 
             val roadRequest =

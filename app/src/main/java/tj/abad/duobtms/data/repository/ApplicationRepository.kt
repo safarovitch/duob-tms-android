@@ -9,8 +9,7 @@ import kotlinx.coroutines.runBlocking
 import tj.abad.duobtms.data.local.db.AppDatabase
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.remote.api.ApplicationApi
-import tj.abad.duobtms.data.remote.model.Application
-import tj.abad.duobtms.data.remote.model.CargoStatus
+import tj.abad.duobtms.data.remote.model.*
 import tj.abad.duobtms.work.workers.ApplicationSyncToServerWorker
 import tj.abad.duobtms.work.workers.SyncCargoWorker
 import java.time.LocalDateTime
@@ -37,6 +36,27 @@ open class ApplicationRepository(
 
     fun getApplications(): List<Application> {
         return runBlocking(Dispatchers.IO) { db.applicationDao().getAll().map { it.toDto() } }
+    }
+
+    fun getClients(): List<Client> {
+        return runBlocking(Dispatchers.IO) { db.clientDao().getAll().map { it.toDto() } }
+    }
+
+    fun getCargoInformationByBarcode(
+        barcode: String,
+        cargoDtos: List<Cargo>? = null
+    ): IncomeCargo? {
+        val icOrNull = runBlocking(Dispatchers.IO) {
+            db.incomeCargoWithCargosDao().getCargoInformationByBarcode(barcode)
+        }
+        return if (icOrNull != null) runBlocking(Dispatchers.IO) {
+            val ic = icOrNull.toDto()
+            ic.clientDto = db.clientDao().getClient(ic.clientId)?.toDto()
+            ic.tariffDto = db.tariffDao().getTariffById(ic.tariffId)?.toDto()
+            ic.cargoTypeDto = db.cargoTypeDao().getCargoTypeById(ic.cargoTypeId)?.toDto()
+            ic.cargoDtos = cargoDtos ?: listOf(db.cargoDao().getCargoByBarcode(barcode)!!.toDto())
+            ic
+        } else null
     }
 
     fun createApplication(cargoIds: List<String>, clientId: Long, amount: Double) {

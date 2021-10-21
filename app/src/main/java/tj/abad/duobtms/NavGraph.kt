@@ -14,11 +14,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.navArgument
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
+import tj.abad.duobtms.data.remote.model.Client
 import tj.abad.duobtms.ui.income.cargo.CargoPage
 import tj.abad.duobtms.ui.income.income.IncomePage
 import tj.abad.duobtms.ui.income.list.IncomeListPage
 import tj.abad.duobtms.ui.model.MainDestinations
 import tj.abad.duobtms.ui.outcome.ApplicationListPage
+import tj.abad.duobtms.ui.outcome.application.ApplicationCargosPage
+import tj.abad.duobtms.ui.outcome.application.ClientPage
 import tj.abad.duobtms.ui.road.RoadListPage
 import tj.abad.duobtms.ui.road.income.IncomeFromRoadPage
 import tj.abad.duobtms.ui.road.loading.RoadLoadingPage
@@ -66,6 +69,25 @@ fun NavGraph(
                 onBackPressed = actions.upPress,
                 addNewApplication = actions.navigateToCreateApplication,
                 navigateToApplicationDetail = actions.navigateToApplicationDetail
+            )
+        }
+
+        composable(MainDestinations.APPLICATIONS+"/client") {
+            ClientPage(
+                viewModel = hiltViewModel(),
+                navigateToApplicationCargo = actions.navigateToApplicationCargosPage,
+                onBackPressed = actions.upPress
+            )
+        }
+
+        composable(
+            MainDestinations.APPLICATION_CLIENT + "/{clientId}",
+            arguments = listOf(navArgument("clientId") { type = NavType.LongType })
+        ) {
+            ApplicationCargosPage(
+                applicationCargoViewModel = hiltViewModel(),
+                onBackPressed = actions.upPress,
+                clientId = it.arguments?.getLong("clientId") ?: 0L
             )
         }
 
@@ -126,6 +148,11 @@ fun NavGraph(
  */
 class MainActions(navController: NavHostController) {
     val navigateToCreateApplication: () -> Unit = {
+        navController.navigate(MainDestinations.APPLICATIONS+"/client")
+    }
+
+    val navigateToApplicationCargosPage: (Long) -> Unit = {clientId ->
+        navController.navigate("${MainDestinations.APPLICATION_CLIENT}/$clientId")
     }
 
     val navigateToApplicationDetail: () -> Unit = {

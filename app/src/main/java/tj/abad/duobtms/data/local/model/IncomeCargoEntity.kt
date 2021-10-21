@@ -11,12 +11,10 @@ import java.time.format.DateTimeFormatter
 @Immutable
 @Entity(
     tableName = IncomeCargoEntity.TABLE_NAME,
-    indices = [(Index(value = ["id"], unique = true))]
+    indices = [(Index(value = ["UUID"], unique = true))]
 )
 data class IncomeCargoEntity (
-    @PrimaryKey(autoGenerate = true)
-    val id: Long? = null,
-
+    @PrimaryKey
     val UUID: String,
     val cWeight: Double,
     val cLength: Double,
