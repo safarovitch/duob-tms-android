@@ -40,9 +40,6 @@ class DataStoreManager(private val context: Context) {
 
     suspend fun <T> readValue(key: Preferences.Key<T>, responseFunc: T.() -> Unit) {
         context.datastore.getFromLocalStorage(key) {
-            if (key == IS_USER_LOGGED_IN && this == null) {
-                responseFunc.invoke(false as T)
-            }
             responseFunc.invoke(this)
         }
     }
@@ -52,7 +49,7 @@ class DataStoreManager(private val context: Context) {
     }
 
     val userId: Flow<Long> = context.datastore.data.map {
-        it[longPreferencesKey("user_id")]!!
+        it[USER_ID]!!
     }
 
     val warehouseId: Flow<Long> = context.datastore.data.map {
@@ -95,6 +92,7 @@ class DataStoreManager(private val context: Context) {
         val USER_NAME = stringPreferencesKey("user_name")
         val USER_IMAGE_URL = stringPreferencesKey("user_image")
         val USER_WAREHOUSE_ID = longPreferencesKey("user_warehouse_id")
+        val USER_ID = longPreferencesKey("user_id")
     }
 }
 

@@ -1,9 +1,6 @@
 package tj.abad.duobtms.data.remote.api
 
-import retrofit2.http.Body
-import retrofit2.http.GET
-import retrofit2.http.POST
-import retrofit2.http.Query
+import retrofit2.http.*
 import tj.abad.duobtms.data.remote.model.Application
 
 interface ApplicationApi {
@@ -14,6 +11,9 @@ interface ApplicationApi {
         @Query("warehouseId") warehouseId: Long
     ): List<Application>
 
-    @POST("sync/application")
-    suspend fun postApplication(@Body body: List<Application>): Any
+    @POST("sync/applications")
+    suspend fun postApplication(@Body body: Application): Any
+
+    @PUT("sync/applications")
+    suspend fun updateApplication(@Body body: Application): Any
 }

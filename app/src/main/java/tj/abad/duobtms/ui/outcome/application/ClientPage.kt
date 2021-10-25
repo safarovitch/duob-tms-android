@@ -30,7 +30,7 @@ import tj.abad.duobtms.ui.income.income.IncomeViewModel
 
 @Composable
 fun ClientPage(
-    navigateToApplicationCargo: (Long) -> Unit,
+    navigateToApplicationCargo: (Long?, String?) -> Unit,
     modifier: Modifier = Modifier,
     onBackPressed: () -> Unit,
     viewModel: ClientViewModel
@@ -94,7 +94,7 @@ fun ClientPage(
                     text ->
                         val onClickHandle = {
                             onOptionSelected(text)
-                            navigateToApplicationCargo(text.id!!)
+                            navigateToApplicationCargo(text.id!!, null)
 //                val index = options!!.indexOf(text)
 //                onAnswerSelected(options!![index])
                             Unit

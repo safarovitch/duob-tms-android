@@ -1,31 +1,42 @@
 package tj.abad.duobtms.ui.outcome
 
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import android.graphics.Bitmap
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.MultiFormatWriter
 import tj.abad.duobtms.R
+import tj.abad.duobtms.data.remote.model.Application
+import tj.abad.duobtms.data.remote.model.IncomeCargo
 import tj.abad.duobtms.ui.InsetAwareTopAppBar
 import tj.abad.duobtms.utils.supportWideScreen
 
 @Composable
 fun ApplicationListPage(
     addNewApplication: () -> Unit,
-    navigateToApplicationDetail: () -> Unit,
+    navigateToApplicationDetail: (Long?, String?) -> Unit,
     listViewModel: ApplicationViewModel,
-    onBackPressed: () -> Unit,
+    openDrawer: () -> Unit,
     scaffoldState: ScaffoldState = rememberScaffoldState()
 ) {
 
@@ -41,9 +52,9 @@ fun ApplicationListPage(
                 InsetAwareTopAppBar(
                     title = { Text(stringResource(id = R.string.applications)) },
                     navigationIcon = {
-                        IconButton(onClick = onBackPressed) {
+                        IconButton(onClick = openDrawer) {
                             Icon(
-                                imageVector = Icons.Filled.ArrowBack,
+                                imageVector = Icons.Filled.Menu,
                                 contentDescription = stringResource(id = R.string.close)
                             )
                         }
@@ -57,7 +68,9 @@ fun ApplicationListPage(
                         .padding(12.dp)
                 ) {
                     items(applicationList!!) { application ->
-                        Text(text = application.status.description)
+                        ApplicationCard(application = application) {
+                            navigateToApplicationDetail(it.clientId, it.id)
+                        }
                     }
                 }
 
@@ -72,5 +85,49 @@ fun ApplicationListPage(
                 }
             }
         )
+    }
+}
+
+@Composable
+fun ApplicationCard(application: Application, onClick: (Application) -> Unit) {
+    Column {
+            Card(
+                modifier = Modifier
+                    .padding(bottom = 8.dp)
+                    .fillMaxWidth()
+                    .clickable { onClick(application) },
+                elevation = 4.dp
+            ) {
+                Row(
+                    modifier = Modifier
+                        .padding(8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    val backgroundColor = if (MaterialTheme.colors.isLight) {
+                        MaterialTheme.colors.onSurface.copy(alpha = 0.04f)
+                    } else {
+                        MaterialTheme.colors.onSurface.copy(alpha = 0.06f)
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .background(
+                                color = backgroundColor,
+                                shape = MaterialTheme.shapes.small
+                            )
+                    ) {
+                        Text(
+                            text = application.clientDto?.code ?: "code",
+                            style = MaterialTheme.typography.h5,
+                            modifier = Modifier
+                                .padding(vertical = 4.dp, horizontal = 8.dp)
+                        )
+                    }
+                    Column {
+                        Text(text = application.amount.toString() + "$", style = MaterialTheme.typography.h6)
+                        Text(text = application.status.description, style = MaterialTheme.typography.body2)
+                    }
+                }
+            }
     }
 }

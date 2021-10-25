@@ -66,9 +66,9 @@ fun NavGraph(
         composable(MainDestinations.APPLICATIONS) {
             ApplicationListPage(
                 listViewModel = hiltViewModel(),
-                onBackPressed = actions.upPress,
+                openDrawer = openDrawer,
                 addNewApplication = actions.navigateToCreateApplication,
-                navigateToApplicationDetail = actions.navigateToApplicationDetail
+                navigateToApplicationDetail = actions.navigateToApplicationCargosPage
             )
         }
 
@@ -81,13 +81,18 @@ fun NavGraph(
         }
 
         composable(
-            MainDestinations.APPLICATION_CLIENT + "/{clientId}",
-            arguments = listOf(navArgument("clientId") { type = NavType.LongType })
+            MainDestinations.APPLICATION_CLIENT + "/{clientId}/{applicationId}",
+            arguments = listOf(
+                navArgument("clientId") { type = NavType.LongType },
+                navArgument("applicationId") { type = NavType.StringType }
+            )
         ) {
+            val applicationId = if (it.arguments?.getString("applicationId") == "null") null else it.arguments?.getString("applicationId")
             ApplicationCargosPage(
                 applicationCargoViewModel = hiltViewModel(),
                 onBackPressed = actions.upPress,
-                clientId = it.arguments?.getLong("clientId") ?: 0L
+                clientId = it.arguments?.getLong("clientId")!!,
+                applicationId = applicationId
             )
         }
 
@@ -151,8 +156,8 @@ class MainActions(navController: NavHostController) {
         navController.navigate(MainDestinations.APPLICATIONS+"/client")
     }
 
-    val navigateToApplicationCargosPage: (Long) -> Unit = {clientId ->
-        navController.navigate("${MainDestinations.APPLICATION_CLIENT}/$clientId")
+    val navigateToApplicationCargosPage: (Long?, String?) -> Unit = {clientId, applicationId ->
+        navController.navigate("${MainDestinations.APPLICATION_CLIENT}/${clientId}/${applicationId}")
     }
 
     val navigateToApplicationDetail: () -> Unit = {

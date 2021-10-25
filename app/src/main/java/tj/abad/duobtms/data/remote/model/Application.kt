@@ -8,9 +8,11 @@ data class Application(
     val clientId: Long,
     val amount: Double,
     val status: CargoStatus,
+    val createdById: Long,
+    var clientDto: Client? = null,
     val syncDate: Long = 0L
 ) {
     fun toEntity(): ApplicationEntity {
-        return ApplicationEntity(id = id, clientId = clientId, amount = amount, status = status)
+        return ApplicationEntity(id = id, clientId = clientId, amount = amount, status = status, createdById = createdById)
     }
 }

@@ -75,6 +75,7 @@ data class Cargo(
     val incomeCargoId: String,
     val roadId: Long? = null,
     val warehouseId: Long? = null,
+    val applicationId: String? = null,
     val description: String = "",
     val status: CargoStatus,
     val arrivalDate: String? = null,
@@ -87,6 +88,7 @@ data class Cargo(
             barcode = barcode,
             roadId = roadId,
             warehouseId = warehouseId,
+            applicationId = applicationId,
             description = description,
             status = status,
             arrivalDate = null,
@@ -101,6 +103,6 @@ enum class CargoStatus(val value: String, val description: String) {
     ARRIVED("arrived", "Груз прибыл в конечном складе"),
     ISSUED("issued", "Груз выдан клиенту"),
     PAID("paid", "Оплачен"),
-    PENDING("pending", "В ожидании оплаты")
+    WAITING("waiting", "В ожидании оплаты")
 }
 

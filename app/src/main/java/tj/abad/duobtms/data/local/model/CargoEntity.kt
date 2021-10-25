@@ -39,6 +39,7 @@ data class CargoEntity(
             incomeCargoId = incomeCargoId,
             roadId = roadId,
             warehouseId = warehouseId,
+            applicationId = applicationId,
             description = description,
             syncDate = 0L,
             status = status,

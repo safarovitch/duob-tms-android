@@ -2,18 +2,24 @@ package tj.abad.duobtms.ui.outcome.application
 
 import android.view.KeyCharacterMap
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.asLiveData
 import com.android.decode.BarcodeManager
 import com.android.decode.ReadListener
 import dagger.hilt.android.lifecycle.HiltViewModel
+import tj.abad.duobtms.data.local.store.DataStoreManager
+import tj.abad.duobtms.data.remote.model.Application
+import tj.abad.duobtms.data.remote.model.Client
 import tj.abad.duobtms.data.remote.model.IncomeCargo
 import tj.abad.duobtms.data.repository.ApplicationRepository
 import javax.inject.Inject
 
 @HiltViewModel
 class ApplicationCargoViewModel @Inject constructor(
-    private val applicationRepository: ApplicationRepository
+    private val applicationRepository: ApplicationRepository,
+    private val dataStoreManager: DataStoreManager
 ): ViewModel() {
     private var barcodeManager: BarcodeManager? = null
+    val warehouseId = dataStoreManager.warehouseId.asLiveData()
 
     init {
         if (KeyCharacterMap.deviceHasKey(BarcodeManager.KEYCODE_BARCODE)) {
@@ -33,6 +39,10 @@ class ApplicationCargoViewModel @Inject constructor(
         }
     }
 
+    fun getClientById(clientId: Long): Client? {
+        return applicationRepository.getClientById(clientId)
+    }
+
     fun getIncomeCargoByBarcode(barcode: String): IncomeCargo? {
         return applicationRepository.getCargoInformationByBarcode(barcode)
     }
@@ -41,7 +51,15 @@ class ApplicationCargoViewModel @Inject constructor(
         applicationRepository.createApplication(cargos, clientId, amount)
     }
 
-//    fun getAllApplicationCargos(roadId: Long): List<IncomeCargo> {
-//        return roadRepository.getAllCargosByRoadId(roadId)
-//    }
+    fun getApplicationById(applicationId: String?): Application? {
+        return if (applicationId != null) applicationRepository.getApplicationById(applicationId) else null
+    }
+
+    fun getAllApplicationCargos(applicationId: String): List<IncomeCargo> {
+        return applicationRepository.getApplicationCargos(applicationId)
+    }
+
+    fun changeApplicationStatus(applicationId: String) {
+        applicationRepository.changeApplicationStatus(applicationId)
+    }
 }

@@ -16,13 +16,14 @@ data class ApplicationEntity(
     val id: String,
     val clientId: Long,
     val amount: Double,
-    var status: CargoStatus
+    var status: CargoStatus,
+    val createdById: Long
 ) {
     companion object {
         const val TABLE_NAME = "applications"
     }
 
     fun toDto(): Application {
-        return Application(id = id, clientId = clientId, amount = amount, status = status)
+        return Application(id = id, clientId = clientId, amount = amount, status = status, createdById = createdById)
     }
 }
