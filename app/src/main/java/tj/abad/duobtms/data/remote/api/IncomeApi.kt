@@ -10,8 +10,7 @@ interface IncomeApi {
 
     @GET("sync/income-cargos")
     suspend fun getIncomesCargos(
-        @Query("lastPoint") lastPoint: Long,
-        @Query("warehouseId") warehouseId: Long
+        @Query("lastPoint") lastPoint: Long
     ): List<IncomeCargo>
 
     @POST("sync/income-cargos")

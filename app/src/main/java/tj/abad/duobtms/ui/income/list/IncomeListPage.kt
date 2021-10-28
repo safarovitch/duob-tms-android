@@ -2,7 +2,6 @@ package tj.abad.duobtms.ui.income.list
 
 import android.graphics.Bitmap
 import android.graphics.Color
-import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -11,26 +10,26 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.PlusOne
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color.Companion.White
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.android.decode.ReadListener
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.MultiFormatWriter
-import timber.log.Timber
-import tj.abad.duobtms.MainActions
 import tj.abad.duobtms.R
 import tj.abad.duobtms.data.remote.model.IncomeCargo
 import tj.abad.duobtms.ui.InsetAwareTopAppBar
-import tj.abad.duobtms.ui.bottomsheet.BtPrinterViewModel
 import tj.abad.duobtms.utils.supportWideScreen
 
 @Composable
@@ -77,10 +76,12 @@ fun IncomeListPage(
                 )
             },
             content = {
-                LazyColumn(modifier = Modifier
-                    .fillMaxSize()
-                    .padding(12.dp)) {
-                    items(cargoList!!) {cargo ->
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(12.dp)
+                ) {
+                    items(cargoList!!) { cargo ->
                         IncomeCargoCard(cargo = cargo, writer = writer) {
                             navigateToCargo(it)
                         }
@@ -89,10 +90,11 @@ fun IncomeListPage(
 
             },
             floatingActionButton = {
-                FloatingActionButton(onClick = addNewIncome ) {
+                FloatingActionButton(onClick = addNewIncome, backgroundColor = MaterialTheme.colors.primary) {
                     Icon(
-                        imageVector = Icons.Filled.PlusOne,
-                        contentDescription = stringResource(id = R.string.add_income)
+                        imageVector = Icons.Filled.Add,
+                        contentDescription = stringResource(id = R.string.add_income),
+                        tint = White
                     )
                 }
             }
@@ -111,9 +113,11 @@ fun IncomeCargoCard(cargo: IncomeCargo, writer: MultiFormatWriter, onClick: (Str
                     .clickable { onClick(dto.barcode) },
                 elevation = 4.dp
             ) {
-                Row(modifier = Modifier
-                    .padding(8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween) {
+                Row(
+                    modifier = Modifier
+                        .padding(8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
 
                     val bm = writer.encode(dto.barcode, BarcodeFormat.CODE_128, 196, 48)
                     val imageBitmap = Bitmap.createBitmap(196, 48, Bitmap.Config.ARGB_8888)
@@ -143,7 +147,10 @@ fun IncomeCargoCard(cargo: IncomeCargo, writer: MultiFormatWriter, onClick: (Str
                                 .padding(vertical = 4.dp, horizontal = 8.dp)
                         )
                     }
-                    Column(modifier = Modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(
+                        modifier = Modifier,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
                         Image(imageBitmap.asImageBitmap(), dto.barcode)
                         Text(text = dto.barcode, fontSize = 7.sp)
                     }

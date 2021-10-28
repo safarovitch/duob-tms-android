@@ -81,7 +81,7 @@ fun IncomeFromRoadPage(
                         .padding(12.dp)
                 ) {
                     itemsIndexed(roadCargos) { index, cargo ->
-                        LoadCargoCard(cargo = cargo, index = index, writer = writer)
+                        LoadCargoCard(cargo = cargo, index = index, writer = writer, hasDelete = false)
 
 //                        Text(text = cargo.totalVolume.toString())
                     }

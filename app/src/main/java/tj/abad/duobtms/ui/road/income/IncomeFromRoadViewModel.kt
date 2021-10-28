@@ -4,10 +4,13 @@ import android.view.KeyCharacterMap
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.asLiveData
+import androidx.lifecycle.viewModelScope
 import com.android.decode.BarcodeManager
 import com.android.decode.ReadListener
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.remote.model.IncomeCargo
 import tj.abad.duobtms.data.repository.RoadRepository
@@ -45,6 +48,7 @@ class IncomeFromRoadViewModel @Inject constructor(
     }
 
     fun loadCargoIntoWarehouse(barcode: String) {
-        roadRepository.loadCargoIntoRoadOrWarehouse(warehouseId = warehouseId.value, cargoBarcode = barcode)
+        val warehouseId = runBlocking { dataStoreManager.warehouseId.first() }
+        roadRepository.loadCargoIntoRoadOrWarehouse(warehouseId = warehouseId, cargoBarcode = barcode)
     }
 }

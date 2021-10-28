@@ -23,6 +23,8 @@ open class RoadRepository(
     private val context: Context
 ) {
 
+
+
     fun loadCargoIntoRoadOrWarehouse(
         roadId: Long? = null,
         warehouseId: Long? = null,

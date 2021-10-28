@@ -6,10 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.ListAlt
-import androidx.compose.material.icons.filled.Logout
-import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.filled.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,6 +28,7 @@ fun AppDrawer(
     navigateToHome: () -> Unit,
     navigateToLoadingIntoRoad: () -> Unit,
     navigateToIncomeFromRoad: () -> Unit,
+    navigateToApplications: () -> Unit,
     closeDrawer: () -> Unit,
     logoutUser: () -> Unit,
     syncApp: () -> Unit,
@@ -46,6 +44,16 @@ fun AppDrawer(
             isSelected = currentRoute == MainDestinations.HOME_ROUTE,
             action = {
                 navigateToHome()
+                closeDrawer()
+            }
+        )
+
+        DrawerButton(
+            icon = Icons.Filled.SettingsApplications,
+            label = stringResource(id = R.string.applications),
+            isSelected = currentRoute == MainDestinations.APPLICATIONS,
+            action = {
+                navigateToApplications()
                 closeDrawer()
             }
         )

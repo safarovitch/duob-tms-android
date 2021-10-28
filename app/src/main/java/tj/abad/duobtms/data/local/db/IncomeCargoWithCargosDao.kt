@@ -14,17 +14,18 @@ interface IncomeCargoWithCargosDao {
     fun insert(entities: List<CargoEntity>)
 
     @Transaction
-    fun insert(incomeCargoEntity: IncomeCargoEntity, cargoEntities: List<CargoEntity>): Long {
+    fun insert(incomeCargoEntity: IncomeCargoEntity, cargoEntities: List<CargoEntity>): String {
         insert(cargoEntities)
-        return insert(incomeCargoEntity)
+        insert(incomeCargoEntity)
+        return incomeCargoEntity.UUID
     }
 
     @Transaction
-    @Query("SELECT * FROM ${IncomeCargoEntity.TABLE_NAME}")
-    fun getAllIncomeCargosWithCargos(): List<IncomeCargoEntity>
+    @Query("SELECT distinct ic.UUID, ic.* FROM ${IncomeCargoEntity.TABLE_NAME} ic JOIN cargos c ON c.incomeCargoId = ic.UUID WHERE c.warehouseId = :warehouseId")
+    fun getAllIncomeCargosWithCargos(warehouseId: Long): List<IncomeCargoEntity>
 
-    @Query("SELECT * FROM ${IncomeCargoEntity.TABLE_NAME} WHERE id = :incomeId ")
-    fun getIncomeCargoEntityById(incomeId: Long): IncomeCargoEntity
+    @Query("SELECT * FROM ${IncomeCargoEntity.TABLE_NAME} WHERE UUID = :incomeId ")
+    fun getIncomeCargoEntityById(incomeId: String): IncomeCargoEntity
 
 
     @Query("SELECT * FROM ${IncomeCargoEntity.TABLE_NAME} WHERE UUID = :UUID ")
@@ -37,7 +38,7 @@ interface IncomeCargoWithCargosDao {
     fun getCargoEntitiesByIncomeId(incomeId: String): List<CargoEntity>
 
     @Transaction
-    fun getIncomeCargoById(incomeId: Long): IncomeCargoWithCargos {
+    fun getIncomeCargoById(incomeId: String): IncomeCargoWithCargos {
         val incomeCargoEntity = getIncomeCargoEntityById(incomeId)
         val cargos = getCargoEntitiesByIncomeId(incomeCargoEntity.UUID)
         return IncomeCargoWithCargos(incomeCargoEntity = incomeCargoEntity, cargo = cargos)

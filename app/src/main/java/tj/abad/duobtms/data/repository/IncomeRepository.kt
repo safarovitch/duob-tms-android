@@ -7,7 +7,6 @@ import androidx.work.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import timber.log.Timber
 import tj.abad.duobtms.data.local.db.AppDatabase
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.remote.api.IncomeApi
@@ -32,14 +31,15 @@ open class IncomeRepository(
     fun getAllIncomeCargo(): List<IncomeCargo> {
         val incomesCargos = mutableListOf<IncomeCargo>()
         runBlocking(Dispatchers.IO) {
-            db.incomeCargoWithCargosDao().getAllIncomeCargosWithCargos().forEach {
+            db.incomeCargoWithCargosDao()
+                .getAllIncomeCargosWithCargos(dataStoreManager.warehouseId.first()).forEach {
                 val ic = it.toDto()
 
                 ic.clientDto = db.clientDao().getClient(ic.clientId)?.toDto()
                 ic.providerDto = db.providerDao().getProvider(ic.providerId)?.toDto()
                 ic.cargoDtos = db.incomeCargoWithCargosDao()
-                    .getIncomeCargoById(it.id!!).cargo.map { v -> v.toDto() }
-                Timber.d(ic.toString())
+                    .getIncomeCargoById(it.UUID).cargo.map { v -> v.toDto() }
+                    .filter { c -> c.warehouseId == ic.warehouseId }
                 incomesCargos.add(ic)
             }
 
@@ -68,7 +68,7 @@ open class IncomeRepository(
         return incomesCargos
     }
 
-    fun syncIncomeFromLocalToServer(incomeId: Long) {
+    fun syncIncomeFromLocalToServer(incomeId: String) {
         runBlocking {
             val income = db.incomeCargoWithCargosDao().getIncomeCargoById(incomeId)
             val cargoDtos = income.cargo.map { it.toDto() }
@@ -92,7 +92,7 @@ open class IncomeRepository(
     }
 
     fun getCargoByBarcode(barcode: String): Cargo? {
-        return runBlocking(Dispatchers.IO){
+        return runBlocking(Dispatchers.IO) {
             db.cargoDao().getCargoByBarcode(barcode)?.toDto()
         }
     }
@@ -101,8 +101,7 @@ open class IncomeRepository(
     fun syncIncomeFromServerToLocal() {
         runBlocking {
             val lastPoint = dataStoreManager.incomeLastPoint.first()
-            val warehouseId =  dataStoreManager.warehouseId.first()
-            val income = api.getIncomesCargos(lastPoint, warehouseId)
+            val income = api.getIncomesCargos(lastPoint)
 
             income.forEach { incomeCargo ->
                 val cargosEntity = incomeCargo.cargoDtos.map { it.toEntity() }
@@ -112,7 +111,10 @@ open class IncomeRepository(
                     .insert(incomeCargoEntity = incomeCargoEntity, cargoEntities = cargosEntity)
 
             }
-            dataStoreManager.storeValue(longPreferencesKey("income_last_point"), if(income.isNotEmpty()) income.last().syncDate else lastPoint)
+            dataStoreManager.storeValue(
+                longPreferencesKey("income_last_point"),
+                if (income.isNotEmpty()) income.last().syncDate else lastPoint
+            )
         }
     }
 

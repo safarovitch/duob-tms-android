@@ -12,8 +12,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.runtime.*
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
@@ -49,7 +49,7 @@ fun RoadLoadingPage(
         if (d == null) {
             Toast.makeText(context, "Такого груза нет в базе!", Toast.LENGTH_LONG).show()
         } else {
-            if (roadCargos.find { v -> v.id == d.id } == null) {
+            if (roadCargos.find { v -> v.cargoDtos[0].barcode == DecodeResult.text.dropLast(1) } == null) {
                 roadCargos.add(d)
                 roadLoadingViewModel.loadCargoIntoRoad(DecodeResult.text.dropLast(1), roadId)
                 Toast.makeText(context, "Успешно загружено!", Toast.LENGTH_LONG).show()
@@ -93,7 +93,12 @@ fun RoadLoadingPage(
                         .padding(12.dp)
                 ) {
                     itemsIndexed(roadCargos) { index, cargo ->
-                        LoadCargoCard(cargo = cargo, index = index, writer = writer)
+                        LoadCargoCard(
+                            cargo = cargo,
+                            index = index,
+                            writer = writer,
+                            hasDelete = false
+                        )
                     }
                 }
 
@@ -136,7 +141,13 @@ fun RoadLoadingPage(
 }
 
 @Composable
-fun LoadCargoCard(cargo: IncomeCargo, index: Int, writer: MultiFormatWriter) {
+fun LoadCargoCard(
+    cargo: IncomeCargo,
+    index: Int,
+    writer: MultiFormatWriter,
+    hasDelete: Boolean,
+    onDelete: (IncomeCargo) -> Unit = {}
+) {
     Card(
         modifier = Modifier
             .padding(bottom = 8.dp)
@@ -182,6 +193,11 @@ fun LoadCargoCard(cargo: IncomeCargo, index: Int, writer: MultiFormatWriter) {
             Column(modifier = Modifier, horizontalAlignment = Alignment.CenterHorizontally) {
                 Image(imageBitmap.asImageBitmap(), cargo.cargoDtos[0].barcode)
                 Text(text = cargo.cargoDtos[0].barcode, fontSize = 7.sp)
+            }
+            if (hasDelete) {
+                IconButton(onClick = { onDelete(cargo) }) {
+                    Icon(imageVector = Icons.Outlined.Delete, contentDescription = "")
+                }
             }
         }
     }

@@ -10,7 +10,12 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.local.store.DataStoreManager.Companion.IS_USER_LOGGED_IN
+import tj.abad.duobtms.data.local.store.DataStoreManager.Companion.USER_ID
+import tj.abad.duobtms.data.local.store.DataStoreManager.Companion.USER_JWT
+import tj.abad.duobtms.data.local.store.DataStoreManager.Companion.USER_NAME
+import tj.abad.duobtms.data.local.store.DataStoreManager.Companion.USER_WAREHOUSE_ID
 import tj.abad.duobtms.device.DeviceModel
+import tj.abad.duobtms.work.workers.ApplicationSyncFromServerWorker
 import tj.abad.duobtms.work.workers.SyncConstantsWorker
 import tj.abad.duobtms.work.workers.SyncIncomeFromServerToLocalWorker
 import tj.abad.duobtms.work.workers.SyncRoadWorker
@@ -31,10 +36,11 @@ open class BaseViewModel @Inject constructor(
 
     fun logOutUser() {
         viewModelScope.launch {
-            dataStoreManager.storeValue(
-                IS_USER_LOGGED_IN,
-                false
-            )
+            dataStoreManager.storeValue(IS_USER_LOGGED_IN, false)
+            dataStoreManager.storeValue(USER_JWT, "")
+            dataStoreManager.storeValue(USER_NAME, "")
+            dataStoreManager.storeValue(USER_WAREHOUSE_ID, 0L)
+            dataStoreManager.storeValue(USER_ID, 0L)
         }
     }
 
@@ -54,5 +60,9 @@ open class BaseViewModel @Inject constructor(
         val roadRequest =
             OneTimeWorkRequestBuilder<SyncRoadWorker>().setConstraints(constraints).build()
         WorkManager.getInstance(cnt).enqueue(roadRequest)
+
+        val applicationRequest =
+            OneTimeWorkRequestBuilder<ApplicationSyncFromServerWorker>().setConstraints(constraints).build()
+        WorkManager.getInstance(cnt).enqueue(applicationRequest)
     }
 }

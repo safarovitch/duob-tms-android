@@ -10,11 +10,18 @@ import javax.inject.Inject
 @HiltViewModel
 class RoadListViewModel @Inject constructor(
     private val roadRepository: RoadRepository
-): ViewModel() {
+) : ViewModel() {
 
     val roadList = MutableLiveData<List<Road>>(listOf())
+    val isRefreshing = MutableLiveData(false)
 
     fun getAllRoads() {
         roadList.postValue(roadRepository.getRoads())
+        isRefreshing.value = false
+    }
+
+    fun updateRoads() {
+        roadRepository.getNewRoads()
+        getAllRoads()
     }
 }

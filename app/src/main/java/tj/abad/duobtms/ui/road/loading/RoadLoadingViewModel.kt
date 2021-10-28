@@ -22,8 +22,6 @@ class RoadLoadingViewModel @Inject constructor(
         }
     }
 
-    val roadCargos = MutableLiveData<List<IncomeCargo>>(listOf())
-
     fun addScanListener(listener: ReadListener) {
         if (barcodeManager != null) {
             barcodeManager!!.addReadListener(listener)

@@ -18,7 +18,8 @@ import tj.abad.duobtms.data.local.model.*
         IncomeCargoEntity::class,
         CargoTypeEntity::class,
         CargoEntity::class,
-        RoadEntity::class
+        RoadEntity::class,
+        ApplicationEntity::class
     ],
     version = DB_VERSION,
     exportSchema = false

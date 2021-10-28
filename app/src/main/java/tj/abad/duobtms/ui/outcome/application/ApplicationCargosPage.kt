@@ -1,0 +1,242 @@
+package tj.abad.duobtms.ui.outcome.application
+
+import android.icu.math.BigDecimal
+import android.widget.Toast
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.outlined.Summarize
+import androidx.compose.material.icons.outlined.VerifiedUser
+import androidx.compose.runtime.*
+import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.android.decode.ReadListener
+import com.google.zxing.MultiFormatWriter
+import tj.abad.duobtms.R
+import tj.abad.duobtms.data.remote.model.CargoStatus
+import tj.abad.duobtms.data.remote.model.IncomeCargo
+import tj.abad.duobtms.ui.InsetAwareTopAppBar
+import tj.abad.duobtms.ui.road.loading.LoadCargoCard
+import tj.abad.duobtms.utils.supportWideScreen
+
+@Composable
+fun ApplicationCargosPage(
+    clientId: Long,
+    applicationId: String?,
+    applicationCargoViewModel: ApplicationCargoViewModel,
+    onBackPressed: () -> Unit
+) {
+    val context = LocalContext.current
+    val warehouseId by applicationCargoViewModel.warehouseId.observeAsState()
+    val client = applicationCargoViewModel.getClientById(clientId)
+    val application = applicationCargoViewModel.getApplicationById(applicationId)
+    val applicationCargos = remember {
+        if (application != null) {
+            applicationCargoViewModel.getAllApplicationCargos(applicationId!!).toMutableStateList()
+        } else mutableStateListOf()
+    }
+    var sum by remember {
+        mutableStateOf(0.0)
+    }
+    val scaffoldState = rememberScaffoldState()
+    val writer = MultiFormatWriter()
+
+    // adding barcode scanner listener
+    val barcodeReadListener = ReadListener { DecodeResult ->
+        val d = applicationCargoViewModel.getIncomeCargoByBarcode(DecodeResult.text.dropLast(1))
+        if (d == null) {
+            Toast.makeText(context, "Такого груза нет в базе!", Toast.LENGTH_LONG).show()
+        } else {
+            if (d.clientId != clientId) {
+                Toast.makeText(context, "Это груз другого клиента!", Toast.LENGTH_LONG).show()
+                return@ReadListener
+            }
+            if (d.cargoDtos[0].warehouseId != warehouseId) {
+                Toast.makeText(context, "Этот груз не в складе!", Toast.LENGTH_LONG).show()
+                return@ReadListener
+            }
+            if (applicationCargos.find { v -> v.id == d.id } == null) {
+                applicationCargos.add(d)
+                sum = getAmountOfChosenCargos(applicationCargos)
+                Toast.makeText(context, "Успешно загружено!", Toast.LENGTH_LONG).show()
+            } else {
+                Toast.makeText(context, "Груз уже в заявке!", Toast.LENGTH_LONG).show()
+            }
+        }
+
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            applicationCargoViewModel.removeScanListener(barcodeReadListener)
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        if (application == null) {
+            applicationCargoViewModel.addScanListener(barcodeReadListener)
+        }
+
+    }
+    Surface(modifier = Modifier.supportWideScreen()) {
+        Scaffold(
+            scaffoldState = scaffoldState,
+            topBar = {
+                InsetAwareTopAppBar(
+                    title = { Text("Заявка на выдачу") },
+                    navigationIcon = {
+                        IconButton(onClick = onBackPressed) {
+                            Icon(
+                                imageVector = Icons.Filled.ArrowBack,
+                                contentDescription = stringResource(id = R.string.close)
+                            )
+                        }
+                    }
+                )
+            },
+            content = {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(12.dp)
+                ) {
+                    if (application != null) {
+                        sum = getAmountOfChosenCargos(applicationCargos)
+                    }
+                    itemsIndexed(applicationCargos) { index, cargo ->
+                        LoadCargoCard(
+                            cargo = cargo,
+                            index = index,
+                            writer = writer,
+                            hasDelete = application == null
+                        ) {
+                            applicationCargos.remove(it)
+                            sum = getAmountOfChosenCargos(applicationCargos)
+                            Toast.makeText(context, "Успешно удалено!", Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+
+            },
+            bottomBar = {
+                Surface(
+                    elevation = 7.dp,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Summarize,
+                                    contentDescription = "Сумма"
+                                )
+                                Text(
+                                    text = " ${
+                                        sum.toBigDecimal().setScale(2, BigDecimal.ROUND_HALF_EVEN)
+                                    }$", style = MaterialTheme.typography.h6
+                                )
+
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Outlined.VerifiedUser,
+                                    contentDescription = "Баланс"
+                                )
+                                Text(
+                                    text = " ${client?.balance}$",
+                                    style = MaterialTheme.typography.h6
+                                )
+
+                            }
+                        }
+
+                        Row {
+                            if (application != null) {
+                                when (application.status) {
+                                    CargoStatus.ISSUED -> Text(text = "Грузы выданы!")
+                                    CargoStatus.WAITING -> Text(text = "В ожидании оплаты!")
+                                    CargoStatus.PAID -> Button(
+                                        onClick = {
+                                            applicationCargoViewModel.changeApplicationStatus(
+                                                application.id
+                                            )
+                                            onBackPressed()
+                                        },
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(48.dp)
+                                    ) {
+                                        Text(text = "Подтвердить выдачу")
+                                    }
+                                    else -> Button(
+                                        onClick = {
+                                            applicationCargoViewModel.loadCargosIntoApplication(
+                                                getCargosIds(applicationCargos), clientId, sum
+                                            )
+
+                                        },
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(48.dp)
+                                    ) {
+                                        Text(text = stringResource(id = R.string.done))
+                                    }
+                                }
+                            } else {
+                                Button(
+                                    onClick = {
+                                        applicationCargoViewModel.loadCargosIntoApplication(
+                                            getCargosIds(applicationCargos), clientId, sum
+                                        )
+                                        onBackPressed()
+
+                                    },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(48.dp)
+                                ) {
+                                    Text(text = stringResource(id = R.string.done))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        )
+    }
+}
+
+fun getAmountOfChosenCargos(icList: List<IncomeCargo>): Double {
+    var sum = 0.0
+    icList.forEach { ic ->
+        sum += ic.amount
+    }
+    return sum
+}
+
+fun getCargosIds(icList: List<IncomeCargo>): List<String> {
+    val list = mutableListOf<String>()
+    icList.forEach { ic ->
+        ic.cargoDtos.forEach { c ->
+            list.add(c.id)
+        }
+    }
+    return list
+}

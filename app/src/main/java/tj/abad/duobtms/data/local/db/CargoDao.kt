@@ -3,9 +3,6 @@ package tj.abad.duobtms.data.local.db
 import androidx.room.*
 import kotlinx.coroutines.flow.Flow
 import tj.abad.duobtms.data.local.model.CargoEntity
-import tj.abad.duobtms.data.local.model.CargoTypeEntity
-import tj.abad.duobtms.data.local.model.IncomeCargoEntity
-import tj.abad.duobtms.data.remote.model.IncomeCargo
 
 @Dao
 interface CargoDao {
@@ -23,6 +20,9 @@ interface CargoDao {
 
     @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} c WHERE c.roadId = :roadId ORDER BY c.id DESC")
     fun getAllCargosByRoadId(roadId: Long): List<CargoEntity>
+
+    @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} c WHERE c.applicationId = :applicationId ORDER BY c.id DESC")
+    fun getAllCargosByApplicationId(applicationId: String): List<CargoEntity>
 
     @Delete
     suspend fun delete(entity: CargoEntity): Int

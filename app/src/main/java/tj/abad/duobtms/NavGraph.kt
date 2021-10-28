@@ -1,18 +1,26 @@
 package tj.abad.duobtms
 
-import androidx.compose.material.*
-import androidx.compose.runtime.*
+import androidx.compose.material.BottomSheetScaffoldState
+import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.material.rememberBottomSheetScaffoldState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.*
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navArgument
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
 import tj.abad.duobtms.ui.income.cargo.CargoPage
-import tj.abad.duobtms.ui.income.list.IncomeListPage
 import tj.abad.duobtms.ui.income.income.IncomePage
+import tj.abad.duobtms.ui.income.list.IncomeListPage
 import tj.abad.duobtms.ui.model.MainDestinations
+import tj.abad.duobtms.ui.outcome.ApplicationListPage
+import tj.abad.duobtms.ui.outcome.application.ApplicationCargosPage
+import tj.abad.duobtms.ui.outcome.application.ClientPage
 import tj.abad.duobtms.ui.road.RoadListPage
 import tj.abad.duobtms.ui.road.income.IncomeFromRoadPage
 import tj.abad.duobtms.ui.road.loading.RoadLoadingPage
@@ -51,6 +59,42 @@ fun NavGraph(
                 viewModel = hiltViewModel(),
                 onBackPressed = actions.upPress,
                 openSheet = openSheet
+            )
+        }
+
+        composable(MainDestinations.APPLICATIONS) {
+            ApplicationListPage(
+                listViewModel = hiltViewModel(),
+                openDrawer = openDrawer,
+                addNewApplication = actions.navigateToCreateApplication,
+                navigateToApplicationDetail = actions.navigateToApplicationCargosPage
+            )
+        }
+
+        composable(MainDestinations.APPLICATIONS + "/client") {
+            ClientPage(
+                viewModel = hiltViewModel(),
+                navigateToApplicationCargo = actions.navigateToApplicationCargosPage,
+                onBackPressed = actions.upPress
+            )
+        }
+
+        composable(
+            MainDestinations.APPLICATION_CLIENT + "/{clientId}/{applicationId}",
+            arguments = listOf(
+                navArgument("clientId") { type = NavType.LongType },
+                navArgument("applicationId") { type = NavType.StringType }
+            )
+        ) {
+            val applicationId =
+                if (it.arguments?.getString("applicationId") == "null") null else it.arguments?.getString(
+                    "applicationId"
+                )
+            ApplicationCargosPage(
+                applicationCargoViewModel = hiltViewModel(),
+                onBackPressed = actions.upPress,
+                clientId = it.arguments?.getLong("clientId")!!,
+                applicationId = applicationId
             )
         }
 
@@ -110,6 +154,16 @@ fun NavGraph(
  * Models the navigation actions in the app.
  */
 class MainActions(navController: NavHostController) {
+    val navigateToCreateApplication: () -> Unit = {
+        navController.navigate(MainDestinations.APPLICATIONS + "/client")
+    }
+
+    val navigateToApplicationCargosPage: (Long?, String?) -> Unit = { clientId, applicationId ->
+        navController.navigate("${MainDestinations.APPLICATION_CLIENT}/${clientId}/${applicationId}") {
+            popUpTo(MainDestinations.APPLICATIONS)
+        }
+    }
+
     val navigateToIncomeCargoFromRoad: (Long) -> Unit = { roadId: Long ->
         navController.navigate("${MainDestinations.INCOME_CARGO_FROM_ROAD}/$roadId")
     }
