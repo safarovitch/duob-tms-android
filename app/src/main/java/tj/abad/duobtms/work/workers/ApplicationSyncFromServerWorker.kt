@@ -18,7 +18,6 @@ class ApplicationSyncFromServerWorker @AssistedInject constructor(
 
     override fun doWork(): Result {
         try {
-            val applicationId = inputData.getString("APPLICATION_ID")
             applicationRepository.getNewApplications()
         } catch (e: Exception) {
             return Result.retry()
