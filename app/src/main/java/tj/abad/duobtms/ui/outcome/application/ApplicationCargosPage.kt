@@ -1,5 +1,6 @@
 package tj.abad.duobtms.ui.outcome.application
 
+import android.icu.math.BigDecimal
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -57,10 +58,10 @@ fun ApplicationCargosPage(
                 Toast.makeText(context, "Это груз другого клиента!", Toast.LENGTH_LONG).show()
                 return@ReadListener
             }
-//            if (d.warehouseId != warehouseId){
-//                Toast.makeText(context, "Этот груз не в складе!", Toast.LENGTH_LONG).show()
-//                return@ReadListener
-//            }
+            if (d.cargoDtos[0].warehouseId != warehouseId) {
+                Toast.makeText(context, "Этот груз не в складе!", Toast.LENGTH_LONG).show()
+                return@ReadListener
+            }
             if (applicationCargos.find { v -> v.id == d.id } == null) {
                 applicationCargos.add(d)
                 sum = getAmountOfChosenCargos(applicationCargos)
@@ -127,7 +128,7 @@ fun ApplicationCargosPage(
             bottomBar = {
                 Surface(
                     elevation = 7.dp,
-                    modifier = Modifier.fillMaxWidth() // .border(1.dp, MaterialTheme.colors.primary)
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
                         modifier = Modifier
@@ -146,7 +147,11 @@ fun ApplicationCargosPage(
                                     imageVector = Icons.Outlined.Summarize,
                                     contentDescription = "Сумма"
                                 )
-                                Text(text = " $sum$", style = MaterialTheme.typography.h6)
+                                Text(
+                                    text = " ${
+                                        sum.toBigDecimal().setScale(2, BigDecimal.ROUND_HALF_EVEN)
+                                    }$", style = MaterialTheme.typography.h6
+                                )
 
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -172,6 +177,7 @@ fun ApplicationCargosPage(
                                             applicationCargoViewModel.changeApplicationStatus(
                                                 application.id
                                             )
+                                            onBackPressed()
                                         },
                                         modifier = Modifier
                                             .weight(1f)
@@ -199,6 +205,7 @@ fun ApplicationCargosPage(
                                         applicationCargoViewModel.loadCargosIntoApplication(
                                             getCargosIds(applicationCargos), clientId, sum
                                         )
+                                        onBackPressed()
 
                                     },
                                     modifier = Modifier

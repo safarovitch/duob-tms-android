@@ -18,7 +18,8 @@ class ApplicationSyncToServerWorker @AssistedInject constructor(
     override fun doWork(): Result {
         try {
             val applicationId = inputData.getString("APPLICATION_ID")
-            applicationRepository.syncApplication(applicationId)
+            val isUpdating = inputData.getBoolean("IS_UPDATING", false)
+            applicationRepository.syncApplication(applicationId, isUpdating)
         } catch (e: Exception) {
             return Result.retry()
         }

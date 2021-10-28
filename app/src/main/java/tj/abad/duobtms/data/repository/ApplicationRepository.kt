@@ -23,7 +23,7 @@ open class ApplicationRepository(
 ) {
 
     fun getNewApplications() {
-        runBlocking {
+        runBlocking(Dispatchers.IO) {
             val lastPoint = dataStoreManager.applicationLastPoint.first()
             val applications = api.getApplications(lastPoint, dataStoreManager.warehouseId.first())
             db.applicationDao().insert(applications.map { it.toEntity() })
@@ -100,7 +100,8 @@ open class ApplicationRepository(
 
             val constraint = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
                 .setRequiresBatteryNotLow(true).build()
-            val applicationId = workDataOf("APPLICATION_ID" to application.id)
+            val applicationId =
+                workDataOf("APPLICATION_ID" to application.id, "IS_UPDATING" to false)
             val workRequest = OneTimeWorkRequestBuilder<ApplicationSyncToServerWorker>()
                 .setConstraints(constraint).setInputData(applicationId).build()
             val cargoWorkRequestList = mutableListOf<OneTimeWorkRequest>()
@@ -119,11 +120,15 @@ open class ApplicationRepository(
         }
     }
 
-    fun syncApplication(applicationId: String?) {
+    fun syncApplication(applicationId: String?, isUpdating: Boolean) {
         if (applicationId != null) {
             runBlocking {
                 val application = db.applicationDao().getById(applicationId = applicationId).toDto()
-                api.postApplication(application)
+                if (isUpdating) {
+                    api.updateApplication(application)
+                } else {
+                    api.postApplication(application)
+                }
             }
         } else {
             throw Exception()
@@ -136,8 +141,9 @@ open class ApplicationRepository(
                 Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
                     .setRequiresBatteryNotLow(true).build()
             val application = db.applicationDao().getById(applicationId)
-            application.status = CargoStatus.ISSUED
+            val cargoWorkRequestList = mutableListOf<OneTimeWorkRequest>()
             if (application.status == CargoStatus.PAID) {
+                application.status = CargoStatus.ISSUED
                 db.cargoDao().getAllCargosByApplicationId(applicationId).forEach { cargo ->
                     cargo.status = CargoStatus.ISSUED
                     val userName = runBlocking { dataStoreManager.userName }
@@ -154,14 +160,16 @@ open class ApplicationRepository(
                     val cargoBarcodeData = workDataOf("CARGO_BARCODE" to cargo.barcode)
                     val workRequest = OneTimeWorkRequestBuilder<SyncCargoWorker>()
                         .setConstraints(constraint).setInputData(cargoBarcodeData).build()
-                    WorkManager.getInstance(context).enqueue(workRequest)
+                    cargoWorkRequestList.add(workRequest)
                 }
             }
             db.applicationDao().insert(listOf(application))
-            val applicationIdData = workDataOf("APPLICATION_ID" to application.id)
+            val applicationIdData =
+                workDataOf("APPLICATION_ID" to application.id, "IS_UPDATING" to true)
             val workRequest = OneTimeWorkRequestBuilder<ApplicationSyncToServerWorker>()
                 .setConstraints(constraint).setInputData(applicationIdData).build()
-            WorkManager.getInstance(context).enqueue(workRequest)
+            WorkManager.getInstance(context).beginWith(workRequest).then(cargoWorkRequestList)
+                .enqueue()
         }
     }
 }

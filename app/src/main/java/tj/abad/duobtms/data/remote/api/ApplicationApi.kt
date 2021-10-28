@@ -15,5 +15,5 @@ interface ApplicationApi {
     suspend fun postApplication(@Body body: Application): Any
 
     @PUT("sync/applications")
-    suspend fun updateApplication(@Body body: Application): Any
+    suspend fun updateApplication(@Body body: Application)
 }

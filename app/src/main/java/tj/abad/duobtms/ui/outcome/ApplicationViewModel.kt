@@ -10,10 +10,17 @@ import javax.inject.Inject
 @HiltViewModel
 class ApplicationViewModel @Inject constructor(
     private val applicationRepository: ApplicationRepository
-): ViewModel() {
+) : ViewModel() {
     val applicationList = MutableLiveData<List<Application>>(listOf())
+    val isRefreshing = MutableLiveData(false)
 
-    fun getAllApplications(){
+    fun getAllApplications() {
         applicationList.postValue(applicationRepository.getApplications())
+        isRefreshing.postValue(false)
+    }
+
+    fun updateApplications() {
+        applicationRepository.getNewApplications()
+        getAllApplications()
     }
 }

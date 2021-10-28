@@ -5,6 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -13,10 +15,14 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.google.accompanist.swiperefresh.SwipeRefresh
+import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
 import tj.abad.duobtms.R
 import tj.abad.duobtms.data.remote.model.Road
 import tj.abad.duobtms.ui.InsetAwareTopAppBar
@@ -33,6 +39,9 @@ fun RoadListPage(
 ) {
 
     val roadList by listViewModel.roadList.observeAsState()
+    val focusMng = LocalFocusManager.current
+    val isRefreshing = listViewModel.isRefreshing.observeAsState()
+    val swipeState = rememberSwipeRefreshState(isRefreshing = isRefreshing.value!!)
 
     LaunchedEffect(Unit) {
         listViewModel.getAllRoads()
@@ -62,41 +71,60 @@ fun RoadListPage(
                 )
             },
             content = {
-//                OutlinedTextField(
-//                    value = searchText,
-//                    onValueChange = {
-//                        onChangeSearch(it)
-//                        onSearch(roadList?.filter { v -> v.id.toString().contains(it, true) || v.road.contains(it, true) })
-//                    },
-//                    leadingIcon = {
-//                        Icon(
-//                            painter = painterResource(id = R.drawable.search_icon),
-//                            contentDescription = "",
-//                            tint = androidx.compose.ui.graphics.Color.Gray
-//                        )
-//                    },
-//                    placeholder = { Text(text = "Поиск") },
-//                    singleLine = true,
-//                    modifier = Modifier
-//                        .fillMaxWidth(),
-//                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-//                    keyboardActions = KeyboardActions(onSearch = {
-//                        onSearch(roadList?.filter { v -> v.id.toString().contains(searchText, true) || v.road.contains(searchText, true) })
-//                        focusMng.clearFocus()
-//                    })
-//
-//                )
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(12.dp)
-                ) {
-                    items(filteredList!!) { road ->
-                        RoadCard(road = road) {
-                            if (isIncome) {
-                                navigateToIncomeCargo(it)
-                            } else {
-                                navigateToLoadingCargo(it)
+                SwipeRefresh(state = swipeState, onRefresh = {
+                    listViewModel.isRefreshing.value = true
+                    onChangeSearch("")
+                    listViewModel.updateRoads()
+                }) {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(12.dp)
+                    ) {
+                        item {
+                            OutlinedTextField(
+                                value = searchText,
+                                onValueChange = {
+                                    onChangeSearch(it)
+                                    onSearch(roadList?.filter { v ->
+                                        v.id.toString().contains(it, true) || v.road.contains(
+                                            it,
+                                            true
+                                        )
+                                    })
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        painter = painterResource(id = R.drawable.search_icon),
+                                        contentDescription = "",
+                                        tint = androidx.compose.ui.graphics.Color.Gray
+                                    )
+                                },
+                                placeholder = { Text(text = "Поиск") },
+                                singleLine = true,
+                                modifier = Modifier
+                                    .fillMaxWidth(),
+                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                                keyboardActions = KeyboardActions(onSearch = {
+                                    onSearch(roadList?.filter { v ->
+                                        v.id.toString()
+                                            .contains(searchText, true) || v.road.contains(
+                                            searchText,
+                                            true
+                                        )
+                                    })
+                                    focusMng.clearFocus()
+                                })
+
+                            )
+                        }
+                        items(filteredList!!) { road ->
+                            RoadCard(road = road) {
+                                if (isIncome) {
+                                    navigateToIncomeCargo(it)
+                                } else {
+                                    navigateToLoadingCargo(it)
+                                }
                             }
                         }
                     }

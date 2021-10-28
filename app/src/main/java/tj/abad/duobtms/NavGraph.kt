@@ -14,7 +14,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.navArgument
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
-import tj.abad.duobtms.data.remote.model.Client
 import tj.abad.duobtms.ui.income.cargo.CargoPage
 import tj.abad.duobtms.ui.income.income.IncomePage
 import tj.abad.duobtms.ui.income.list.IncomeListPage
@@ -72,7 +71,7 @@ fun NavGraph(
             )
         }
 
-        composable(MainDestinations.APPLICATIONS+"/client") {
+        composable(MainDestinations.APPLICATIONS + "/client") {
             ClientPage(
                 viewModel = hiltViewModel(),
                 navigateToApplicationCargo = actions.navigateToApplicationCargosPage,
@@ -87,7 +86,10 @@ fun NavGraph(
                 navArgument("applicationId") { type = NavType.StringType }
             )
         ) {
-            val applicationId = if (it.arguments?.getString("applicationId") == "null") null else it.arguments?.getString("applicationId")
+            val applicationId =
+                if (it.arguments?.getString("applicationId") == "null") null else it.arguments?.getString(
+                    "applicationId"
+                )
             ApplicationCargosPage(
                 applicationCargoViewModel = hiltViewModel(),
                 onBackPressed = actions.upPress,
@@ -153,14 +155,13 @@ fun NavGraph(
  */
 class MainActions(navController: NavHostController) {
     val navigateToCreateApplication: () -> Unit = {
-        navController.navigate(MainDestinations.APPLICATIONS+"/client")
+        navController.navigate(MainDestinations.APPLICATIONS + "/client")
     }
 
-    val navigateToApplicationCargosPage: (Long?, String?) -> Unit = {clientId, applicationId ->
-        navController.navigate("${MainDestinations.APPLICATION_CLIENT}/${clientId}/${applicationId}")
-    }
-
-    val navigateToApplicationDetail: () -> Unit = {
+    val navigateToApplicationCargosPage: (Long?, String?) -> Unit = { clientId, applicationId ->
+        navController.navigate("${MainDestinations.APPLICATION_CLIENT}/${clientId}/${applicationId}") {
+            popUpTo(MainDestinations.APPLICATIONS) { inclusive = true }
+        }
     }
 
     val navigateToIncomeCargoFromRoad: (Long) -> Unit = { roadId: Long ->
