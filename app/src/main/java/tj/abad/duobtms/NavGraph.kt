@@ -160,7 +160,7 @@ class MainActions(navController: NavHostController) {
 
     val navigateToApplicationCargosPage: (Long?, String?) -> Unit = { clientId, applicationId ->
         navController.navigate("${MainDestinations.APPLICATION_CLIENT}/${clientId}/${applicationId}") {
-            popUpTo(MainDestinations.APPLICATIONS) { inclusive = true }
+            popUpTo(MainDestinations.APPLICATIONS)
         }
     }
 
