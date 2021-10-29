@@ -14,18 +14,17 @@ import javax.inject.Inject
 @HiltViewModel
 class BtPrinterViewModel @Inject constructor(val binder: PrinterBtBinder) : ViewModel() {
 
-    fun connectBluetooth(context: Context, address: String) {
+    fun connectBluetooth(context: Context, address: String, onConnected: () -> Unit) {
         binder.myBinder.ConnectBtPort(address, object : TaskCallback {
             override fun OnSucceed() {
                 Toast.makeText(context, "Успешное соединение!", Toast.LENGTH_LONG).show()
                 binder.isConnected = true
-                Timber.d("Connected")
+                onConnected()
             }
 
             override fun OnFailed() {
                 Toast.makeText(context, "Ошибка соединения!", Toast.LENGTH_LONG).show()
                 binder.isConnected = false
-                Timber.d("FAILED")
             }
 
         })

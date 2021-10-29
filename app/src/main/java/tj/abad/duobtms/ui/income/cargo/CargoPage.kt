@@ -314,7 +314,8 @@ fun PrintAction(print: () -> Unit) {
         Icon(
             modifier = Modifier,
             imageVector = Icons.Filled.Print,
-            contentDescription = stringResource(id = R.string.print_barcode)
+            contentDescription = stringResource(id = R.string.print_barcode),
+            tint = androidx.compose.ui.graphics.Color.White
         )
     }
 }

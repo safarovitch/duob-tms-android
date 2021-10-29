@@ -21,6 +21,7 @@ import tj.abad.duobtms.device.DeviceModel
 import tj.abad.duobtms.ui.login.LoginPage
 import tj.abad.duobtms.ui.model.MainDestinations
 import tj.abad.duobtms.ui.theme.DuobTMSTheme
+import tj.abad.duobtms.ui.theme.Shapes
 
 @ExperimentalMaterialApi
 @Composable
@@ -86,12 +87,14 @@ fun MainContainer(viewModel: BaseViewModel, btList: List<DeviceModel>, setBlueto
                             SheetExpanded {
                                 BtSettingScreen(
                                     btList = btList,
-                                    btPrinterViewModel = hiltViewModel()
+                                    btPrinterViewModel = hiltViewModel(),
+                                    closeSheet = sheetToggle
                                 )
                             }
                         }
                     },
-                    sheetPeekHeight = 0.dp
+                    sheetPeekHeight = 0.dp,
+                    sheetElevation = 16.dp
                 ) {
                     NavGraph(
                         navController = navController,

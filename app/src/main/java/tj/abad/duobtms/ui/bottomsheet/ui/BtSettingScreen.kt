@@ -14,7 +14,8 @@ import tj.abad.duobtms.ui.bottomsheet.ui.controls.SheetControls
 @Composable
 fun BtSettingScreen(
     btList: List<DeviceModel>,
-    btPrinterViewModel: BtPrinterViewModel
+    btPrinterViewModel: BtPrinterViewModel,
+    closeSheet: () -> Unit
 ) {
     val (device, onSelectDevice) = remember {
         mutableStateOf<DeviceModel?>(null)
@@ -25,7 +26,9 @@ fun BtSettingScreen(
         if (device?.address.isNullOrEmpty()) {
             Toast.makeText(context, "Выберите устройство!", Toast.LENGTH_SHORT).show()
         } else {
-            btPrinterViewModel.connectBluetooth(context, device?.address!!)
+            btPrinterViewModel.connectBluetooth(context, device?.address!!) {
+                closeSheet()
+            }
         }
     }
 
@@ -35,7 +38,7 @@ fun BtSettingScreen(
                 TopSection(btList = btList, onSelectDevice = onSelectDevice)
             },
             playerControls = {
-                SheetControls(onConnectBluetooth = handleConnect)
+                SheetControls(onConnectBluetooth = handleConnect, closeSheet = closeSheet)
             }
         )
     }
