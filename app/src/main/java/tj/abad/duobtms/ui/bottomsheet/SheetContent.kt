@@ -9,7 +9,7 @@ import androidx.compose.ui.Modifier
 
 @Composable
 fun SheetContent(
-    heightFraction: Float = 0.8f,
+    heightFraction: Float = 0.95f,
     content: @Composable BoxScope.() -> Unit
 ) {
     Box(

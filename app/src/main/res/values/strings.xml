@@ -18,6 +18,7 @@
     <string name="to_main">На главную</string>
     <string name="print_barcode">Распечатать</string>
     <string name="close">Закрыт</string>
+    <string name="connect">Соединиться</string>
     <string name="add_income">Оформить</string>
     <string name="question_count">\u00A0из %d</string>
 
