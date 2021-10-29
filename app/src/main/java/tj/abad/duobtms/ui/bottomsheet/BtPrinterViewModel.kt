@@ -57,6 +57,7 @@ class BtPrinterViewModel @Inject constructor(val binder: PrinterBtBinder) : View
                         "Ошибка отправки",
                         Toast.LENGTH_SHORT
                     ).show()
+                    binder.isConnected = false
                 }
             }
         ) {
