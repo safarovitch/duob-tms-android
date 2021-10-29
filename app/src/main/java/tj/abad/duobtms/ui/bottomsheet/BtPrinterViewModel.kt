@@ -17,13 +17,13 @@ class BtPrinterViewModel @Inject constructor(val binder: PrinterBtBinder) : View
     fun connectBluetooth(context: Context, address: String, onConnected: () -> Unit) {
         binder.myBinder.ConnectBtPort(address, object : TaskCallback {
             override fun OnSucceed() {
-                Toast.makeText(context, "Успешное соединение!", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "Успешное соединение!", Toast.LENGTH_SHORT).show()
                 binder.isConnected = true
                 onConnected()
             }
 
             override fun OnFailed() {
-                Toast.makeText(context, "Ошибка соединения!", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "Ошибка соединения!", Toast.LENGTH_SHORT).show()
                 binder.isConnected = false
             }
 

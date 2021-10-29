@@ -52,7 +52,7 @@ fun LoginPage(loginViewModel: LoginViewModel) {
     }
 
     if (snackbarState.value) {
-        Toast.makeText(LocalContext.current, "Неверные имя пользователя или пароль.", Toast.LENGTH_LONG).show()
+        Toast.makeText(LocalContext.current, "Неверные имя пользователя или пароль.", Toast.LENGTH_SHORT).show()
     }
 
     Box(
