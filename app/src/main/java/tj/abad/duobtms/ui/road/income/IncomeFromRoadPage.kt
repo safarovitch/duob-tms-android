@@ -38,11 +38,11 @@ fun IncomeFromRoadPage(
     val barcodeReadListener = ReadListener { DecodeResult ->
         val d = getIncomeCargoFromRoadByBarcode(roadCargos, DecodeResult.text.dropLast(1))
         if (d == null) {
-            Toast.makeText(context, "Такого груза нет в рейсе!", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, "Такого груза нет в рейсе!", Toast.LENGTH_SHORT).show()
         } else {
                 roadCargos.remove(d)
                 incomeFromRoadViewModel.loadCargoIntoWarehouse(DecodeResult.text.dropLast(1))
-                Toast.makeText(context, "Успешно загружено!", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "Успешно загружено!", Toast.LENGTH_SHORT).show()
 
         }
 

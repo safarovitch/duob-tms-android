@@ -47,14 +47,14 @@ fun RoadLoadingPage(
     val barcodeReadListener = ReadListener { DecodeResult ->
         val d = roadLoadingViewModel.getIncomeCargoByBarcode(DecodeResult.text.dropLast(1))
         if (d == null) {
-            Toast.makeText(context, "Такого груза нет в базе!", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, "Такого груза нет в базе!", Toast.LENGTH_SHORT).show()
         } else {
             if (roadCargos.find { v -> v.cargoDtos[0].barcode == DecodeResult.text.dropLast(1) } == null) {
                 roadCargos.add(d)
                 roadLoadingViewModel.loadCargoIntoRoad(DecodeResult.text.dropLast(1), roadId)
-                Toast.makeText(context, "Успешно загружено!", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "Успешно загружено!", Toast.LENGTH_SHORT).show()
             } else {
-                Toast.makeText(context, "Груз уже в рейсе!", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "Груз уже в рейсе!", Toast.LENGTH_SHORT).show()
             }
         }
 

@@ -52,22 +52,22 @@ fun ApplicationCargosPage(
     val barcodeReadListener = ReadListener { DecodeResult ->
         val d = applicationCargoViewModel.getIncomeCargoByBarcode(DecodeResult.text.dropLast(1))
         if (d == null) {
-            Toast.makeText(context, "Такого груза нет в базе!", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, "Такого груза нет в базе!", Toast.LENGTH_SHORT).show()
         } else {
             if (d.clientId != clientId) {
-                Toast.makeText(context, "Это груз другого клиента!", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "Это груз другого клиента!", Toast.LENGTH_SHORT).show()
                 return@ReadListener
             }
             if (d.cargoDtos[0].warehouseId != warehouseId) {
-                Toast.makeText(context, "Этот груз не в складе!", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "Этот груз не в складе!", Toast.LENGTH_SHORT).show()
                 return@ReadListener
             }
             if (applicationCargos.find { v -> v.id == d.id } == null) {
                 applicationCargos.add(d)
                 sum = getAmountOfChosenCargos(applicationCargos)
-                Toast.makeText(context, "Успешно загружено!", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "Успешно загружено!", Toast.LENGTH_SHORT).show()
             } else {
-                Toast.makeText(context, "Груз уже в заявке!", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "Груз уже в заявке!", Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -119,7 +119,7 @@ fun ApplicationCargosPage(
                         ) {
                             applicationCargos.remove(it)
                             sum = getAmountOfChosenCargos(applicationCargos)
-                            Toast.makeText(context, "Успешно удалено!", Toast.LENGTH_LONG).show()
+                            Toast.makeText(context, "Успешно удалено!", Toast.LENGTH_SHORT).show()
                         }
                     }
                 }

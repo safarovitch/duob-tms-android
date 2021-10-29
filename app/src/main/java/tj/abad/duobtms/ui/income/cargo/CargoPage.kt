@@ -55,7 +55,7 @@ fun CargoPage(
     val writer = MultiFormatWriter()
 
     if (incomeCargo == null) {
-        Toast.makeText(context, "Такого груза нет в базе!", Toast.LENGTH_LONG).show()
+        Toast.makeText(context, "Такого груза нет в базе!", Toast.LENGTH_SHORT).show()
         onBackPressed()
     } else {
         Surface(modifier = Modifier.supportWideScreen()) {
