@@ -12,6 +12,6 @@ class DateTypeConverter {
         Instant.ofEpochMilli(value).atZone(ZoneId.systemDefault()).toLocalDateTime()
 
     @TypeConverter
-    fun toLong(value: LocalDateTime?): Long =
-        value?.atZone(ZoneId.systemDefault())?.toInstant()?.toEpochMilli() ?: 0L
+    fun toLong(value: LocalDateTime?): Long? =
+        value?.atZone(ZoneId.systemDefault())?.toInstant()?.toEpochMilli()
 }
