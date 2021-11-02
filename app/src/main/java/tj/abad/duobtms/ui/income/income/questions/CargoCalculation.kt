@@ -1,6 +1,6 @@
 package tj.abad.duobtms.ui.income.income.questions
 
-import android.content.res.Configuration
+import android.view.KeyCharacterMap
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardActions
@@ -13,11 +13,12 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.*
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -28,6 +29,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
+import com.android.decode.BarcodeManager
 import tj.abad.duobtms.data.remote.model.CargoCalculationModel
 import tj.abad.duobtms.ui.income.income.Answer
 import tj.abad.duobtms.ui.income.income.IncomeViewModel
@@ -49,7 +51,7 @@ fun CargoCalculation(
     val focusRequester = remember { FocusRequester() }
     val focusMng = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
-    val isKeyBoardExist = LocalConfiguration.current.hardKeyboardHidden == Configuration.HARDKEYBOARDHIDDEN_NO
+    val isKeyBoardExist = KeyCharacterMap.deviceHasKey(BarcodeManager.KEYCODE_BARCODE)
 
     val cargoType = (result?.get(3) as Answer.CargoTypeAnswer).answer
     val dimensions = (result?.get(7) as Answer.Dimensions).answer
@@ -161,7 +163,11 @@ fun CargoCalculation(
                 isError = if (manualPrice?.isNotEmpty() == true) manualPrice?.toDoubleOrNull() == null else false,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .onFocusEvent { if (isKeyBoardExist) keyboardController?.hide() }
+                    .onFocusChanged {
+                        if (it.isFocused && isKeyBoardExist) {
+                            keyboardController?.hide()
+                        }
+                    }
                     .onPreviewKeyEvent {
                         if (isKeyBoardExist) {
                             when (it.nativeKeyEvent.keyCode) {

@@ -22,7 +22,6 @@ import tj.abad.duobtms.device.DeviceModel
 import tj.abad.duobtms.ui.login.LoginPage
 import tj.abad.duobtms.ui.model.MainDestinations
 import tj.abad.duobtms.ui.theme.DuobTMSTheme
-import tj.abad.duobtms.ui.theme.Shapes
 
 @ExperimentalComposeUiApi
 @ExperimentalMaterialApi
@@ -30,7 +29,7 @@ import tj.abad.duobtms.ui.theme.Shapes
 fun MainContainer(viewModel: BaseViewModel, btList: List<DeviceModel>, setBluetooth: () -> Unit) {
     DuobTMSTheme {
 //        CompositionLocalProvider(LocalBackDispatcher.provides(onBackPressedDispatcher) ) {
-        ProvideWindowInsets {
+        ProvideWindowInsets(windowInsetsAnimationsEnabled = true) {
             val systemUiController = rememberSystemUiController()
             val navController = rememberNavController()
             val coroutineScope = rememberCoroutineScope()
