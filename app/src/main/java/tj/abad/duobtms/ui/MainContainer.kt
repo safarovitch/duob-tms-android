@@ -3,6 +3,7 @@ package tj.abad.duobtms.ui
 import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -23,6 +24,7 @@ import tj.abad.duobtms.ui.model.MainDestinations
 import tj.abad.duobtms.ui.theme.DuobTMSTheme
 import tj.abad.duobtms.ui.theme.Shapes
 
+@ExperimentalComposeUiApi
 @ExperimentalMaterialApi
 @Composable
 fun MainContainer(viewModel: BaseViewModel, btList: List<DeviceModel>, setBluetooth: () -> Unit) {

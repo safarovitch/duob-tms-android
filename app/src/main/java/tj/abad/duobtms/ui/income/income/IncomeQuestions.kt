@@ -5,12 +5,14 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import tj.abad.duobtms.data.remote.model.CargoDimensionsModel
 import tj.abad.duobtms.ui.income.income.questions.*
 
+@ExperimentalComposeUiApi
 @Composable
 fun Question(
     question: Question,
@@ -21,6 +23,7 @@ fun Question(
     QuestionContent(question, answer, onAnswer, modifier)
 }
 
+@ExperimentalComposeUiApi
 @Composable
 private fun QuestionContent(
     question: Question,
