@@ -1,25 +1,30 @@
 package tj.abad.duobtms.ui.income.income.questions
 
+import android.content.res.Configuration
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ArrowDropUp
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.*
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
@@ -29,6 +34,7 @@ import tj.abad.duobtms.ui.income.income.IncomeViewModel
 import tj.abad.duobtms.ui.theme.primaryColor
 import tj.abad.duobtms.utils.getCargoCalculations
 
+@ExperimentalComposeUiApi
 @Composable
 fun CargoCalculation(
     answer: Answer.Calculations?,
@@ -42,6 +48,8 @@ fun CargoCalculation(
     val selected = answer?.answer
     val focusRequester = remember { FocusRequester() }
     val focusMng = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val isKeyBoardExist = LocalConfiguration.current.hardKeyboardHidden == Configuration.HARDKEYBOARDHIDDEN_NO
 
     val cargoType = (result?.get(3) as Answer.CargoTypeAnswer).answer
     val dimensions = (result?.get(7) as Answer.Dimensions).answer
@@ -61,9 +69,11 @@ fun CargoCalculation(
                 else -> false
             }
         }
-    var selectedText by remember { mutableStateOf(
-        if (manualPriceEnabled != true) suggestions[0] else suggestions.filter { v -> v.first == "manualPrice" }[0]
-    ) }
+    var selectedText by remember {
+        mutableStateOf(
+            if (manualPriceEnabled != true) suggestions[0] else suggestions.filter { v -> v.first == "manualPrice" }[0]
+        )
+    }
 
     var textFieldSize by remember { mutableStateOf(Size.Zero) }
 
@@ -150,7 +160,16 @@ fun CargoCalculation(
                 singleLine = true,
                 isError = if (manualPrice?.isNotEmpty() == true) manualPrice?.toDoubleOrNull() == null else false,
                 modifier = Modifier
-                    .fillMaxWidth(),
+                    .fillMaxWidth()
+                    .onFocusEvent { if (isKeyBoardExist) keyboardController?.hide() }
+                    .onPreviewKeyEvent {
+                        if (isKeyBoardExist) {
+                            when (it.nativeKeyEvent.keyCode) {
+                                20, 66, 61, 19, 55 -> true
+                                else -> false
+                            }
+                        } else false
+                    },
                 trailingIcon = {
                     IconButton(onClick = {
                         focusMng.clearFocus()
@@ -159,7 +178,8 @@ fun CargoCalculation(
                             dimensions = dimensions,
                             calcType = selectedText.first,
                             tariff = tariff,
-                            manualPrice = if (manualPrice?.isNotEmpty() == true) manualPrice?.toDouble() ?: 0.0 else 0.0
+                            manualPrice = if (manualPrice?.isNotEmpty() == true) manualPrice?.toDouble()
+                                ?: 0.0 else 0.0
                         )
                         onCalculationsChanged(calc)
                         onAnswerSelected(calc)
@@ -168,6 +188,7 @@ fun CargoCalculation(
                         Spacer(modifier = Modifier.width(8.dp))
                     }
                 },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 keyboardActions = KeyboardActions(onAny = {
                     focusMng.clearFocus()
                     val calc = getCargoCalculations(
@@ -175,7 +196,8 @@ fun CargoCalculation(
                         dimensions = dimensions,
                         calcType = selectedText.first,
                         tariff = tariff,
-                        manualPrice = manualPrice?.toDouble() ?: 0.0
+                        manualPrice = if (manualPrice?.isNotEmpty() == true) manualPrice?.toDouble()
+                            ?: 0.0 else 0.0
                     )
                     onCalculationsChanged(calc)
                     onAnswerSelected(calc)
@@ -185,6 +207,7 @@ fun CargoCalculation(
         Card(
             modifier = Modifier
                 .fillMaxWidth()
+                .padding(bottom = 16.dp)
                 .clickable { },
             elevation = 4.dp
         ) {

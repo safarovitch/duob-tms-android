@@ -1,5 +1,6 @@
 package tj.abad.duobtms.ui.income.income.questions
 
+import android.content.res.Configuration
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardActions
@@ -9,14 +10,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.focus.onFocusEvent
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import tj.abad.duobtms.data.remote.model.CargoDimensionsModel
 import tj.abad.duobtms.ui.income.income.Answer
 
+@ExperimentalComposeUiApi
 @Composable
 fun CargoDimensions(
     answer: Answer.Dimensions,
@@ -25,6 +34,8 @@ fun CargoDimensions(
 ) {
     val selected = answer.answer
     val focusMng = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val isKeyBoardExist = LocalConfiguration.current.hardKeyboardHidden == Configuration.HARDKEYBOARDHIDDEN_NO
 
     val cWeight = remember { mutableStateOf(selected.cWeight) }
     val cLength = remember { mutableStateOf(selected.cLength) }
@@ -53,13 +64,22 @@ fun CargoDimensions(
             label = { Text(text = "Вес") },
             placeholder = { Text(text = "Введите вес груза") },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .onFocusEvent {
+                    if (isKeyBoardExist) {
+                        keyboardController?.hide()
+                    }
+                }
+                .onPreviewKeyEvent {
+                    if (isKeyBoardExist) onPreviewKeyEventResponse(it, focusMng) else false
+                },
             trailingIcon = {
                 Text(text = "кг")
             },
             isError = if (cWeight.value.isNotEmpty()) cWeight.value.toDoubleOrNull() == null else false,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-            keyboardActions = KeyboardActions(onNext = { focusMng.moveFocus(FocusDirection.Down) })
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            keyboardActions = KeyboardActions(onAny = { focusMng.moveFocus(FocusDirection.Down) })
         )
         OutlinedTextField(
             value = cLength.value,
@@ -80,13 +100,22 @@ fun CargoDimensions(
             label = { Text(text = "Длина") },
             placeholder = { Text(text = "Введите длину груза") },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .onFocusEvent {
+                    if (isKeyBoardExist) {
+                        keyboardController?.hide()
+                    }
+                }
+                .onPreviewKeyEvent {
+                    if (isKeyBoardExist) onPreviewKeyEventResponse(it, focusMng) else false
+                },
             trailingIcon = {
                 Text(text = "м")
             },
             isError = if (cLength.value.isNotEmpty()) cLength.value.toDoubleOrNull() == null else false,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-            keyboardActions = KeyboardActions(onNext = { focusMng.moveFocus(FocusDirection.Down) })
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            keyboardActions = KeyboardActions(onAny = { focusMng.moveFocus(FocusDirection.Down) })
         )
         OutlinedTextField(
             value = cWidth.value,
@@ -107,13 +136,22 @@ fun CargoDimensions(
             label = { Text(text = "Ширина") },
             placeholder = { Text(text = "Введите ширину груза") },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .onFocusEvent {
+                    if (isKeyBoardExist) {
+                        keyboardController?.hide()
+                    }
+                }
+                .onPreviewKeyEvent {
+                    if (isKeyBoardExist) onPreviewKeyEventResponse(it, focusMng) else false
+                },
             trailingIcon = {
                 Text(text = "м")
             },
             isError = if (cWidth.value.isNotEmpty()) cWidth.value.toDoubleOrNull() == null else false,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-            keyboardActions = KeyboardActions(onNext = { focusMng.moveFocus(FocusDirection.Down) })
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            keyboardActions = KeyboardActions(onAny = { focusMng.moveFocus(FocusDirection.Down) })
         )
         OutlinedTextField(
             value = cHeight.value,
@@ -134,13 +172,22 @@ fun CargoDimensions(
             label = { Text(text = "Высота") },
             placeholder = { Text(text = "Введите высоту груза") },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .onFocusEvent {
+                    if (isKeyBoardExist) {
+                        keyboardController?.hide()
+                    }
+                }
+                .onPreviewKeyEvent {
+                    if (isKeyBoardExist) onPreviewKeyEventResponse(it, focusMng) else false
+                },
             trailingIcon = {
                 Text(text = "м")
             },
             isError = if (cHeight.value.isNotEmpty()) cHeight.value.toDoubleOrNull() == null else false,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-            keyboardActions = KeyboardActions(onNext = { focusMng.moveFocus(FocusDirection.Down) })
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            keyboardActions = KeyboardActions(onAny = { focusMng.moveFocus(FocusDirection.Down) })
         )
         OutlinedTextField(
             value = quantity.value,
@@ -161,12 +208,21 @@ fun CargoDimensions(
             label = { Text(text = "Количество мест") },
             placeholder = { Text(text = "Введите количество груза") },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .onFocusEvent {
+                    if (isKeyBoardExist) {
+                        keyboardController?.hide()
+                    }
+                }
+                .onPreviewKeyEvent {
+                    if (isKeyBoardExist) onPreviewKeyEventResponse(it, focusMng) else false
+                },
             trailingIcon = {
                 Text(text = "шт")
             },
             isError = if (quantity.value.isNotEmpty()) quantity.value.toIntOrNull() == null else false,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Default),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             keyboardActions = KeyboardActions(onAny = { focusMng.clearFocus() })
         )
 
@@ -214,8 +270,27 @@ fun CargoDimensions(
     }
 }
 
-fun isFormValid(dimensionsModel: CargoDimensionsModel): Boolean = dimensionsModel.cWeight.toDoubleOrNull() != null
+fun isFormValid(dimensionsModel: CargoDimensionsModel): Boolean =
+    dimensionsModel.cWeight.toDoubleOrNull() != null
             && dimensionsModel.cLength.toDoubleOrNull() != null
             && dimensionsModel.cWidth.toDoubleOrNull() != null
             && dimensionsModel.cHeight.toDoubleOrNull() != null
             && dimensionsModel.quantity.toIntOrNull() != null
+
+fun onPreviewKeyEventResponse(event: KeyEvent, focusMng: FocusManager): Boolean =
+    when (event.nativeKeyEvent.keyCode) {
+        20, 66, 61 -> {
+            if (event.nativeKeyEvent.downTime == event.nativeKeyEvent.eventTime) {
+                focusMng.moveFocus(FocusDirection.Down)
+            }
+            true
+        }
+        19 -> {
+            if (event.nativeKeyEvent.downTime == event.nativeKeyEvent.eventTime) {
+                focusMng.moveFocus(FocusDirection.Up)
+            }
+            true
+        }
+        55 -> true
+        else -> false
+    }

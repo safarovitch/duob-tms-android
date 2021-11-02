@@ -39,15 +39,24 @@ object NetworkModule {
                 )
             }
             .cache(Cache(context.cacheDir, 5L * 1024 * 1024))
-            .addInterceptor { forceCache(it, getT(dataStoreManager)) }
+            .addInterceptor { forceCache(it, getT(dataStoreManager), dataStoreManager) }
             .build()
 
-    private fun forceCache(it: Interceptor.Chain, token: String): Response {
+    private fun forceCache(it: Interceptor.Chain, token: String, dataStoreManager: DataStoreManager): Response {
         val request = it.request().newBuilder().header(
             "Authorization",
             "Bearer $token"
         ).build()
         val response = it.proceed(if (token.length > 10) request else it.request())
+        if (response.code == 401) {
+            runBlocking(Dispatchers.IO) {
+                dataStoreManager.storeValue(DataStoreManager.IS_USER_LOGGED_IN, false)
+                dataStoreManager.storeValue(DataStoreManager.USER_JWT, "")
+                dataStoreManager.storeValue(DataStoreManager.USER_NAME, "")
+                dataStoreManager.storeValue(DataStoreManager.USER_WAREHOUSE_ID, 0L)
+                dataStoreManager.storeValue(DataStoreManager.USER_ID, 0L)
+            }
+        }
         Timber.d("provideOkHttpClient: response: $response")
         Timber.i("provideOkHttpClient: cacheControl: ${response.cacheControl}")
         Timber.i("provideOkHttpClient: networkResponse: ${response.networkResponse}")
