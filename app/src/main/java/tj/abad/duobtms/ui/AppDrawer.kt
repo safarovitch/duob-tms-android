@@ -40,7 +40,7 @@ fun AppDrawer(
         UserAvatar(userName, userImageUrl)
         DrawerButton(
             icon = Icons.Filled.Home,
-            label = stringResource(id = R.string.app_name),
+            label = stringResource(id = R.string.income_cargo_list),
             isSelected = currentRoute == MainDestinations.HOME_ROUTE,
             action = {
                 navigateToHome()
@@ -138,7 +138,6 @@ private fun UserAvatar(name: String, url: String) {
 
             }
 
-//            Text(modifier = Modifier, text = "Qurboni chol")
             Text(
                 modifier = Modifier,
                 text = name,
