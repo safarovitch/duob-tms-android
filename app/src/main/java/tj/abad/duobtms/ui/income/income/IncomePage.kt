@@ -2,8 +2,10 @@ package tj.abad.duobtms.ui.income.income
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.hilt.navigation.compose.hiltViewModel
 
+@ExperimentalComposeUiApi
 @Composable
 fun IncomePage(
     viewModel: IncomeViewModel,

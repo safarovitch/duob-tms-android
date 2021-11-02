@@ -12,6 +12,7 @@ import androidx.activity.result.contract.ActivityResultContracts.StartActivityFo
 import androidx.activity.viewModels
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.core.view.WindowCompat
 import androidx.work.*
 import dagger.hilt.android.AndroidEntryPoint
@@ -34,6 +35,7 @@ class MainActivity : ComponentActivity() {
     private var btReciever: DeviceReceiver? = null
     private var btList: ArrayList<DeviceModel> = arrayListOf()
 
+    @ExperimentalComposeUiApi
     @ExperimentalMaterialApi
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

@@ -6,6 +6,7 @@ import androidx.compose.material.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -25,6 +26,7 @@ import tj.abad.duobtms.ui.road.RoadListPage
 import tj.abad.duobtms.ui.road.income.IncomeFromRoadPage
 import tj.abad.duobtms.ui.road.loading.RoadLoadingPage
 
+@ExperimentalComposeUiApi
 @ExperimentalMaterialApi
 @Composable
 fun NavGraph(

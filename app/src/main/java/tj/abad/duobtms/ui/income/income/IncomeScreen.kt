@@ -38,12 +38,14 @@ import com.google.zxing.BarcodeFormat
 
 import android.graphics.Color
 import androidx.compose.foundation.Image
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.graphics.asImageBitmap
 
 import com.google.zxing.MultiFormatWriter
 import tj.abad.duobtms.data.remote.model.IncomeCargo
 
 
+@ExperimentalComposeUiApi
 @Composable
 fun SurveyQuestionsScreen(
     questions: SurveyState.Questions,
