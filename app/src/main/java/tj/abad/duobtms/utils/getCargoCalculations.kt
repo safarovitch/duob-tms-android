@@ -38,6 +38,7 @@ fun getCalculationRateWeight(cargoType: CargoType, tariff: Tariff, calcType: Str
     }
 
     val sum = volume*(tariff.cubedPrice - discount) + plusWeight * tariff.kgPrice
+    val sumWithoutDiscount = volume*tariff.cubedPrice + plusWeight * tariff.kgPrice
 
 
     val priceW = sum/weight
@@ -49,7 +50,8 @@ fun getCalculationRateWeight(cargoType: CargoType, tariff: Tariff, calcType: Str
         priceOneVolume = priceV.toBigDecimal().setScale(2, RoundingMode.HALF_EVEN).toDouble(),
         totalWeight = weight.toBigDecimal().setScale(2, RoundingMode.HALF_EVEN).toDouble(),
         totalVolume = volume.toBigDecimal().setScale(3, RoundingMode.HALF_EVEN).toDouble(),
-        totalPrice = sum.toBigDecimal().setScale(2, RoundingMode.HALF_EVEN).toDouble()
+        totalPrice = sum.toBigDecimal().setScale(2, RoundingMode.HALF_EVEN).toDouble(),
+        discount = (sumWithoutDiscount - sum).toBigDecimal().setScale(2, RoundingMode.HALF_EVEN).toDouble()
     )
 }
 
@@ -66,7 +68,8 @@ fun getCalculationNegotiatedPrice(calcType: String, tariff: Tariff, dimensions: 
         priceOneVolume = priceV.toBigDecimal().setScale(2, RoundingMode.HALF_EVEN).toDouble(),
         totalWeight = weight.toBigDecimal().setScale(2, RoundingMode.HALF_EVEN).toDouble(),
         totalVolume = volume.toBigDecimal().setScale(3, RoundingMode.HALF_EVEN).toDouble(),
-        totalPrice = sum.toBigDecimal().setScale(2, RoundingMode.HALF_EVEN).toDouble()
+        totalPrice = sum.toBigDecimal().setScale(2, RoundingMode.HALF_EVEN).toDouble(),
+        discount = 0.0
     )
 }
 
@@ -83,6 +86,7 @@ fun getCalculationManualPrice(calcType: String, manualPrice: Double, dimensions:
         priceOneVolume = priceV.toBigDecimal().setScale(2, RoundingMode.HALF_EVEN).toDouble(),
         totalWeight = weight.toBigDecimal().setScale(2, RoundingMode.HALF_EVEN).toDouble(),
         totalVolume = volume.toBigDecimal().setScale(3, RoundingMode.HALF_EVEN).toDouble(),
-        totalPrice = sum.toBigDecimal().setScale(2, RoundingMode.HALF_EVEN).toDouble()
+        totalPrice = sum.toBigDecimal().setScale(2, RoundingMode.HALF_EVEN).toDouble(),
+        discount = 0.0
     )
 }

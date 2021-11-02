@@ -6,5 +6,6 @@ data class CargoCalculationModel(
     val totalWeight: Double,
     val priceOneVolume: Double,
     val totalVolume: Double,
-    val totalPrice: Double
+    val totalPrice: Double,
+    val discount: Double
 )

@@ -1,6 +1,6 @@
 package tj.abad.duobtms.ui.income.income.questions
 
-import android.content.res.Configuration
+import android.view.KeyCharacterMap
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardActions
@@ -14,14 +14,14 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusManager
-import androidx.compose.ui.focus.onFocusEvent
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.android.decode.BarcodeManager
 import tj.abad.duobtms.data.remote.model.CargoDimensionsModel
 import tj.abad.duobtms.ui.income.income.Answer
 
@@ -35,7 +35,7 @@ fun CargoDimensions(
     val selected = answer.answer
     val focusMng = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
-    val isKeyBoardExist = LocalConfiguration.current.hardKeyboardHidden == Configuration.HARDKEYBOARDHIDDEN_NO
+    val isKeyBoardExist = KeyCharacterMap.deviceHasKey(BarcodeManager.KEYCODE_BARCODE)
 
     val cWeight = remember { mutableStateOf(selected.cWeight) }
     val cLength = remember { mutableStateOf(selected.cLength) }
@@ -66,8 +66,8 @@ fun CargoDimensions(
             singleLine = true,
             modifier = Modifier
                 .fillMaxWidth()
-                .onFocusEvent {
-                    if (isKeyBoardExist) {
+                .onFocusChanged {
+                    if (it.isFocused && isKeyBoardExist) {
                         keyboardController?.hide()
                     }
                 }
@@ -102,8 +102,8 @@ fun CargoDimensions(
             singleLine = true,
             modifier = Modifier
                 .fillMaxWidth()
-                .onFocusEvent {
-                    if (isKeyBoardExist) {
+                .onFocusChanged {
+                    if (it.isFocused && isKeyBoardExist) {
                         keyboardController?.hide()
                     }
                 }
@@ -138,8 +138,8 @@ fun CargoDimensions(
             singleLine = true,
             modifier = Modifier
                 .fillMaxWidth()
-                .onFocusEvent {
-                    if (isKeyBoardExist) {
+                .onFocusChanged {
+                    if (it.isFocused && isKeyBoardExist) {
                         keyboardController?.hide()
                     }
                 }
@@ -174,8 +174,8 @@ fun CargoDimensions(
             singleLine = true,
             modifier = Modifier
                 .fillMaxWidth()
-                .onFocusEvent {
-                    if (isKeyBoardExist) {
+                .onFocusChanged {
+                    if (it.isFocused && isKeyBoardExist) {
                         keyboardController?.hide()
                     }
                 }
@@ -210,8 +210,8 @@ fun CargoDimensions(
             singleLine = true,
             modifier = Modifier
                 .fillMaxWidth()
-                .onFocusEvent {
-                    if (isKeyBoardExist) {
+                .onFocusChanged {
+                    if (it.isFocused && isKeyBoardExist) {
                         keyboardController?.hide()
                     }
                 }

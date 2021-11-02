@@ -135,6 +135,7 @@ open class IncomeRepository(
             qtyInGroup = dimensions.quantity.toInt(),
             typeCalculation = calculations.typeCalculation,
             priceOne = calculations.priceOne,
+            discount = if (dimensions.groupCargo) calculations.discount else (calculations.discount/dimensions.quantity.toInt()),
             totalWeight = if (dimensions.groupCargo) calculations.totalWeight else (calculations.totalWeight/dimensions.quantity.toInt()),
             amount = if (dimensions.groupCargo) calculations.totalPrice else (calculations.totalPrice/dimensions.quantity.toInt()),
             priceOneVolume = calculations.priceOneVolume,
@@ -174,7 +175,7 @@ open class IncomeRepository(
                         ).toString(),
                         syncDate = 0,
                         incomeCargoId = incomeCargo.id!!,
-                        warehouseId = runBlocking { dataStoreManager.warehouseId.first() },
+                        warehouseId = (result[0] as Answer.WarehouseAnswer).answer.id!!,
                         status = CargoStatus.FORMALIZED
                     )
                 )
@@ -193,7 +194,7 @@ open class IncomeRepository(
                         ).toString(),
                         syncDate = 0,
                         incomeCargoId = incomeCargo.id!!,
-                        warehouseId = runBlocking { dataStoreManager.warehouseId.first() },
+                        warehouseId = (result[0] as Answer.WarehouseAnswer).answer.id!!,
                         status = CargoStatus.FORMALIZED
                     )
                 )
@@ -251,9 +252,8 @@ open class IncomeRepository(
             id = 9,
             questionText = "Выберите тип расчета",
             description = null
-        ),
-
-        ).toList()
+        )
+    )
     private val survey = Survey(
         title = "Оформление груза",
         steps = incomeSteps

@@ -26,7 +26,6 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import timber.log.Timber
-import tj.abad.duobtms.BaseViewModel
 import tj.abad.duobtms.R
 import tj.abad.duobtms.ui.theme.primaryColor
 import tj.abad.duobtms.ui.theme.whiteBackground
@@ -57,8 +56,7 @@ fun LoginPage(loginViewModel: LoginViewModel) {
 
     Box(
         modifier = Modifier
-            .fillMaxHeight()
-            .fillMaxWidth()
+            .fillMaxSize()
             .background(whiteBackground),
         contentAlignment = Alignment.Center
     ) {
@@ -70,7 +68,6 @@ fun LoginPage(loginViewModel: LoginViewModel) {
 //                .requiredWidthIn(300.dp, 450.dp)
                 .fillMaxHeight()
                 .padding(5.dp)
-                .verticalScroll(rememberScrollState())
 
         ) {
 
