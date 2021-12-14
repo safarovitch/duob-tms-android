@@ -39,7 +39,7 @@ open class IncomeRepository(
                 ic.providerDto = db.providerDao().getProvider(ic.providerId)?.toDto()
                 ic.cargoDtos = db.incomeCargoWithCargosDao()
                     .getIncomeCargoById(it.UUID).cargo.map { v -> v.toDto() }
-                    .filter { c -> c.warehouseId == ic.warehouseId }
+                    .filter { c -> c.warehouseId == dataStoreManager.warehouseId.first() }
                 incomesCargos.add(ic)
             }
 
