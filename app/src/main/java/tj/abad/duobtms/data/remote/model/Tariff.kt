@@ -21,9 +21,7 @@ class Tariff(
     val topMassInCube: Double,
     val totalCube: Double,
     val totalMass: Double,
-    val cargoTypeId: Long,
     val warehouseId: Long,
-    val cargoTypeDto: CargoType?,
     val warehouseDto: Warehouse?,
     val syncDate: Long = 0L
 ) {
@@ -46,7 +44,6 @@ class Tariff(
             topMassInCube,
             totalCube,
             totalMass,
-            cargoTypeId,
             warehouseId
         )
     }

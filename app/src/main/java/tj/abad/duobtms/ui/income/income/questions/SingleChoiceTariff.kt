@@ -30,7 +30,6 @@ fun SingleChoiceTariff(
 
     val (selectedOption, onOptionSelected) = remember(answer) { mutableStateOf(selected) }
     val (filteredOptions) = remember { mutableStateOf(options?.filter { v ->
-        v.cargoTypeId == (result?.get(3) as Answer.CargoTypeAnswer).answer.id &&
         v.warehouseId == (result?.get(0) as Answer.WarehouseAnswer).answer.id }) }
 
     Column(modifier = modifier) {
