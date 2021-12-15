@@ -80,6 +80,7 @@ data class Cargo(
     val applicationId: String? = null,
     val description: String = "",
     val status: CargoStatus,
+    val createdDate: String,
     val arrivalDate: String? = null,
     val dateOfIssue: String? = null
 ) {
@@ -93,6 +94,7 @@ data class Cargo(
             applicationId = applicationId,
             description = description,
             status = status,
+            createdDate = createdDate,
             arrivalDate = null,
             dateOfIssue = null
         )
