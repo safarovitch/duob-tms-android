@@ -120,7 +120,7 @@ class BtPrinterViewModel @Inject constructor(val binder: PrinterBtBinder) : View
                     0,
                     1,
                     1,
-                    "Дата: ${cargo.arrivalDate}"
+                    "Дата: ${cargo.createdDate}"
                 )
             )
 //            list.add(DataForSendToPrinterTSC.text(10,60,"2",0,1,1,"Date:")); //5chars*12dots=60dots

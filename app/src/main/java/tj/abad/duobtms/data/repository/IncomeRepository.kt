@@ -18,6 +18,7 @@ import tj.abad.duobtms.ui.income.income.Survey
 import tj.abad.duobtms.work.workers.SyncIncomeFromLocalToServerWorker
 import java.time.LocalDateTime
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.*
 import java.util.concurrent.atomic.AtomicLong
 
@@ -153,6 +154,7 @@ open class IncomeRepository(
 
     @SuppressLint("DefaultLocale")
     private fun getIncomeCargo(result: List<Answer<*>>): MutableList<IncomeCargo> {
+        val dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
         val dimensions = (result[7] as Answer.Dimensions).answer
         val calculations = (result[8] as Answer.Calculations).answer
         val userId = runBlocking(Dispatchers.IO) {
@@ -176,7 +178,8 @@ open class IncomeRepository(
                         syncDate = 0,
                         incomeCargoId = incomeCargo.id!!,
                         warehouseId = (result[0] as Answer.WarehouseAnswer).answer.id!!,
-                        status = CargoStatus.FORMALIZED
+                        status = CargoStatus.FORMALIZED,
+                        createdDate = dateFormatter.format(LocalDateTime.now())
                     )
                 )
                 incomes.add(incomeCargo)
@@ -195,7 +198,8 @@ open class IncomeRepository(
                         syncDate = 0,
                         incomeCargoId = incomeCargo.id!!,
                         warehouseId = (result[0] as Answer.WarehouseAnswer).answer.id!!,
-                        status = CargoStatus.FORMALIZED
+                        status = CargoStatus.FORMALIZED,
+                        createdDate = dateFormatter.format(LocalDateTime.now())
                     )
                 )
             }

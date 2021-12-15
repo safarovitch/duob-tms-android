@@ -24,6 +24,7 @@ data class CargoEntity(
     var applicationId: String? = null,
     var description: String = "",
     var status: CargoStatus,
+    var createdDate: String,
     var arrivalDate: LocalDateTime? = null,
     var dateOfIssue: LocalDateTime? = null
 ) {
@@ -43,6 +44,7 @@ data class CargoEntity(
             description = description,
             syncDate = 0L,
             status = status,
+            createdDate = createdDate,
             arrivalDate = arrivalDate?.format(dateFormatter),
             dateOfIssue = dateOfIssue?.format(dateFormatter)
         )
