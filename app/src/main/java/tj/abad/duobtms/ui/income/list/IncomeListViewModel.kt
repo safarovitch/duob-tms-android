@@ -4,9 +4,11 @@ import android.view.KeyCharacterMap
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.asLiveData
 import com.android.decode.BarcodeManager
 import com.android.decode.ReadListener
 import dagger.hilt.android.lifecycle.HiltViewModel
+import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.remote.model.Cargo
 import tj.abad.duobtms.data.remote.model.IncomeCargo
 import tj.abad.duobtms.data.repository.IncomeRepository
@@ -14,9 +16,11 @@ import javax.inject.Inject
 
 @HiltViewModel
 class IncomeListViewModel @Inject constructor(
-    private val incomeRepository: IncomeRepository
+    private val incomeRepository: IncomeRepository,
+    dataStoreManager: DataStoreManager
 ) : ViewModel() {
     private var barcodeManager: BarcodeManager? = null
+    var warehouseId: LiveData<Long> = dataStoreManager.warehouseId.asLiveData()
     private val _incomeCargoList = MutableLiveData<List<IncomeCargo>>(listOf())
     val incomeCargoList: LiveData<List<IncomeCargo>>
         get() = _incomeCargoList
@@ -50,5 +54,9 @@ class IncomeListViewModel @Inject constructor(
 
     fun getCargoByBarcode(barcode: String): Cargo? {
         return incomeRepository.getCargoByBarcode(barcode)
+    }
+
+    fun returnCargo(cargo: Cargo) {
+            incomeRepository.returnCargo(cargo)
     }
 }

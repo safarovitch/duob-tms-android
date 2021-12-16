@@ -15,6 +15,7 @@ import tj.abad.duobtms.ui.income.income.Answer
 import tj.abad.duobtms.ui.income.income.IncomeResult
 import tj.abad.duobtms.ui.income.income.Question
 import tj.abad.duobtms.ui.income.income.Survey
+import tj.abad.duobtms.work.workers.SyncCargoWorker
 import tj.abad.duobtms.work.workers.SyncIncomeFromLocalToServerWorker
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -95,6 +96,22 @@ open class IncomeRepository(
     fun getCargoByBarcode(barcode: String): Cargo? {
         return runBlocking(Dispatchers.IO) {
             db.cargoDao().getCargoByBarcode(barcode)?.toDto()
+        }
+    }
+
+    fun returnCargo(cargo: Cargo) {
+        cargo.status = CargoStatus.RETURNED
+        cargo.warehouseId = null
+        return runBlocking(Dispatchers.IO) {
+            db.cargoDao().insert(cargo.toEntity())
+
+            val cargoBarcodeData = workDataOf("CARGO_BARCODE" to cargo.barcode)
+            val constraint =
+                Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
+                    .setRequiresBatteryNotLow(true).build()
+            val workRequest = OneTimeWorkRequestBuilder<SyncCargoWorker>()
+                .setConstraints(constraint).setInputData(cargoBarcodeData).build()
+            WorkManager.getInstance(context).enqueue(workRequest)
         }
     }
 

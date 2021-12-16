@@ -76,10 +76,10 @@ data class Cargo(
     val syncDate: Long,
     val incomeCargoId: String,
     val roadId: Long? = null,
-    val warehouseId: Long? = null,
+    var warehouseId: Long? = null,
     val applicationId: String? = null,
     val description: String = "",
-    val status: CargoStatus,
+    var status: CargoStatus,
     val createdDate: String,
     val arrivalDate: String? = null,
     val dateOfIssue: String? = null
@@ -108,6 +108,6 @@ enum class CargoStatus(val value: String, val description: String) {
     ISSUED("issued", "Груз выдан клиенту"),
     PAID("paid", "Оплачен"),
     WAITING("waiting", "В ожидании оплаты"),
-    RETURNED("returned", "Возврат груза")
+    RETURNED("returned", "Возвращен")
 }
 

@@ -5,6 +5,7 @@
     <string name="income_cargo">Груз</string>
     <string name="income_create">Оформление груза</string>
     <string name="applications">Заявки на выдачу</string>
+    <string name="cargoReturn">Возврат груза</string>
     <string name="application_client">Выберите клиента</string>
     <string name="income_from_road">Приход из рейса</string>
     <string name="road_loading_create">Загрузка в рейс</string>
