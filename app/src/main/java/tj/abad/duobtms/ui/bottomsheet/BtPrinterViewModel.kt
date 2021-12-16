@@ -32,6 +32,7 @@ class BtPrinterViewModel @Inject constructor(val binder: PrinterBtBinder) : View
     }
 
     fun printBarcode(
+        count: Int = 1,
         context: Context,
         cargo: Cargo,
         client: String,
@@ -133,7 +134,7 @@ class BtPrinterViewModel @Inject constructor(val binder: PrinterBtBinder) : View
 //            list.add(DataForSendToPrinterTSC.text(150,138,"2",0,1,1,"subtitle3"));//9chars*12dots=108dots
 //            list.add(DataForSendToPrinterTSC.text(10,164,"2",0,1,1,"Title 4:")); //8chars*12dots=96dots
 //            list.add(DataForSendToPrinterTSC.text(150,164,"2",0,1,1,"subtitle4"));//9chars*12dots=108dots
-            list.add(DataForSendToPrinterTSC.print(1))
+            list.add(DataForSendToPrinterTSC.print(count))
 //            list.add(DataForSendToPrinterTSC.sound(5, 400))
             list
         }

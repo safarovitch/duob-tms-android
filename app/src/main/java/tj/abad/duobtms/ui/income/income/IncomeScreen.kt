@@ -1,7 +1,10 @@
 package tj.abad.duobtms.ui.income.income
 
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.widget.Toast
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
@@ -15,7 +18,9 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -23,26 +28,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.MultiFormatWriter
 import tj.abad.duobtms.R
+import tj.abad.duobtms.data.remote.model.IncomeCargo
 import tj.abad.duobtms.ui.InsetAwareTopAppBar
+import tj.abad.duobtms.ui.bottomsheet.BarcodePrinterDialog2
 import tj.abad.duobtms.ui.bottomsheet.BtPrinterViewModel
 import tj.abad.duobtms.ui.theme.progressIndicatorBackground
 import tj.abad.duobtms.utils.supportWideScreen
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
-import android.graphics.Bitmap
-
-import com.google.zxing.BarcodeFormat
-
-import android.graphics.Color
-import androidx.compose.foundation.Image
-import androidx.compose.ui.ExperimentalComposeUiApi
-import androidx.compose.ui.graphics.asImageBitmap
-
-import com.google.zxing.MultiFormatWriter
-import tj.abad.duobtms.data.remote.model.IncomeCargo
 
 
 @ExperimentalComposeUiApi
@@ -131,7 +130,9 @@ fun IncomeResultScreen(
 ) {
     val incomeCargoList by incomeViewModel.incomeCargoResult.observeAsState()
     val context = LocalContext.current
-
+    val printCount = remember { mutableStateOf(TextFieldValue()) }
+    val printConfirmed = remember { mutableStateOf(false) }
+    val showDialog = remember { mutableStateOf(false) }
 
     Surface(modifier = Modifier.supportWideScreen()) {
         Scaffold(
@@ -150,7 +151,11 @@ fun IncomeResultScreen(
             },
             content = { innerPadding ->
                 val modifier = Modifier.padding(innerPadding)
-                IncomeResultInfo(result = result, modifier = modifier, list = incomeCargoList)
+                IncomeResultInfo(
+                    result = result,
+                    modifier = modifier,
+                    list = incomeCargoList
+                )
             },
             bottomBar = {
                 Surface(
@@ -172,38 +177,43 @@ fun IncomeResultScreen(
                             Text(text = stringResource(id = R.string.to_main))
                         }
                         Spacer(modifier = Modifier.width(16.dp))
+                        if (printConfirmed.value) {
+                            printConfirmed.value = false
+                            if (btPrinterViewModel.binder.isConnected) {
+                                incomeCargoList?.forEach { v ->
+                                    v.cargoDtos.forEach {
+                                        btPrinterViewModel.printBarcode(
+                                            count = if (printCount.value.text.isNotEmpty()) printCount.value.text.toInt() else 1,
+                                            context = context,
+                                            cargo = it,
+                                            length = v.lengthCargo,
+                                            width = v.widthCargo,
+                                            height = v.heightCargo,
+                                            weight = v.weightCargo,
+                                            cargoType = (result.incomeResult.result[3] as Answer.CargoTypeAnswer).answer.name,
+                                            client = (result.incomeResult.result[1] as Answer.ClientAnswer).answer.code
+                                        )
+                                    }
+                                }
+
+                            } else {
+                                openSheet()
+                                Toast.makeText(
+                                    context,
+                                    "Принтер не соединен!",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                        }
                         Button(
                             onClick = {
-                                if (btPrinterViewModel.binder.isConnected) {
-                                    incomeCargoList?.forEach { v ->
-                                        v.cargoDtos.forEach {
-                                            btPrinterViewModel.printBarcode(
-                                                context = context,
-                                                cargo = it,
-                                                length = v.lengthCargo,
-                                                width = v.widthCargo,
-                                                height = v.heightCargo,
-                                                weight = v.weightCargo,
-                                                cargoType = (result.incomeResult.result[3] as Answer.CargoTypeAnswer).answer.name,
-                                                client = (result.incomeResult.result[1] as Answer.ClientAnswer).answer.code
-                                            )
-                                        }
-                                    }
-
-                                } else {
-                                    openSheet()
-                                    Toast.makeText(
-                                        context,
-                                        "Принтер не соединен!",
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                }
+                                showDialog.value = true
                             },
                             modifier = Modifier
                                 .weight(1f)
                                 .height(48.dp)
                         ) {
-                            Text(text = stringResource(id = R.string.print_barcode))
+                            BarcodePrinterDialog2(printCount = printCount, printConfirmed = printConfirmed)
                         }
                     }
                 }
