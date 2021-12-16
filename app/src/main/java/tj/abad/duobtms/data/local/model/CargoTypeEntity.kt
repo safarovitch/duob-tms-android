@@ -14,6 +14,7 @@ data class CargoTypeEntity(
     @PrimaryKey
     val id: Long? = null,
     val name: String,
+    val defaultValue: Boolean,
     val calculationRateWeight: Boolean = false,
     val discount: Boolean = false,
     val manualPrice: Boolean = false,
@@ -27,6 +28,7 @@ data class CargoTypeEntity(
         return CargoType(
             id,
             name,
+            defaultValue,
             calculationRateWeight,
             discount,
             manualPrice,

@@ -6,20 +6,20 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import tj.abad.duobtms.data.local.model.ProductEntity.Companion.TABLE_NAME
 import tj.abad.duobtms.data.remote.model.Product
-import java.util.*
 
 @Immutable
 @Entity(tableName = TABLE_NAME, indices = [(Index(value = ["id"], unique = true))])
 data class ProductEntity(
     @PrimaryKey
     val id: Long? = null,
-    val name: String
+    val name: String,
+    val defaultValue: Boolean
 ) {
     companion object {
         const val TABLE_NAME = "products"
     }
 
     fun toDto(): Product {
-        return Product(id,name)
+        return Product(id, name, defaultValue)
     }
 }

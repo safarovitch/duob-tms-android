@@ -6,6 +6,7 @@ import java.util.*
 class Tariff(
     val id: Long?,
     val name: String,
+    val defaultValue: Boolean,
     val bottomDiscount: Double,
     val bottomMassInCube: Double,
     val cubedPrice: Double,
@@ -29,6 +30,7 @@ class Tariff(
         return TariffEntity(
             id,
             name,
+            defaultValue,
             bottomDiscount,
             bottomMassInCube,
             cubedPrice,

@@ -24,6 +24,8 @@ import tj.abad.duobtms.data.remote.model.Product
 import tj.abad.duobtms.ui.income.income.Answer
 import tj.abad.duobtms.ui.income.income.IncomeViewModel
 
+var isClicked = 0
+
 @Composable
 fun SingleChoiceProduct(
     answer: Answer.ProductAnswer?,
@@ -33,11 +35,18 @@ fun SingleChoiceProduct(
 ) {
     val options by viewModel.productList.observeAsState()
     val focusMng = LocalFocusManager.current
-    val selected = answer?.answer
-
+    var selected = answer?.answer
+    var optionSelected: Boolean
+    options?.forEach {
+        if (it.defaultValue && selected == null) {
+            selected = it
+            onAnswerSelected(it)
+        }
+    }
     val (selectedOption, onOptionSelected) = remember(answer) { mutableStateOf(selected) }
     val (searchTxt, onSearchTxtChanged) = remember { mutableStateOf("") }
     val (searchedOptions, onOptionsSearched) = remember { mutableStateOf(options) }
+
 
     Column(modifier = modifier) {
         OutlinedTextField(
@@ -66,19 +75,20 @@ fun SingleChoiceProduct(
         )
         searchedOptions?.forEach { text ->
             val onClickHandle = {
+                isClicked++
                 onOptionSelected(text)
                 val index = options!!.indexOf(text)
                 onAnswerSelected(options!![index])
                 Unit
             }
-            val optionSelected = text == selectedOption
+            optionSelected = text == selectedOption
 
-            val answerBorderColor = if (optionSelected) {
+            val answerBorderColor = if (optionSelected/* || (!optionSelected && text.defaultValue && isClicked == 0)*/) {
                 MaterialTheme.colors.primary.copy(alpha = 0.5f)
             } else {
                 MaterialTheme.colors.onSurface.copy(alpha = 0.12f)
             }
-            val answerBackgroundColor = if (optionSelected) {
+            val answerBackgroundColor = if (optionSelected /*|| (!optionSelected && text.defaultValue && isClicked == 0)*/) {
                 MaterialTheme.colors.primary.copy(alpha = 0.12f)
             } else {
                 MaterialTheme.colors.background
@@ -95,7 +105,7 @@ fun SingleChoiceProduct(
                     modifier = Modifier
                         .fillMaxWidth()
                         .selectable(
-                            selected = optionSelected,
+                            selected = /*if(isClicked == 0) text.defaultValue else*/ optionSelected,
                             onClick = onClickHandle
                         )
                         .background(answerBackgroundColor)
@@ -108,7 +118,7 @@ fun SingleChoiceProduct(
                     )
 
                     RadioButton(
-                        selected = optionSelected,
+                        selected = /*if(isClicked == 0) text.defaultValue else*/ optionSelected,
                         onClick = onClickHandle,
                         colors = RadioButtonDefaults.colors(
                             selectedColor = MaterialTheme.colors.primary
