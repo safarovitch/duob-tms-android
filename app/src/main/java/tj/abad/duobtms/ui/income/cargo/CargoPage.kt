@@ -24,12 +24,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.MultiFormatWriter
 import tj.abad.duobtms.R
 import tj.abad.duobtms.ui.InsetAwareTopAppBar
+import tj.abad.duobtms.ui.bottomsheet.BarcodePrinterDialog
 import tj.abad.duobtms.ui.bottomsheet.BtPrinterViewModel
 import tj.abad.duobtms.ui.income.list.IncomeListViewModel
 import tj.abad.duobtms.utils.supportWideScreen
@@ -52,6 +54,8 @@ fun CargoPage(
     val cargo by remember {
         mutableStateOf(listViewModel.getCargoByBarcode(barcode))
     }
+    val printCount = remember { mutableStateOf(TextFieldValue()) }
+    val printConfirmed = remember { mutableStateOf(false) }
     val writer = MultiFormatWriter()
 
     if (incomeCargo == null) {
@@ -73,9 +77,15 @@ fun CargoPage(
                             }
                         },
                         actions = {
-                            PrintAction {
+                            BarcodePrinterDialog(
+                                printConfirmed = printConfirmed,
+                                printCount = printCount
+                            )
+                            if (printConfirmed.value) {
+                                printConfirmed.value = false
                                 if (btPrinterViewModel.binder.isConnected) {
                                     btPrinterViewModel.printBarcode(
+                                        count = if (printCount.value.text.isNotEmpty()) printCount.value.text.toInt() else 1,
                                         context = context,
                                         cargo = cargo!!,
                                         length = incomeCargo!!.lengthCargo,
