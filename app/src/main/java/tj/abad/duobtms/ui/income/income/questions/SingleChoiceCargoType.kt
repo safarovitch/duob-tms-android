@@ -27,7 +27,7 @@ fun SingleChoiceCargoType(
     val options by viewModel.cargoTypeList.observeAsState()
     var selected = answer?.answer
     options?.forEach {
-        if (it.defaultValue && selected == null || it == selected) {
+        if (it.defaultValue && selected == null) {
             selected = it
             onAnswerSelected(it)
         }

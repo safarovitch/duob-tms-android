@@ -40,8 +40,8 @@ fun SingleChoiceCustomsCode(
         filteredOptions?.forEach { text ->
             val onClickHandle = {
                 onOptionSelected(text)
-                val index = options!!.indexOf(text)
-                onAnswerSelected(options!![index])
+                val index = filteredOptions.indexOf(text)
+                onAnswerSelected(filteredOptions[index])
                 Unit
             }
             val optionSelected = text == selectedOption
