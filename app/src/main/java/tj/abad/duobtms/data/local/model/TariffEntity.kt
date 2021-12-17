@@ -13,6 +13,7 @@ data class TariffEntity(
     @PrimaryKey
     val id: Long? = null,
     val name: String,
+    val defaultValue: Boolean,
     val bottomDiscount: Double,
     val bottomMassInCube: Double,
     val cubedPrice: Double,
@@ -38,6 +39,7 @@ data class TariffEntity(
         return Tariff(
             id,
             name,
+            defaultValue,
             bottomDiscount,
             bottomMassInCube,
             cubedPrice,

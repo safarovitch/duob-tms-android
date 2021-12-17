@@ -26,18 +26,23 @@ fun SingleChoiceTariff(
 ) {
     val result by viewModel.result.observeAsState()
     val options by viewModel.tariffList.observeAsState()
-    val selected = answer?.answer
-
-    val (selectedOption, onOptionSelected) = remember(answer) { mutableStateOf(selected) }
+    var selected = answer?.answer
     val (filteredOptions) = remember { mutableStateOf(options?.filter { v ->
         v.warehouseId == (result?.get(0) as Answer.WarehouseAnswer).answer.id }) }
+    filteredOptions?.forEach {
+        if (it.defaultValue && selected == null) {
+            selected = it
+            onAnswerSelected(it)
+        }
+    }
+    val (selectedOption, onOptionSelected) = remember(answer) { mutableStateOf(selected) }
 
     Column(modifier = modifier) {
         filteredOptions?.forEach { text ->
             val onClickHandle = {
                 onOptionSelected(text)
-                val index = options!!.indexOf(text)
-                onAnswerSelected(options!![index])
+                val index = filteredOptions.indexOf(text)
+                onAnswerSelected(filteredOptions[index])
                 Unit
             }
             val optionSelected = text == selectedOption

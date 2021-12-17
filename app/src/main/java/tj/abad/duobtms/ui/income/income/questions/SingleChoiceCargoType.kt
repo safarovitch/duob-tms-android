@@ -25,8 +25,13 @@ fun SingleChoiceCargoType(
     viewModel: IncomeViewModel
 ) {
     val options by viewModel.cargoTypeList.observeAsState()
-    val selected = answer?.answer
-
+    var selected = answer?.answer
+    options?.forEach {
+        if (it.defaultValue && selected == null) {
+            selected = it
+            onAnswerSelected(it)
+        }
+    }
     val (selectedOption, onOptionSelected) = remember(answer) { mutableStateOf(selected) }
 
     Column(modifier = modifier) {
