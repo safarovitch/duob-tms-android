@@ -15,6 +15,7 @@ import tj.abad.duobtms.ui.income.income.Answer
 import tj.abad.duobtms.ui.income.income.IncomeResult
 import tj.abad.duobtms.ui.income.income.Question
 import tj.abad.duobtms.ui.income.income.Survey
+import tj.abad.duobtms.work.workers.SyncCargoWorker
 import tj.abad.duobtms.work.workers.SyncIncomeFromLocalToServerWorker
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -34,15 +35,15 @@ open class IncomeRepository(
         runBlocking(Dispatchers.IO) {
             db.incomeCargoWithCargosDao()
                 .getAllIncomeCargosWithCargos(dataStoreManager.warehouseId.first()).forEach {
-                val ic = it.toDto()
+                    val ic = it.toDto()
 
-                ic.clientDto = db.clientDao().getClient(ic.clientId)?.toDto()
-                ic.providerDto = db.providerDao().getProvider(ic.providerId)?.toDto()
-                ic.cargoDtos = db.incomeCargoWithCargosDao()
-                    .getIncomeCargoById(it.UUID).cargo.map { v -> v.toDto() }
-                    .filter { c -> c.warehouseId == dataStoreManager.warehouseId.first() }
-                incomesCargos.add(ic)
-            }
+                    ic.clientDto = db.clientDao().getClient(ic.clientId)?.toDto()
+                    ic.providerDto = db.providerDao().getProvider(ic.providerId)?.toDto()
+                    ic.cargoDtos = db.incomeCargoWithCargosDao()
+                        .getIncomeCargoById(it.UUID).cargo.map { v -> v.toDto() }
+                        .filter { c -> c.warehouseId == dataStoreManager.warehouseId.first() }
+                    incomesCargos.add(ic)
+                }
 
         }
         return incomesCargos
@@ -98,6 +99,24 @@ open class IncomeRepository(
         }
     }
 
+    fun returnCargo(cargo: Cargo) {
+        val cargoEntity = cargo.toEntity()
+        cargoEntity.status = CargoStatus.RETURNED
+        cargoEntity.warehouseId = null
+        cargoEntity.dateOfReturn = LocalDateTime.now()
+        return runBlocking(Dispatchers.IO) {
+            db.cargoDao().insert(cargoEntity)
+
+            val cargoBarcodeData = workDataOf("CARGO_BARCODE" to cargo.barcode)
+            val constraint =
+                Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
+                    .setRequiresBatteryNotLow(true).build()
+            val workRequest = OneTimeWorkRequestBuilder<SyncCargoWorker>()
+                .setConstraints(constraint).setInputData(cargoBarcodeData).build()
+            WorkManager.getInstance(context).enqueue(workRequest)
+        }
+    }
+
 
     fun syncIncomeFromServerToLocal() {
         runBlocking {
@@ -136,9 +155,9 @@ open class IncomeRepository(
             qtyInGroup = dimensions.quantity.toInt(),
             typeCalculation = calculations.typeCalculation,
             priceOne = calculations.priceOne,
-            discount = if (dimensions.groupCargo) calculations.discount else (calculations.discount/dimensions.quantity.toInt()),
-            totalWeight = if (dimensions.groupCargo) calculations.totalWeight else (calculations.totalWeight/dimensions.quantity.toInt()),
-            amount = if (dimensions.groupCargo) calculations.totalPrice else (calculations.totalPrice/dimensions.quantity.toInt()),
+            discount = if (dimensions.groupCargo) calculations.discount else (calculations.discount / dimensions.quantity.toInt()),
+            totalWeight = if (dimensions.groupCargo) calculations.totalWeight else (calculations.totalWeight / dimensions.quantity.toInt()),
+            amount = if (dimensions.groupCargo) calculations.totalPrice else (calculations.totalPrice / dimensions.quantity.toInt()),
             priceOneVolume = calculations.priceOneVolume,
             totalVolume = calculations.totalVolume,
             createdBy = userId,

@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Print
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -30,9 +31,11 @@ import androidx.compose.ui.unit.dp
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.MultiFormatWriter
 import tj.abad.duobtms.R
+import tj.abad.duobtms.data.remote.model.CargoStatus
 import tj.abad.duobtms.ui.InsetAwareTopAppBar
 import tj.abad.duobtms.ui.bottomsheet.BarcodePrinterDialog
 import tj.abad.duobtms.ui.bottomsheet.BtPrinterViewModel
+import tj.abad.duobtms.ui.bottomsheet.CargoReturnDialog
 import tj.abad.duobtms.ui.income.list.IncomeListViewModel
 import tj.abad.duobtms.utils.supportWideScreen
 import java.time.LocalDateTime
@@ -54,8 +57,10 @@ fun CargoPage(
     val cargo by remember {
         mutableStateOf(listViewModel.getCargoByBarcode(barcode))
     }
+    val warehouseId by listViewModel.warehouseId.observeAsState()
     val printCount = remember { mutableStateOf(TextFieldValue()) }
     val printConfirmed = remember { mutableStateOf(false) }
+    val returnConfirmed = remember { mutableStateOf(false) }
     val writer = MultiFormatWriter()
 
     if (incomeCargo == null) {
@@ -77,10 +82,21 @@ fun CargoPage(
                             }
                         },
                         actions = {
-                            BarcodePrinterDialog(
-                                printConfirmed = printConfirmed,
-                                printCount = printCount
-                            )
+                            IconButton(onClick = { /* doSomething() */ }) {
+                                BarcodePrinterDialog(
+                                    printConfirmed = printConfirmed,
+                                    printCount = printCount
+                                )
+                            }
+                            if(cargo != null && incomeCargo != null && cargo!!.warehouseId == warehouseId && incomeCargo!!.warehouseId == warehouseId && cargo!!.status != CargoStatus.RETURNED) {
+                                IconButton(onClick = {} ) {
+                                    CargoReturnDialog(
+                                        returnConfirmed = returnConfirmed
+                                    ) {
+                                        onBackPressed()
+                                    }
+                                }
+                            }
                             if (printConfirmed.value) {
                                 printConfirmed.value = false
                                 if (btPrinterViewModel.binder.isConnected) {
@@ -103,6 +119,9 @@ fun CargoPage(
                                         Toast.LENGTH_SHORT
                                     ).show()
                                 }
+                            }
+                            if(returnConfirmed.value && cargo != null) {
+                                listViewModel.returnCargo(cargo = cargo!!)
                             }
                         }
                     )
