@@ -25,10 +25,24 @@ fun SingleChoiceTariff(
     viewModel: IncomeViewModel
 ) {
     val result by viewModel.result.observeAsState()
+    val warehouseId by viewModel.warehouseId.observeAsState()
     val options by viewModel.tariffList.observeAsState()
+    val (updateOptions, onUpdateOptions) = remember { mutableStateOf(true) }
     var selected = answer?.answer
-    val (filteredOptions) = remember { mutableStateOf(options?.filter { v ->
-        v.warehouseId == (result?.get(0) as Answer.WarehouseAnswer).answer.id }) }
+    val (filteredOptions, onFilteredOptions) = remember {
+        mutableStateOf(
+            options?.filter { v ->
+                v.warehouseId == if (warehouseId != 0L) warehouseId else (result?.get(0) as Answer.WarehouseAnswer).answer.id
+            }
+        )
+    }
+    if (warehouseId != null && updateOptions) {
+        val options1 = options?.filter { v ->
+            v.warehouseId == if (warehouseId != 0L) warehouseId else (result?.get(0) as Answer.WarehouseAnswer).answer.id
+        }
+        onFilteredOptions(options1)
+        onUpdateOptions(false)
+    }
     filteredOptions?.forEach {
         if (it.defaultValue && selected == null) {
             selected = it

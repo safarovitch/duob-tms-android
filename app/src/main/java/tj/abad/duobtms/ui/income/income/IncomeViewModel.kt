@@ -1,5 +1,7 @@
 package tj.abad.duobtms.ui.income.income
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.lifecycle.*
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -76,13 +78,19 @@ class IncomeViewModel @Inject constructor(
         }
         viewModelScope.launch {
             val survey = incomeRepository.getSurvey()
-            val questions: List<QuestionState> = survey.steps.mapIndexed { index, question ->
+
+            val steps = if(warehouseId.value != 0L) {
+                survey.steps.drop(1)
+            } else {
+                survey.steps
+            }
+            val questions: List<QuestionState> = steps.mapIndexed { index, question ->
                 val showPrevious = index > 0
-                val showDone = index == survey.steps.size - 1
+                val showDone = index == steps.size - 1
                 QuestionState(
                     question = question,
                     questionIndex = index,
-                    totalQuestionsCount = survey.steps.size,
+                    totalQuestionsCount = steps.size,
                     showPrevious = showPrevious,
                     showDone = showDone
                 )

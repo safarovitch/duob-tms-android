@@ -27,7 +27,14 @@ fun SingleChoiceCustomsCode(
     val result by viewModel.result.observeAsState()
     val options by viewModel.customsCodeList.observeAsState()
     var selected = answer?.answer
-    val (filteredOptions) = remember { mutableStateOf(options?.filter { v -> v.productId == (result?.get(5) as Answer.ProductAnswer).answer.id }) }
+    val warehouseId by viewModel.warehouseId.observeAsState()
+    val (filteredOptions) = remember {
+        mutableStateOf(options?.filter { v ->
+            v.productId == if (warehouseId != 0L) (result?.get(
+                4
+            ) as Answer.ProductAnswer).answer.id else (result?.get(5) as Answer.ProductAnswer).answer.id
+        })
+    }
     filteredOptions?.forEach {
         if (it.defaultValue && selected == null) {
             selected = it

@@ -47,15 +47,16 @@ fun CargoCalculation(
     val result by viewModel.result.observeAsState()
     val manualPrice by viewModel.manualPrice.observeAsState()
     val manualPriceEnabled by viewModel.manualPriceEnabled.observeAsState()
+    val warehouseId by viewModel.warehouseId.observeAsState()
     val selected = answer?.answer
     val focusRequester = remember { FocusRequester() }
     val focusMng = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val isKeyBoardExist = KeyCharacterMap.deviceHasKey(BarcodeManager.KEYCODE_BARCODE)
 
-    val cargoType = (result?.get(3) as Answer.CargoTypeAnswer).answer
-    val dimensions = (result?.get(7) as Answer.Dimensions).answer
-    val tariff = (result?.get(4) as Answer.TariffAnswer).answer
+    val cargoType = if(warehouseId != 0L) (result?.get(2) as Answer.CargoTypeAnswer).answer else (result?.get(3) as Answer.CargoTypeAnswer).answer
+    val dimensions = if(warehouseId != 0L) (result?.get(6) as Answer.Dimensions).answer else (result?.get(7) as Answer.Dimensions).answer
+    val tariff = if(warehouseId != 0L) (result?.get(3) as Answer.TariffAnswer).answer else (result?.get(4) as Answer.TariffAnswer).answer
 
     var expanded by remember { mutableStateOf(false) }
     val suggestions = mapOf(

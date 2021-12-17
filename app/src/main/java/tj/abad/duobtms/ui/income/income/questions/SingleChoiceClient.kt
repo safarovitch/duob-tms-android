@@ -37,7 +37,12 @@ fun SingleChoiceClient(
 
     val (selectedOption, onOptionSelected) = remember(answer) { mutableStateOf(selected) }
     val (searchTxt, onSearchTxtChanged) = remember { mutableStateOf("") }
+    val (updateOptions, onUpdateOptions) = remember { mutableStateOf(true)}
     val (searchedOptions, onOptionsSearched) = remember { mutableStateOf(options) }
+    if(options != null && updateOptions) {
+        onOptionsSearched(options)
+        onUpdateOptions(false)
+    }
 
     Column(modifier = modifier) {
         OutlinedTextField(
