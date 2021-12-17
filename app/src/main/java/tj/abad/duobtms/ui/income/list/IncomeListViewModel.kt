@@ -57,6 +57,6 @@ class IncomeListViewModel @Inject constructor(
     }
 
     fun returnCargo(cargo: Cargo) {
-            incomeRepository.returnCargo(cargo)
+        incomeRepository.returnCargo(cargo)
     }
 }

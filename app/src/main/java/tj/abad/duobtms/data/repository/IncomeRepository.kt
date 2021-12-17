@@ -35,15 +35,15 @@ open class IncomeRepository(
         runBlocking(Dispatchers.IO) {
             db.incomeCargoWithCargosDao()
                 .getAllIncomeCargosWithCargos(dataStoreManager.warehouseId.first()).forEach {
-                val ic = it.toDto()
+                    val ic = it.toDto()
 
-                ic.clientDto = db.clientDao().getClient(ic.clientId)?.toDto()
-                ic.providerDto = db.providerDao().getProvider(ic.providerId)?.toDto()
-                ic.cargoDtos = db.incomeCargoWithCargosDao()
-                    .getIncomeCargoById(it.UUID).cargo.map { v -> v.toDto() }
-                    .filter { c -> c.warehouseId == dataStoreManager.warehouseId.first() }
-                incomesCargos.add(ic)
-            }
+                    ic.clientDto = db.clientDao().getClient(ic.clientId)?.toDto()
+                    ic.providerDto = db.providerDao().getProvider(ic.providerId)?.toDto()
+                    ic.cargoDtos = db.incomeCargoWithCargosDao()
+                        .getIncomeCargoById(it.UUID).cargo.map { v -> v.toDto() }
+                        .filter { c -> c.warehouseId == dataStoreManager.warehouseId.first() }
+                    incomesCargos.add(ic)
+                }
 
         }
         return incomesCargos
@@ -100,10 +100,12 @@ open class IncomeRepository(
     }
 
     fun returnCargo(cargo: Cargo) {
-        cargo.status = CargoStatus.RETURNED
-        cargo.warehouseId = null
+        val cargoEntity = cargo.toEntity()
+        cargoEntity.status = CargoStatus.RETURNED
+        cargoEntity.warehouseId = null
+        cargoEntity.dateOfReturn = LocalDateTime.now()
         return runBlocking(Dispatchers.IO) {
-            db.cargoDao().insert(cargo.toEntity())
+            db.cargoDao().insert(cargoEntity)
 
             val cargoBarcodeData = workDataOf("CARGO_BARCODE" to cargo.barcode)
             val constraint =
@@ -153,9 +155,9 @@ open class IncomeRepository(
             qtyInGroup = dimensions.quantity.toInt(),
             typeCalculation = calculations.typeCalculation,
             priceOne = calculations.priceOne,
-            discount = if (dimensions.groupCargo) calculations.discount else (calculations.discount/dimensions.quantity.toInt()),
-            totalWeight = if (dimensions.groupCargo) calculations.totalWeight else (calculations.totalWeight/dimensions.quantity.toInt()),
-            amount = if (dimensions.groupCargo) calculations.totalPrice else (calculations.totalPrice/dimensions.quantity.toInt()),
+            discount = if (dimensions.groupCargo) calculations.discount else (calculations.discount / dimensions.quantity.toInt()),
+            totalWeight = if (dimensions.groupCargo) calculations.totalWeight else (calculations.totalWeight / dimensions.quantity.toInt()),
+            amount = if (dimensions.groupCargo) calculations.totalPrice else (calculations.totalPrice / dimensions.quantity.toInt()),
             priceOneVolume = calculations.priceOneVolume,
             totalVolume = calculations.totalVolume,
             createdBy = userId,

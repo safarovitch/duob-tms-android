@@ -17,7 +17,8 @@ import tj.abad.duobtms.R
 
 @Composable
 fun CargoReturnDialog(
-    returnConfirmed: MutableState<Boolean>
+    returnConfirmed: MutableState<Boolean>,
+    onClick: () -> Unit
 ) {
     MaterialTheme {
         Column {
@@ -47,6 +48,7 @@ fun CargoReturnDialog(
                             onClick = {
                                 openDialog.value = false
                                 returnConfirmed.value = true
+                                onClick()
                             }) {
                             Text("Да")
                         }

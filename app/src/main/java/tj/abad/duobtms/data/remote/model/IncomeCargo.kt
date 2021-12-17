@@ -82,7 +82,8 @@ data class Cargo(
     var status: CargoStatus,
     val createdDate: String,
     val arrivalDate: String? = null,
-    val dateOfIssue: String? = null
+    val dateOfIssue: String? = null,
+    val dateOfReturn: String? = null
 ) {
     fun toEntity(): CargoEntity {
         return CargoEntity(
@@ -96,7 +97,8 @@ data class Cargo(
             status = status,
             createdDate = createdDate,
             arrivalDate = null,
-            dateOfIssue = null
+            dateOfIssue = null,
+            dateOfReturn = null
         )
     }
 }
