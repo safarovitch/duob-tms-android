@@ -1,13 +1,11 @@
 package tj.abad.duobtms.ui.income.income
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.lifecycle.*
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import tj.abad.duobtms.BaseViewModel
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.remote.model.*
 import tj.abad.duobtms.data.repository.ConstantRepository
@@ -22,6 +20,7 @@ class IncomeViewModel @Inject constructor(
 ) : ViewModel() {
 
     val warehouseId: LiveData<Long> = dataStoreManager.warehouseId.asLiveData()
+
     private val _uiState = MutableLiveData<SurveyState>()
     val uiState: LiveData<SurveyState>
         get() = _uiState
@@ -67,6 +66,7 @@ class IncomeViewModel @Inject constructor(
     val customsCodeList: LiveData<List<CustomsCode>> = _customsCodeList
 
     init {
+        var warehouseId: Long?
         runBlocking(Dispatchers.IO) {
             _cargoTypeList.postValue(constantRepository.getCargoTypesList())
             _warehouseList.postValue(constantRepository.getWarehouseList())
@@ -75,11 +75,12 @@ class IncomeViewModel @Inject constructor(
             _tariffList.postValue(constantRepository.getTariffList())
             _productList.postValue(constantRepository.getProductList())
             _customsCodeList.postValue(constantRepository.getCustomsCodeList())
+            warehouseId = dataStoreManager.warehouseId.first()
         }
         viewModelScope.launch {
             val survey = incomeRepository.getSurvey()
 
-            val steps = if(warehouseId.value != 0L) {
+            val steps = if (warehouseId != 0L) {
                 survey.steps.drop(1)
             } else {
                 survey.steps

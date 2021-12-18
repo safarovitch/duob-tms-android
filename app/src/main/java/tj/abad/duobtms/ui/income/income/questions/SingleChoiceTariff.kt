@@ -36,7 +36,7 @@ fun SingleChoiceTariff(
             }
         )
     }
-    if (warehouseId != null && updateOptions) {
+    if (warehouseId != null && warehouseId != 0L && updateOptions) {
         val options1 = options?.filter { v ->
             v.warehouseId == if (warehouseId != 0L) warehouseId else (result?.get(0) as Answer.WarehouseAnswer).answer.id
         }
