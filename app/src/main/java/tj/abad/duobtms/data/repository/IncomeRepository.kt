@@ -145,6 +145,7 @@ open class IncomeRepository(
         dimensions: CargoDimensionsModel,
         calculations: CargoCalculationModel
     ): IncomeCargo {
+        val warehouseId = runBlocking(Dispatchers.IO) { dataStoreManager.warehouseId.first() }
         return IncomeCargo(
             id = null,
             weightCargo = dimensions.cWeight.toDouble(),
@@ -161,21 +162,22 @@ open class IncomeRepository(
             priceOneVolume = calculations.priceOneVolume,
             totalVolume = calculations.totalVolume,
             createdBy = userId,
-            productId = (result[5] as Answer.ProductAnswer).answer.id!!,
-            customCodeId = (result[6] as Answer.CustomsCodeAnswer).answer.id!!,
-            warehouseId = (result[0] as Answer.WarehouseAnswer).answer.id!!,
-            clientId = (result[1] as Answer.ClientAnswer).answer.id!!,
-            providerId = (result[2] as Answer.ProviderAnswer).answer.id!!,
-            cargoTypeId = (result[3] as Answer.CargoTypeAnswer).answer.id!!,
-            tariffId = (result[4] as Answer.TariffAnswer).answer.id!!
+            productId = if (warehouseId != 0L) (result[4] as Answer.ProductAnswer).answer.id!! else (result[5] as Answer.ProductAnswer).answer.id!!,
+            customCodeId = if (warehouseId != 0L) (result[5] as Answer.CustomsCodeAnswer).answer.id!! else (result[6] as Answer.CustomsCodeAnswer).answer.id!!,
+            warehouseId = if (warehouseId != 0L) warehouseId else (result[0] as Answer.WarehouseAnswer).answer.id!!,
+            clientId = if (warehouseId != 0L) (result[0] as Answer.ClientAnswer).answer.id!! else (result[1] as Answer.ClientAnswer).answer.id!!,
+            providerId = if (warehouseId != 0L) (result[1] as Answer.ProviderAnswer).answer.id!! else (result[2] as Answer.ProviderAnswer).answer.id!!,
+            cargoTypeId = if (warehouseId != 0L) (result[2] as Answer.CargoTypeAnswer).answer.id!! else (result[3] as Answer.CargoTypeAnswer).answer.id!!,
+            tariffId = if (warehouseId != 0L) (result[3] as Answer.TariffAnswer).answer.id!! else (result[4] as Answer.TariffAnswer).answer.id!!
         )
     }
 
     @SuppressLint("DefaultLocale")
     private fun getIncomeCargo(result: List<Answer<*>>): MutableList<IncomeCargo> {
         val dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
-        val dimensions = (result[7] as Answer.Dimensions).answer
-        val calculations = (result[8] as Answer.Calculations).answer
+        val warehouseId = runBlocking(Dispatchers.IO) { dataStoreManager.warehouseId.first() }
+        val dimensions = if(warehouseId != 0L) (result[6] as Answer.Dimensions).answer else (result[7] as Answer.Dimensions).answer
+        val calculations = if(warehouseId != 0L) (result[7] as Answer.Calculations).answer else (result[8] as Answer.Calculations).answer
         val userId = runBlocking(Dispatchers.IO) {
             dataStoreManager.userId.first()
         }
@@ -196,7 +198,7 @@ open class IncomeRepository(
                         ).toString(),
                         syncDate = 0,
                         incomeCargoId = incomeCargo.id!!,
-                        warehouseId = (result[0] as Answer.WarehouseAnswer).answer.id!!,
+                        warehouseId = if(warehouseId != 0L) warehouseId else (result[0] as Answer.WarehouseAnswer).answer.id!!,
                         status = CargoStatus.FORMALIZED,
                         createdDate = dateFormatter.format(LocalDateTime.now())
                     )
@@ -216,7 +218,7 @@ open class IncomeRepository(
                         ).toString(),
                         syncDate = 0,
                         incomeCargoId = incomeCargo.id!!,
-                        warehouseId = (result[0] as Answer.WarehouseAnswer).answer.id!!,
+                        warehouseId = if(warehouseId != 0L) warehouseId else (result[0] as Answer.WarehouseAnswer).answer.id!!,
                         status = CargoStatus.FORMALIZED,
                         createdDate = dateFormatter.format(LocalDateTime.now())
                     )

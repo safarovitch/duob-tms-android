@@ -31,6 +31,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.MultiFormatWriter
 import tj.abad.duobtms.R
@@ -129,6 +131,7 @@ fun IncomeResultScreen(
     openSheet: () -> Unit
 ) {
     val incomeCargoList by incomeViewModel.incomeCargoResult.observeAsState()
+    val warehouseId by incomeViewModel.warehouseId.observeAsState()
     val context = LocalContext.current
     val printCount = remember { mutableStateOf(TextFieldValue()) }
     val printConfirmed = remember { mutableStateOf(false) }
@@ -154,6 +157,7 @@ fun IncomeResultScreen(
                 IncomeResultInfo(
                     result = result,
                     modifier = modifier,
+                    viewModel = hiltViewModel(),
                     list = incomeCargoList
                 )
             },
@@ -190,8 +194,8 @@ fun IncomeResultScreen(
                                             width = v.widthCargo,
                                             height = v.heightCargo,
                                             weight = v.weightCargo,
-                                            cargoType = (result.incomeResult.result[3] as Answer.CargoTypeAnswer).answer.name,
-                                            client = (result.incomeResult.result[1] as Answer.ClientAnswer).answer.code
+                                            cargoType = if(warehouseId != 0L) (result.incomeResult.result[2] as Answer.CargoTypeAnswer).answer.name else (result.incomeResult.result[3] as Answer.CargoTypeAnswer).answer.name,
+                                            client = if(warehouseId != 0L) (result.incomeResult.result[0] as Answer.ClientAnswer).answer.code else (result.incomeResult.result[1] as Answer.ClientAnswer).answer.code
                                         )
                                     }
                                 }
@@ -225,19 +229,21 @@ fun IncomeResultScreen(
 @Composable
 private fun IncomeResultInfo(
     result: SurveyState.Result,
+    viewModel: IncomeViewModel,
     modifier: Modifier = Modifier,
     list: List<IncomeCargo>?
 ) {
-    val calc = (result.incomeResult.result[8] as Answer.Calculations).answer
+    val warehouseId by viewModel.warehouseId.observeAsState()
+    val calc = if(warehouseId != 0L) (result.incomeResult.result[7] as Answer.Calculations).answer else (result.incomeResult.result[8] as Answer.Calculations).answer
     val client by remember {
-        mutableStateOf((result.incomeResult.result[1] as Answer.ClientAnswer).answer.code)
+        mutableStateOf(if(warehouseId != 0L) (result.incomeResult.result[0] as Answer.ClientAnswer).answer.code else (result.incomeResult.result[1] as Answer.ClientAnswer).answer.code)
     }
 
     val tariff by remember {
-        mutableStateOf((result.incomeResult.result[4] as Answer.TariffAnswer).answer.name)
+        mutableStateOf(if(warehouseId != 0L) (result.incomeResult.result[3] as Answer.TariffAnswer).answer.name else (result.incomeResult.result[4] as Answer.TariffAnswer).answer.name)
     }
     val cargoType by remember {
-        mutableStateOf((result.incomeResult.result[3] as Answer.CargoTypeAnswer).answer.name)
+        mutableStateOf(if(warehouseId != 0L) (result.incomeResult.result[2] as Answer.CargoTypeAnswer).answer.name else (result.incomeResult.result[3] as Answer.CargoTypeAnswer).answer.name)
     }
     val volume by remember {
         mutableStateOf(calc.totalVolume)
@@ -249,7 +255,7 @@ private fun IncomeResultInfo(
         mutableStateOf(calc.totalPrice)
     }
     val dimensions by remember {
-        mutableStateOf((result.incomeResult.result[7] as Answer.Dimensions).answer)
+        mutableStateOf(if(warehouseId != 0L) (result.incomeResult.result[6] as Answer.Dimensions).answer else (result.incomeResult.result[7] as Answer.Dimensions).answer)
     }
     val writer = MultiFormatWriter()
 
