@@ -9,19 +9,19 @@ interface CargoDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insert(entity: CargoEntity): Long
 
-    @Query("SELECT * FROM ${CargoEntity.TABLE_NAME}")
+    @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} WHERE deleted = 0")
     fun getAll(): Flow<List<CargoEntity>>
 
-    @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} c WHERE c.id = :id")
+    @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} c WHERE c.id = :id AND c.deleted = 0")
     fun getCargo(id: String): CargoEntity
 
-    @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} c WHERE c.barcode=:barcode ORDER BY c.incomeCargoId DESC")
+    @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} c WHERE c.barcode=:barcode AND c.deleted = 0 ORDER BY c.incomeCargoId DESC")
     fun getCargoByBarcode(barcode: String): CargoEntity?
 
-    @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} c WHERE c.roadId = :roadId ORDER BY c.id DESC")
+    @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} c WHERE c.roadId = :roadId AND c.deleted = 0 ORDER BY c.id DESC")
     fun getAllCargosByRoadId(roadId: Long): List<CargoEntity>
 
-    @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} c WHERE c.applicationId = :applicationId ORDER BY c.id DESC")
+    @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} c WHERE c.applicationId = :applicationId AND c.deleted = 0 ORDER BY c.id DESC")
     fun getAllCargosByApplicationId(applicationId: String): List<CargoEntity>
 
     @Delete

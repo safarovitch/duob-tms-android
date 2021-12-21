@@ -12,6 +12,7 @@ import java.util.*
 data class EmployeeEntity(
     @PrimaryKey
     val id: Long?,
+    val deleted: Boolean,
     val name: String,
     val username: String,
     val code: String,

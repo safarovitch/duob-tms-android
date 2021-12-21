@@ -11,10 +11,10 @@ interface WarehouseDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertAll(entities: List<WarehouseEntity>): Void
 
-    @Query("SELECT * FROM ${WarehouseEntity.TABLE_NAME}")
+    @Query("SELECT * FROM ${WarehouseEntity.TABLE_NAME} WHERE deleted = 0")
     fun getAll(): List<WarehouseEntity>
 
-    @Query("SELECT t.* FROM ${WarehouseEntity.TABLE_NAME} t WHERE t.id = :id")
+    @Query("SELECT t.* FROM ${WarehouseEntity.TABLE_NAME} t WHERE t.id = :id AND t.deleted = 0")
     fun getWarehouseById(id: Long): WarehouseEntity
 
     @Delete

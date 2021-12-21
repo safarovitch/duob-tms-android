@@ -59,4 +59,9 @@ class IncomeListViewModel @Inject constructor(
     fun returnCargo(cargo: Cargo) {
         incomeRepository.returnCargo(cargo)
     }
+
+    fun deleteCargo(cargo: Cargo) {
+        incomeRepository.deleteCargo(cargo = cargo)
+    }
+
 }

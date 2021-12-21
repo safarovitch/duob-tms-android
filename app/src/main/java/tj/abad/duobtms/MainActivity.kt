@@ -20,8 +20,9 @@ import timber.log.Timber
 import tj.abad.duobtms.device.DeviceModel
 import tj.abad.duobtms.device.DeviceReceiver
 import tj.abad.duobtms.ui.MainContainer
+import tj.abad.duobtms.work.workers.SyncCargoFromServerToLocalWorker
 import tj.abad.duobtms.work.workers.SyncConstantsWorker
-import tj.abad.duobtms.work.workers.SyncIncomeFromServerToLocalWorker
+import tj.abad.duobtms.work.workers.SyncIncomeCargoFromServerToLocalWorker
 import tj.abad.duobtms.work.workers.SyncRoadWorker
 import java.util.concurrent.TimeUnit
 
@@ -59,7 +60,7 @@ class MainActivity : ComponentActivity() {
                 constraintWorkRequest
             )
             val fromServerToLocalRequest =
-                PeriodicWorkRequestBuilder<SyncIncomeFromServerToLocalWorker>(
+                PeriodicWorkRequestBuilder<SyncIncomeCargoFromServerToLocalWorker>(
                     15,
                     TimeUnit.MINUTES
                 ).setConstraints(constraints).build()
@@ -67,6 +68,16 @@ class MainActivity : ComponentActivity() {
                 "fromServerToLocal",
                 ExistingPeriodicWorkPolicy.KEEP,
                 fromServerToLocalRequest
+            )
+            val cargoFromServerToLocalRequest =
+                PeriodicWorkRequestBuilder<SyncCargoFromServerToLocalWorker>(
+                    15,
+                    TimeUnit.MINUTES
+                ).setConstraints(constraints).build()
+            WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+                "cargoFromServerToLocal",
+                ExistingPeriodicWorkPolicy.KEEP,
+                cargoFromServerToLocalRequest
             )
 
             val roadRequest =

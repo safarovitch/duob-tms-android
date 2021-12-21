@@ -4,6 +4,7 @@ import tj.abad.duobtms.data.local.model.CustomsCodeEntity
 
 class CustomsCode(
     val id: Long?,
+    val deleted: Boolean,
     val productId: Long,
     val code: String,
     val defaultValue: Boolean,
@@ -19,6 +20,7 @@ class CustomsCode(
     fun toEntity(): CustomsCodeEntity {
         return CustomsCodeEntity(
             id = id,
+            deleted = deleted,
             productId = productId,
             code = code,
             defaultValue = defaultValue,

@@ -13,6 +13,7 @@ import java.util.*
 data class ProviderEntity(
     @PrimaryKey
     val id: Long? = null,
+    val deleted: Boolean,
     val name: String,
     val address: String? = null,
     val code: String,
@@ -25,6 +26,7 @@ data class ProviderEntity(
     fun toDto(): Provider {
         return Provider(
             id,
+            deleted,
             name,
             address,
             code,

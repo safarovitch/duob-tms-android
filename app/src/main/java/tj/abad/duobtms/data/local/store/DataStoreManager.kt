@@ -68,8 +68,12 @@ class DataStoreManager(private val context: Context) {
         it[longPreferencesKey("application_last_point")] ?: 0L
     }
 
-    val incomeLastPoint: Flow<Long> = context.datastore.data.map {
-        it[longPreferencesKey("income_last_point")] ?: 0L
+    val incomeCargoLastPoint: Flow<Long> = context.datastore.data.map {
+        it[longPreferencesKey("income_cargos_last_point")] ?: 0L
+    }
+
+    val cargoLastPoint: Flow<Long> = context.datastore.data.map {
+        it[longPreferencesKey("cargos_last_point")] ?: 0L
     }
 
     val isUserLoggedIn: Flow<Boolean> = context.datastore.data.map { preferences ->

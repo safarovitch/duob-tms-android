@@ -5,6 +5,7 @@ import java.util.*
 
 class Tariff(
     val id: Long?,
+    val deleted: Boolean,
     val name: String,
     val defaultValue: Boolean,
     val bottomDiscount: Double,
@@ -29,6 +30,7 @@ class Tariff(
     fun toEntity(): TariffEntity {
         return TariffEntity(
             id,
+            deleted,
             name,
             defaultValue,
             bottomDiscount,

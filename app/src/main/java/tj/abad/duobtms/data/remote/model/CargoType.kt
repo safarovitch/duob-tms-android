@@ -4,6 +4,7 @@ import tj.abad.duobtms.data.local.model.CargoTypeEntity
 
 class CargoType(
     val id: Long?,
+    val deleted: Boolean,
     val name: String,
     val defaultValue: Boolean,
     val calculationRateWeight: Boolean,
@@ -15,6 +16,7 @@ class CargoType(
     fun toEntity(): CargoTypeEntity {
         return CargoTypeEntity(
             id = id,
+            deleted = deleted,
             name = name,
             defaultValue = defaultValue, calculationRateWeight = calculationRateWeight,
             discount = discount,

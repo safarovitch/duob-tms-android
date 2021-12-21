@@ -6,6 +6,7 @@ import java.util.*
 
 class Client(
     val id: Long?,
+    val deleted: Boolean,
     val name: String,
     val username: String,
     val code: String,
@@ -17,7 +18,7 @@ class Client(
 ) {
     fun toEntity(): ClientEntity {
         return ClientEntity(
-            id = id, name = name, username = username, code = code, phoneNumber = phoneNumber, address = address,
+            id = id, deleted = deleted, name = name, username = username, code = code, phoneNumber = phoneNumber, address = address,
             amount = amount,balance = balance)
     }
 }

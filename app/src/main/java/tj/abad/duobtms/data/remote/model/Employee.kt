@@ -5,6 +5,7 @@ import java.util.*
 
 class Employee(
     val id: Long?,
+    val deleted: Boolean,
     val name: String,
     val username: String,
     val code: String,
@@ -16,6 +17,7 @@ class Employee(
     fun toEntity(): EmployeeEntity {
         return EmployeeEntity(
             id = id,
+            deleted = deleted,
             name = name,
             username = username,
             code = code,

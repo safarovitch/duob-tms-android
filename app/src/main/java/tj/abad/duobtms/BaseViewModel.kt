@@ -17,7 +17,7 @@ import tj.abad.duobtms.data.local.store.DataStoreManager.Companion.USER_WAREHOUS
 import tj.abad.duobtms.device.DeviceModel
 import tj.abad.duobtms.work.workers.ApplicationSyncFromServerWorker
 import tj.abad.duobtms.work.workers.SyncConstantsWorker
-import tj.abad.duobtms.work.workers.SyncIncomeFromServerToLocalWorker
+import tj.abad.duobtms.work.workers.SyncIncomeCargoFromServerToLocalWorker
 import tj.abad.duobtms.work.workers.SyncRoadWorker
 import javax.inject.Inject
 
@@ -52,7 +52,7 @@ open class BaseViewModel @Inject constructor(
         WorkManager.getInstance(cnt).enqueue(constraintWorkRequest)
 
         val fromServerToLocalRequest =
-            OneTimeWorkRequestBuilder<SyncIncomeFromServerToLocalWorker>().setConstraints(
+            OneTimeWorkRequestBuilder<SyncIncomeCargoFromServerToLocalWorker>().setConstraints(
                 constraints
             ).build()
         WorkManager.getInstance(cnt).enqueue(fromServerToLocalRequest)

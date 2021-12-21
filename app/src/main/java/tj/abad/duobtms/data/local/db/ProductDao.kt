@@ -12,10 +12,10 @@ interface ProductDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertAll(entities: List<ProductEntity>): Void
 
-    @Query("SELECT * FROM ${ProductEntity.TABLE_NAME}")
+    @Query("SELECT * FROM ${ProductEntity.TABLE_NAME} WHERE deleted = 0")
     fun getAll(): List<ProductEntity>
 
-    @Query("SELECT * FROM ${ProductEntity.TABLE_NAME} t WHERE t.id=:charId ORDER BY t.name")
+    @Query("SELECT * FROM ${ProductEntity.TABLE_NAME} t WHERE t.id=:charId AND t.deleted = 0 ORDER BY t.name")
     fun getProduct(charId: Long): Flow<ProductEntity?>
 
     @Delete

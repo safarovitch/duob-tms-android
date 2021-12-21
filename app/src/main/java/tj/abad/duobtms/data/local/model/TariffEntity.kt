@@ -12,6 +12,7 @@ import tj.abad.duobtms.data.remote.model.Tariff
 data class TariffEntity(
     @PrimaryKey
     val id: Long? = null,
+    val deleted: Boolean,
     val name: String,
     val defaultValue: Boolean,
     val bottomDiscount: Double,
@@ -38,6 +39,7 @@ data class TariffEntity(
     fun toDto(): Tariff {
         return Tariff(
             id,
+            deleted,
             name,
             defaultValue,
             bottomDiscount,

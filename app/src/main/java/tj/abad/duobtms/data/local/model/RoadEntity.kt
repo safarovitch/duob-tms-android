@@ -12,6 +12,7 @@ import tj.abad.duobtms.data.remote.model.Road
 data class RoadEntity(
     @PrimaryKey
     val id: Long,
+    val deleted: Boolean,
     val truckNumber: String,
     val trailerNumber: String?,
     val arrivalDate: String,
@@ -26,6 +27,7 @@ data class RoadEntity(
     fun toDto(): Road {
         return Road(
             id = id,
+            deleted = deleted,
             truckNumber = truckNumber,
             trailerNumber = trailerNumber,
             arrivalDate = arrivalDate,

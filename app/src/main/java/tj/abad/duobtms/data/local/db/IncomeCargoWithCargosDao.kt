@@ -11,30 +11,39 @@ interface IncomeCargoWithCargosDao {
     fun insert(entity: IncomeCargoEntity): Long
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insert(entities: List<CargoEntity>)
+    fun insertAllIncomeCargos(entities: List<IncomeCargoEntity>): Void
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun insertAllCargos(entities: List<CargoEntity>): Void
 
     @Transaction
     fun insert(incomeCargoEntity: IncomeCargoEntity, cargoEntities: List<CargoEntity>): String {
-        insert(cargoEntities)
+        insertAllCargos(cargoEntities)
         insert(incomeCargoEntity)
         return incomeCargoEntity.UUID
     }
 
     @Transaction
-    @Query("SELECT distinct ic.UUID, ic.* FROM ${IncomeCargoEntity.TABLE_NAME} ic JOIN cargos c ON c.incomeCargoId = ic.UUID WHERE c.warehouseId = :warehouseId")
+    @Query("SELECT distinct ic.UUID, ic.* FROM ${IncomeCargoEntity.TABLE_NAME} ic JOIN cargos c ON c.incomeCargoId = ic.UUID WHERE c.warehouseId = :warehouseId AND ic.deleted = 0")
     fun getAllIncomeCargosWithCargos(warehouseId: Long): List<IncomeCargoEntity>
 
-    @Query("SELECT * FROM ${IncomeCargoEntity.TABLE_NAME} WHERE UUID = :incomeId ")
+    @Query("SELECT * FROM ${IncomeCargoEntity.TABLE_NAME} WHERE UUID = :incomeId AND deleted = 0")
     fun getIncomeCargoEntityById(incomeId: String): IncomeCargoEntity
 
 
-    @Query("SELECT * FROM ${IncomeCargoEntity.TABLE_NAME} WHERE UUID = :UUID ")
+    @Query("SELECT * FROM ${IncomeCargoEntity.TABLE_NAME} WHERE UUID = :UUID AND deleted = 0")
     fun getIncomeCargoEntityByUUID(UUID: String): IncomeCargoEntity
 
-    @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} WHERE barcode = :barcode ")
+    @Query("SELECT * FROM ${IncomeCargoEntity.TABLE_NAME} WHERE UUID = :UUID")
+    fun getIncomeCargoEntityByUUIDForSync(UUID: String): IncomeCargoEntity
+
+    @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} WHERE barcode = :barcode AND deleted = 0")
     fun getCargoEntityByBarcode(barcode: String): CargoEntity?
 
-    @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} WHERE incomeCargoId = :incomeId ")
+    @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} WHERE barcode = :barcode ")
+    fun getCargoEntityByBarcodeForSync(barcode: String): CargoEntity?
+
+    @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} WHERE incomeCargoId = :incomeId AND deleted = 0")
     fun getCargoEntitiesByIncomeId(incomeId: String): List<CargoEntity>
 
     @Transaction

@@ -106,8 +106,19 @@ open class RoadRepository(
     fun syncCargo(barcode: String?) {
         if (barcode != null) {
             runBlocking {
-                val cargo = db.incomeCargoWithCargosDao().getCargoEntityByBarcode(barcode)!!.toDto()
+                val cargo = db.incomeCargoWithCargosDao().getCargoEntityByBarcodeForSync(barcode)!!.toDto()
                 api.updateCargo(cargo)
+            }
+        } else {
+            throw Exception()
+        }
+    }
+
+    fun syncIncomeCargo(incomeCargoId: String?) {
+        if (incomeCargoId != null) {
+            runBlocking {
+                val incomeCargo = db.incomeCargoWithCargosDao().getIncomeCargoEntityByUUIDForSync(incomeCargoId).toDto()
+                api.updateIncomeCargo(incomeCargo)
             }
         } else {
             throw Exception()

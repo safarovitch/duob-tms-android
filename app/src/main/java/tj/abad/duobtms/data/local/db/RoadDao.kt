@@ -11,7 +11,7 @@ interface RoadDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insert(roadEntities: List<RoadEntity>)
 
-    @Query("SELECT * FROM ${RoadEntity.TABLE_NAME} r WHERE r.status=:status ORDER BY r.id")
+    @Query("SELECT * FROM ${RoadEntity.TABLE_NAME} r WHERE r.status=:status AND r.deleted = 0 ORDER BY r.id")
     fun getAll(status: Boolean = false): List<RoadEntity>
 
 }

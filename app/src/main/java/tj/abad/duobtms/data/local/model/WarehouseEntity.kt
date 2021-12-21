@@ -12,6 +12,7 @@ import java.util.*
 data class WarehouseEntity(
     @PrimaryKey
     val id: Long? = null,
+    val deleted: Boolean,
     val name: String,
     val destination: Boolean
 ) {
@@ -20,7 +21,7 @@ data class WarehouseEntity(
     }
 
     fun toDto(): Warehouse {
-        return Warehouse(id, name, destination)
+        return Warehouse(id, deleted, name, destination)
     }
 
 }

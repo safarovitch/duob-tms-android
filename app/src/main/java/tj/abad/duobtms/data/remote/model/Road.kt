@@ -4,6 +4,7 @@ import tj.abad.duobtms.data.local.model.RoadEntity
 
 data class Road(
     val id: Long,
+    val deleted: Boolean,
     val truckNumber: String,
     val trailerNumber: String?,
     val arrivalDate: String,
@@ -16,6 +17,7 @@ data class Road(
     fun toEntity(): RoadEntity {
         return RoadEntity(
             id = id,
+            deleted = deleted,
             truckNumber = truckNumber,
             trailerNumber = trailerNumber,
             arrivalDate = arrivalDate,

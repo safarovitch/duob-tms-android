@@ -12,9 +12,9 @@ interface ApplicationDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insert(applicationEntities: List<ApplicationEntity>)
 
-    @Query("SELECT * FROM ${ApplicationEntity.TABLE_NAME}")
+    @Query("SELECT * FROM ${ApplicationEntity.TABLE_NAME} WHERE deleted = 0")
     fun getAll(): List<ApplicationEntity>
 
-    @Query("SELECT * FROM ${ApplicationEntity.TABLE_NAME} WHERE id = :applicationId")
+    @Query("SELECT * FROM ${ApplicationEntity.TABLE_NAME} WHERE id = :applicationId AND deleted = 0")
     fun getById(applicationId: String): ApplicationEntity
 }

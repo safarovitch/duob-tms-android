@@ -7,13 +7,13 @@ import androidx.room.PrimaryKey
 import tj.abad.duobtms.data.local.model.ApplicationEntity.Companion.TABLE_NAME
 import tj.abad.duobtms.data.remote.model.Application
 import tj.abad.duobtms.data.remote.model.CargoStatus
-import java.util.*
 
 @Immutable
 @Entity(tableName = TABLE_NAME, indices = [(Index(value = ["id"], unique = true))])
 data class ApplicationEntity(
     @PrimaryKey
     val id: String,
+    val deleted: Boolean,
     val clientId: Long,
     val amount: Double,
     var status: CargoStatus,
@@ -24,6 +24,13 @@ data class ApplicationEntity(
     }
 
     fun toDto(): Application {
-        return Application(id = id, clientId = clientId, amount = amount, status = status, createdById = createdById)
+        return Application(
+            id = id,
+            deleted = deleted,
+            clientId = clientId,
+            amount = amount,
+            status = status,
+            createdById = createdById
+        )
     }
 }

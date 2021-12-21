@@ -12,6 +12,7 @@ import tj.abad.duobtms.data.remote.model.Product
 data class ProductEntity(
     @PrimaryKey
     val id: Long? = null,
+    val deleted: Boolean,
     val name: String,
     val defaultValue: Boolean
 ) {
@@ -20,6 +21,6 @@ data class ProductEntity(
     }
 
     fun toDto(): Product {
-        return Product(id, name, defaultValue)
+        return Product(id, deleted, name, defaultValue)
     }
 }

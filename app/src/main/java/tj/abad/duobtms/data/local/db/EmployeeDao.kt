@@ -14,10 +14,10 @@ interface EmployeeDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertAll(entities: List<EmployeeEntity>): Void
 
-    @Query("SELECT * FROM ${EmployeeEntity.TABLE_NAME}")
+    @Query("SELECT * FROM ${EmployeeEntity.TABLE_NAME} WHERE deleted = 0")
     fun getAll(): Flow<List<EmployeeEntity>>
 
-    @Query("SELECT * FROM ${EmployeeEntity.TABLE_NAME} t WHERE t.id=:charId ORDER BY t.name")
+    @Query("SELECT * FROM ${EmployeeEntity.TABLE_NAME} t WHERE t.id=:charId AND t.deleted = 0 ORDER BY t.name")
     fun getProvider(charId: Long): Flow<EmployeeEntity?>
 
     @Delete

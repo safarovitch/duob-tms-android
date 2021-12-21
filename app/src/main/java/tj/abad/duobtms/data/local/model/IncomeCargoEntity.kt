@@ -16,12 +16,13 @@ import java.time.format.DateTimeFormatter
 data class IncomeCargoEntity (
     @PrimaryKey
     val UUID: String,
+    var deleted: Boolean,
     val cWeight: Double,
     val cLength: Double,
     val cWidth: Double,
     val cHeight: Double,
     val groupCargo: Boolean,
-    val qtyInGroup: Int,
+    var qtyInGroup: Int,
     val typeCalculation: String,
     val priceOne: Double,
     val totalWeight: Double,
@@ -49,6 +50,7 @@ data class IncomeCargoEntity (
         val dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")
         return   IncomeCargo(
             id = UUID,
+            deleted = deleted,
             weightCargo = cWeight,
             widthCargo = cWidth,
             lengthCargo = cLength,
