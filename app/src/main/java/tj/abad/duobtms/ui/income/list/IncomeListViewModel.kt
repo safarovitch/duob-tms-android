@@ -10,6 +10,7 @@ import com.android.decode.ReadListener
 import dagger.hilt.android.lifecycle.HiltViewModel
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.remote.model.Cargo
+import tj.abad.duobtms.data.remote.model.CargoDimensionsModel
 import tj.abad.duobtms.data.remote.model.IncomeCargo
 import tj.abad.duobtms.data.repository.IncomeRepository
 import javax.inject.Inject
@@ -58,6 +59,10 @@ class IncomeListViewModel @Inject constructor(
 
     fun returnCargo(cargo: Cargo) {
         incomeRepository.returnCargo(cargo)
+    }
+
+    fun editCargo(barcode: String, cargoDimensionsModel: CargoDimensionsModel) {
+        incomeRepository.editCargo(barcode, cargoDimensionsModel)
     }
 
     fun deleteCargo(cargo: Cargo) {

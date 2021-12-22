@@ -38,12 +38,11 @@ import tj.abad.duobtms.ui.bottomsheet.CargoDeleteDialog
 import tj.abad.duobtms.ui.bottomsheet.CargoReturnDialog
 import tj.abad.duobtms.ui.income.list.IncomeListViewModel
 import tj.abad.duobtms.utils.supportWideScreen
-import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
 
 @Composable
 fun CargoPage(
     barcode: String,
+    navigateToCargo: (String) -> Unit,
     listViewModel: IncomeListViewModel,
     btPrinterViewModel: BtPrinterViewModel,
     onBackPressed: () -> Unit,
@@ -101,107 +100,114 @@ fun CargoPage(
                                         expanded = expandDropDown.value,
                                         onDismissRequest = { expandDropDown.value = false },
                                     ) {
+                                        DropdownMenuItem(onClick = {
+                                            openPrinterDialog.value = true
+                                            expandDropDown.value = false
+                                        }) {
+                                            Text(text = "Печать")
+//                                            Icon(
+//                                                modifier = Modifier,
+//                                                imageVector = Icons.Filled.Print,
+//                                                contentDescription = stringResource(id = R.string.print_barcode),
+//                                                tint = androidx.compose.ui.graphics.Color.Blue
+//                                            )
+
+                                        }
+
                                         if (cargo != null && incomeCargo != null && cargo!!.warehouseId == warehouseId && incomeCargo!!.warehouseId == warehouseId && cargo!!.status != CargoStatus.RETURNED) {
                                             DropdownMenuItem(onClick = {
                                                 openReturnDialog.value = true
                                                 expandDropDown.value = false
                                             }) {
-                                                Icon(
-                                                    modifier = Modifier,
-                                                    imageVector = Icons.Filled.Refresh,
-                                                    contentDescription = stringResource(id = R.string.cargoReturn),
-                                                    tint = androidx.compose.ui.graphics.Color.Blue
-                                                )
+                                                Text(text = "Возврат")
+//                                                Icon(
+//                                                    modifier = Modifier,
+//                                                    imageVector = Icons.Filled.Refresh,
+//                                                    contentDescription = stringResource(id = R.string.cargoReturn),
+//                                                    tint = androidx.compose.ui.graphics.Color.Blue
+//                                                )
                                             }
-                                        }
-                                        DropdownMenuItem(onClick = {
-                                            openPrinterDialog.value = true
-                                            expandDropDown.value = false
-                                        }) {
-                                            Icon(
-                                                modifier = Modifier,
-                                                imageVector = Icons.Filled.Print,
-                                                contentDescription = stringResource(id = R.string.print_barcode),
-                                                tint = androidx.compose.ui.graphics.Color.Blue
-                                            )
 
-                                        }
-                                        if (cargo != null && incomeCargo != null && cargo!!.warehouseId == warehouseId && incomeCargo!!.warehouseId == warehouseId && cargo!!.status != CargoStatus.RETURNED) {
+
                                             DropdownMenuItem(onClick = {
                                                 openDeleteDialog.value = true
                                                 expandDropDown.value = false
                                             }) {
-                                                Icon(
+                                                Text(text = "Удалить")
+                                                /*Icon(
                                                     modifier = Modifier,
                                                     imageVector = Icons.Filled.Delete,
                                                     contentDescription = "more options button",
                                                     tint = androidx.compose.ui.graphics.Color.Blue
-                                                )
+                                                )*/
                                             }
-                                        }
 
-                                        DropdownMenuItem(onClick = {
-                                            expandDropDown.value = false
-                                        }) {
-                                            Icon(
-                                                modifier = Modifier,
-                                                imageVector = Icons.Filled.Edit,
-                                                contentDescription = "more options button",
-                                                tint = androidx.compose.ui.graphics.Color.Blue
-                                            )
+
+                                            DropdownMenuItem(onClick = {
+                                                expandDropDown.value = false
+                                                navigateToCargo(cargo!!.barcode)
+
+                                            }) {
+                                                Text(text = "Изменить")
+//                                            Icon(
+//                                                modifier = Modifier,
+//                                                imageVector = Icons.Filled.Edit,
+//                                                contentDescription = "more options button",
+//                                                tint = androidx.compose.ui.graphics.Color.Blue
+//                                            )
+                                            }
                                         }
                                     }
                                 }
-                            }
+                                BarcodePrinterDialog(
+                                    openDialog = openPrinterDialog,
+                                    printConfirmed = printConfirmed,
+                                    printCount = printCount
+                                )
 
-                            BarcodePrinterDialog(
-                                openDialog = openPrinterDialog,
-                                printConfirmed = printConfirmed,
-                                printCount = printCount
-                            )
-
-                            CargoReturnDialog(
-                                openDialog = openReturnDialog,
-                                returnConfirmed = returnConfirmed
-                            ) {
-                                onBackPressed()
-                            }
-
-                            CargoDeleteDialog(
-                                openDialog = openDeleteDialog,
-                                deleteConfirmed = deleteConfirmed
-                            ) {
-                                onBackPressed()
-                            }
-
-                            if (printConfirmed.value) {
-                                printConfirmed.value = false
-                                if (btPrinterViewModel.binder.isConnected) {
-                                    btPrinterViewModel.printBarcode(
-                                        count = if (printCount.value.text.isNotEmpty()) printCount.value.text.toInt() else 2,
-                                        context = context,
-                                        cargo = cargo!!,
-                                        length = incomeCargo!!.lengthCargo,
-                                        width = incomeCargo!!.widthCargo,
-                                        height = incomeCargo!!.heightCargo,
-                                        weight = incomeCargo!!.totalWeight,
-                                        client = incomeCargo!!.clientDto!!.code,
-                                        cargoType = incomeCargo!!.cargoTypeDto!!.name
-                                    )
-                                } else {
-                                    openSheet()
-                                    Toast.makeText(
-                                        context,
-                                        "Принтер не соединен!",
-                                        Toast.LENGTH_SHORT
-                                    ).show()
+                                CargoReturnDialog(
+                                    openDialog = openReturnDialog,
+                                    returnConfirmed = returnConfirmed
+                                ) {
+                                    onBackPressed()
                                 }
-                            }
-                            if (returnConfirmed.value && cargo != null) {
-                                listViewModel.returnCargo(cargo = cargo!!)
-                            }
-                            if(deleteConfirmed.value && cargo != null) {
-                                listViewModel.deleteCargo(cargo = cargo!!)
+
+                                CargoDeleteDialog(
+                                    openDialog = openDeleteDialog,
+                                    deleteConfirmed = deleteConfirmed
+                                ) {
+                                    onBackPressed()
+                                }
+
+                                if (printConfirmed.value) {
+                                    printConfirmed.value = false
+                                    if (btPrinterViewModel.binder.isConnected) {
+                                        btPrinterViewModel.printBarcode(
+                                            count = if (printCount.value.text.isNotEmpty()) printCount.value.text.toInt() else 2,
+                                            context = context,
+                                            cargo = cargo!!,
+                                            length = incomeCargo!!.lengthCargo,
+                                            width = incomeCargo!!.widthCargo,
+                                            height = incomeCargo!!.heightCargo,
+                                            weight = incomeCargo!!.totalWeight,
+                                            client = incomeCargo!!.clientDto!!.code,
+                                            cargoType = incomeCargo!!.cargoTypeDto!!.name
+                                        )
+                                    } else {
+                                        openSheet()
+                                        Toast.makeText(
+                                            context,
+                                            "Принтер не соединен!",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                }
+                                if (returnConfirmed.value && cargo != null) {
+                                    listViewModel.returnCargo(cargo = cargo!!)
+                                }
+                                if (deleteConfirmed.value && cargo != null) {
+                                    listViewModel.deleteCargo(cargo = cargo!!)
+                                }
                             }
                         }
                     )

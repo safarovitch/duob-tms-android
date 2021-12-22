@@ -17,19 +17,19 @@ data class IncomeCargoEntity (
     @PrimaryKey
     val UUID: String,
     var deleted: Boolean,
-    val cWeight: Double,
-    val cLength: Double,
-    val cWidth: Double,
-    val cHeight: Double,
+    var cWeight: Double,
+    var cLength: Double,
+    var cWidth: Double,
+    var cHeight: Double,
     val groupCargo: Boolean,
     var qtyInGroup: Int,
     val typeCalculation: String,
-    val priceOne: Double,
-    val totalWeight: Double,
-    val discount: Double,
-    val amount: Double,
-    val priceOneVolume: Double,
-    val totalVolume: Double,
+    var priceOne: Double,
+    var totalWeight: Double,
+    var discount: Double,
+    var amount: Double,
+    var priceOneVolume: Double,
+    var totalVolume: Double,
     val createdBy: Long,
     val productId: Long,
     val customCodeId: Long,
@@ -39,7 +39,8 @@ data class IncomeCargoEntity (
     val cargoTypeId: Long,
     val tariffId: Long,
     val createdDate: LocalDateTime,
-    val updatedDate: LocalDateTime
+    var updatedDate: LocalDateTime,
+    var updatedBy: String? = null
 
 ) {
     companion object {
@@ -73,7 +74,8 @@ data class IncomeCargoEntity (
             tariffId = tariffId,
             priceOneVolume = priceOneVolume,
             createdDate = createdDate.format(dateFormatter),
-            updatedDate = updatedDate.format(dateFormatter)
+            updatedDate = updatedDate.format(dateFormatter),
+            updatedBy = updatedBy
         )
     }
 }

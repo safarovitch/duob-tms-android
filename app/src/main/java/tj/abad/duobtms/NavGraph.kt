@@ -15,6 +15,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.navArgument
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
+import tj.abad.duobtms.ui.income.cargo.CargoEditPage
 import tj.abad.duobtms.ui.income.cargo.CargoPage
 import tj.abad.duobtms.ui.income.income.IncomePage
 import tj.abad.duobtms.ui.income.list.IncomeListPage
@@ -109,6 +110,18 @@ fun NavGraph(
                 btPrinterViewModel = hiltViewModel(),
                 onBackPressed = actions.upPress,
                 openSheet = openSheet,
+                navigateToCargo = actions.navigateToEditCargo,
+                barcode = it.arguments?.getString("barcode") ?: ""
+            )
+        }
+
+        composable(
+            MainDestinations.CARGO_EDIT_ROUTE + "/{barcode}",
+            arguments = listOf(navArgument("barcode") { type = NavType.StringType })
+        ) {
+            CargoEditPage(
+                listViewModel = hiltViewModel(),
+                onBackPressed = actions.upPress,
                 barcode = it.arguments?.getString("barcode") ?: ""
             )
         }
@@ -177,6 +190,11 @@ class MainActions(navController: NavHostController) {
     val navigateToCargo: (String) -> Unit = { barcode: String ->
         navController.navigate("${MainDestinations.CARGO_ROUTE}/$barcode")
     }
+
+    val navigateToEditCargo: (String) -> Unit = { barcode: String ->
+        navController.navigate("${MainDestinations.CARGO_EDIT_ROUTE}/$barcode")
+    }
+
     val navigateToIncomeCargo: () -> Unit = {
         navController.navigate(MainDestinations.INCOME_ROUTE)
     }

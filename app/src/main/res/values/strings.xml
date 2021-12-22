@@ -4,6 +4,7 @@
     <string name="income_cargo_list">Остаток склада</string>
     <string name="income_cargo">Груз</string>
     <string name="income_create">Оформление груза</string>
+    <string name="income_edit">Изменение груза</string>
     <string name="applications">Заявки на выдачу</string>
     <string name="cargoReturn">Возврат груза</string>
     <string name="application_client">Выберите клиента</string>
@@ -16,6 +17,7 @@
     <string name="previous">Назад</string>
     <string name="next">Далее</string>
     <string name="done">Завершить</string>
+    <string name="save">Сохранить</string>
     <string name="to_main">На главную</string>
     <string name="print_barcode">Распечатать</string>
     <string name="close">Закрыт</string>

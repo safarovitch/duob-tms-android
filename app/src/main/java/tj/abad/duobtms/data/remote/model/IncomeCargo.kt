@@ -35,6 +35,7 @@ data class IncomeCargo(
     var cargoDtos: List<Cargo> = listOf(),
     var createdDate: String? = null,
     var updatedDate: String? = null,
+    var updatedBy: String? = null,
     val syncDate: Long = 0L
 ) {
     fun toEntity(): IncomeCargoEntity {
@@ -67,7 +68,8 @@ data class IncomeCargo(
             ),
             updatedDate = if (updatedDate == null) LocalDateTime.now() else LocalDateTime.parse(
                 updatedDate
-            )
+            ),
+            updatedBy = updatedBy
         )
     }
 }

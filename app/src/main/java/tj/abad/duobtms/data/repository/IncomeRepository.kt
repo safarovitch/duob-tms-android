@@ -15,6 +15,7 @@ import tj.abad.duobtms.ui.income.income.Answer
 import tj.abad.duobtms.ui.income.income.IncomeResult
 import tj.abad.duobtms.ui.income.income.Question
 import tj.abad.duobtms.ui.income.income.Survey
+import tj.abad.duobtms.utils.getCargoCalculations
 import tj.abad.duobtms.work.workers.SyncCargoWorker
 import tj.abad.duobtms.work.workers.SyncIncomeCargoWorker
 import tj.abad.duobtms.work.workers.SyncIncomeFromLocalToServerWorker
@@ -118,17 +119,61 @@ open class IncomeRepository(
         }
     }
 
+    fun editCargo(barcode: String, cargoDimensionsModel: CargoDimensionsModel) {
+        runBlocking(Dispatchers.IO) {
+            val incomeCargo = db.incomeCargoWithCargosDao().getCargoInformationByBarcode(barcode)
+            val tariff = db.tariffDao().getTariffById(incomeCargo!!.tariffId)
+            val cargoType = db.cargoTypeDao().getCargoTypeById(incomeCargo.cargoTypeId)
+            cargoDimensionsModel.groupCargo = incomeCargo.groupCargo
+            cargoDimensionsModel.quantity = incomeCargo.qtyInGroup.toString()
+            val calc = getCargoCalculations(
+                cargoType = cargoType!!.toDto(),
+                dimensions = cargoDimensionsModel,
+                calcType = incomeCargo.typeCalculation,
+                tariff = tariff!!.toDto(),
+                manualPrice = incomeCargo.priceOne,
+            )
+            val updateBy = runBlocking { dataStoreManager.userName.first() }
+            incomeCargo.cWeight = cargoDimensionsModel.cWeight.toDoubleOrNull() ?: 0.0
+            incomeCargo.cLength = cargoDimensionsModel.cLength.toDoubleOrNull() ?: 0.0
+            incomeCargo.cWidth = cargoDimensionsModel.cWidth.toDoubleOrNull() ?: 0.0
+            incomeCargo.cHeight = cargoDimensionsModel.cHeight.toDoubleOrNull() ?: 0.0
+            incomeCargo.priceOne = calc.priceOne
+            incomeCargo.totalWeight = calc.totalWeight
+            incomeCargo.priceOneVolume = calc.priceOneVolume
+            incomeCargo.updatedDate = LocalDateTime.now()
+            incomeCargo.totalVolume = calc.totalVolume
+            incomeCargo.updatedBy = updateBy
+            incomeCargo.amount =
+                if (incomeCargo.groupCargo) calc.totalPrice else (calc.totalPrice / incomeCargo.qtyInGroup)
+            incomeCargo.discount = calc.discount
+            db.incomeCargoWithCargosDao().insert(incomeCargo)
+            val incomeCargoData = workDataOf("id" to incomeCargo.UUID)
+            val constraint =
+                Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
+                    .setRequiresBatteryNotLow(true).build()
+
+            val incomeWorkRequest = OneTimeWorkRequestBuilder<SyncIncomeCargoWorker>()
+                .setConstraints(constraint).setInputData(incomeCargoData).build()
+            WorkManager.getInstance(context).enqueue(incomeWorkRequest)
+        }
+    }
+
     fun deleteCargo(cargo: Cargo) {
         runBlocking(Dispatchers.IO) {
+            val updatedBy = dataStoreManager.userName.first()
             val incomeCargo =
                 db.incomeCargoWithCargosDao().getCargoInformationByBarcode(cargo.barcode)
             if (incomeCargo != null && incomeCargo.groupCargo) {
                 if (incomeCargo.qtyInGroup > 1) {
+                    incomeCargo.updatedBy = updatedBy
                     incomeCargo.qtyInGroup -= 1
                 } else if (incomeCargo.qtyInGroup == 1) {
+                    incomeCargo.updatedBy = updatedBy
                     incomeCargo.deleted = true
                 }
             } else if (incomeCargo != null && !incomeCargo.groupCargo) {
+                incomeCargo.updatedBy = updatedBy
                 incomeCargo.deleted = true
             }
             if (incomeCargo != null) db.incomeCargoWithCargosDao().insert(incomeCargo)
