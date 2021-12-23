@@ -12,10 +12,10 @@ interface ClientDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertAll(entities: List<ClientEntity>): Void
 
-    @Query("SELECT * FROM ${ClientEntity.TABLE_NAME}")
+    @Query("SELECT * FROM ${ClientEntity.TABLE_NAME} WHERE deleted = 0")
     fun getAll(): List<ClientEntity>
 
-    @Query("SELECT * FROM ${ClientEntity.TABLE_NAME} t WHERE t.id=:charId ORDER BY t.name")
+    @Query("SELECT * FROM ${ClientEntity.TABLE_NAME} t WHERE t.id=:charId AND t.deleted = 0 ORDER BY t.name")
     fun getClient(charId: Long): ClientEntity?
 
     @Delete

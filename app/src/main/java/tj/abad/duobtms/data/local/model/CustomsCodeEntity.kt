@@ -13,6 +13,7 @@ import java.util.*
 data class CustomsCodeEntity(
     @PrimaryKey
     val id: Long? = null,
+    val deleted: Boolean,
     val productId: Long,
     val code: String,
     val defaultValue: Boolean,
@@ -30,6 +31,7 @@ data class CustomsCodeEntity(
     fun toDto(): CustomsCode {
         return CustomsCode(
             id,
+            deleted,
             productId,
             code,
             defaultValue,

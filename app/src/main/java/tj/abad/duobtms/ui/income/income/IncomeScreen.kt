@@ -32,13 +32,12 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.MultiFormatWriter
 import tj.abad.duobtms.R
 import tj.abad.duobtms.data.remote.model.IncomeCargo
 import tj.abad.duobtms.ui.InsetAwareTopAppBar
-import tj.abad.duobtms.ui.bottomsheet.BarcodePrinterDialog2
+import tj.abad.duobtms.ui.bottomsheet.BarcodePrinterDialog
 import tj.abad.duobtms.ui.bottomsheet.BtPrinterViewModel
 import tj.abad.duobtms.ui.theme.progressIndicatorBackground
 import tj.abad.duobtms.utils.supportWideScreen
@@ -135,6 +134,7 @@ fun IncomeResultScreen(
     val context = LocalContext.current
     val printCount = remember { mutableStateOf(TextFieldValue()) }
     val printConfirmed = remember { mutableStateOf(false) }
+    val openDialog = remember { mutableStateOf(false) }
     val showDialog = remember { mutableStateOf(false) }
 
     Surface(modifier = Modifier.supportWideScreen()) {
@@ -194,8 +194,8 @@ fun IncomeResultScreen(
                                             width = v.widthCargo,
                                             height = v.heightCargo,
                                             weight = v.weightCargo,
-                                            cargoType = if(warehouseId != 0L) (result.incomeResult.result[2] as Answer.CargoTypeAnswer).answer.name else (result.incomeResult.result[3] as Answer.CargoTypeAnswer).answer.name,
-                                            client = if(warehouseId != 0L) (result.incomeResult.result[0] as Answer.ClientAnswer).answer.code else (result.incomeResult.result[1] as Answer.ClientAnswer).answer.code
+                                            cargoType = if (warehouseId != 0L) (result.incomeResult.result[2] as Answer.CargoTypeAnswer).answer.name else (result.incomeResult.result[3] as Answer.CargoTypeAnswer).answer.name,
+                                            client = if (warehouseId != 0L) (result.incomeResult.result[0] as Answer.ClientAnswer).answer.code else (result.incomeResult.result[1] as Answer.ClientAnswer).answer.code
                                         )
                                     }
                                 }
@@ -211,13 +211,27 @@ fun IncomeResultScreen(
                         }
                         Button(
                             onClick = {
-                                showDialog.value = true
+                                if (btPrinterViewModel.binder.isConnected)
+                                    openDialog.value = true
+                                else {
+                                    openSheet()
+                                    Toast.makeText(
+                                        context,
+                                        "Принтер не соединен!",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
                             },
                             modifier = Modifier
                                 .weight(1f)
                                 .height(48.dp)
                         ) {
-                            BarcodePrinterDialog2(printCount = printCount, printConfirmed = printConfirmed)
+                            Text(text = stringResource(id = R.string.print_barcode))
+                            BarcodePrinterDialog(
+                                printCount = printCount,
+                                printConfirmed = printConfirmed,
+                                openDialog = openDialog
+                            )
                         }
                     }
                 }
@@ -234,16 +248,17 @@ private fun IncomeResultInfo(
     list: List<IncomeCargo>?
 ) {
     val warehouseId by viewModel.warehouseId.observeAsState()
-    val calc = if(warehouseId != 0L) (result.incomeResult.result[7] as Answer.Calculations).answer else (result.incomeResult.result[8] as Answer.Calculations).answer
+    val calc =
+        if (warehouseId != 0L) (result.incomeResult.result[7] as Answer.Calculations).answer else (result.incomeResult.result[8] as Answer.Calculations).answer
     val client by remember {
-        mutableStateOf(if(warehouseId != 0L) (result.incomeResult.result[0] as Answer.ClientAnswer).answer.code else (result.incomeResult.result[1] as Answer.ClientAnswer).answer.code)
+        mutableStateOf(if (warehouseId != 0L) (result.incomeResult.result[0] as Answer.ClientAnswer).answer.code else (result.incomeResult.result[1] as Answer.ClientAnswer).answer.code)
     }
 
     val tariff by remember {
-        mutableStateOf(if(warehouseId != 0L) (result.incomeResult.result[3] as Answer.TariffAnswer).answer.name else (result.incomeResult.result[4] as Answer.TariffAnswer).answer.name)
+        mutableStateOf(if (warehouseId != 0L) (result.incomeResult.result[3] as Answer.TariffAnswer).answer.name else (result.incomeResult.result[4] as Answer.TariffAnswer).answer.name)
     }
     val cargoType by remember {
-        mutableStateOf(if(warehouseId != 0L) (result.incomeResult.result[2] as Answer.CargoTypeAnswer).answer.name else (result.incomeResult.result[3] as Answer.CargoTypeAnswer).answer.name)
+        mutableStateOf(if (warehouseId != 0L) (result.incomeResult.result[2] as Answer.CargoTypeAnswer).answer.name else (result.incomeResult.result[3] as Answer.CargoTypeAnswer).answer.name)
     }
     val volume by remember {
         mutableStateOf(calc.totalVolume)
@@ -255,7 +270,7 @@ private fun IncomeResultInfo(
         mutableStateOf(calc.totalPrice)
     }
     val dimensions by remember {
-        mutableStateOf(if(warehouseId != 0L) (result.incomeResult.result[6] as Answer.Dimensions).answer else (result.incomeResult.result[7] as Answer.Dimensions).answer)
+        mutableStateOf(if (warehouseId != 0L) (result.incomeResult.result[6] as Answer.Dimensions).answer else (result.incomeResult.result[7] as Answer.Dimensions).answer)
     }
     val writer = MultiFormatWriter()
 

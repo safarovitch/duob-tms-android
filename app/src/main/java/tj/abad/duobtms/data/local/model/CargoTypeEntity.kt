@@ -13,6 +13,7 @@ import java.util.*
 data class CargoTypeEntity(
     @PrimaryKey
     val id: Long? = null,
+    val deleted: Boolean,
     val name: String,
     val defaultValue: Boolean,
     val calculationRateWeight: Boolean = false,
@@ -27,6 +28,7 @@ data class CargoTypeEntity(
     fun toDto(): CargoType {
         return CargoType(
             id,
+            deleted,
             name,
             defaultValue,
             calculationRateWeight,

@@ -17,6 +17,7 @@ import java.util.*
 data class CargoEntity(
     @PrimaryKey
     val id: String,
+    val deleted: Boolean,
     val barcode: String,
     val incomeCargoId: String,
     var roadId: Long? = null,
@@ -37,6 +38,7 @@ data class CargoEntity(
         val dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")
         return Cargo(
             id = id,
+            deleted = deleted,
             barcode = barcode,
             incomeCargoId = incomeCargoId,
             roadId = roadId,

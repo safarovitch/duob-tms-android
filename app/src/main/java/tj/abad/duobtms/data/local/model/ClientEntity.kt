@@ -14,6 +14,7 @@ import java.util.*
 data class ClientEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Long? = null,
+    val deleted: Boolean,
     val name: String,
     val username: String,
     val code: String,
@@ -29,6 +30,7 @@ data class ClientEntity(
     fun toDto(): Client {
         return Client(
             id,
+            deleted,
             name,
             username,
             code,

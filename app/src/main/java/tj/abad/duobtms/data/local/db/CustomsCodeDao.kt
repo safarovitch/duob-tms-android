@@ -13,10 +13,10 @@ interface CustomsCodeDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertAll(entities: List<CustomsCodeEntity>): Void
 
-    @Query("SELECT * FROM ${CustomsCodeEntity.TABLE_NAME}")
+    @Query("SELECT * FROM ${CustomsCodeEntity.TABLE_NAME} WHERE deleted = 0")
     fun getAll(): List<CustomsCodeEntity>
 
-    @Query("SELECT * FROM ${CustomsCodeEntity.TABLE_NAME} t WHERE t.id=:id ORDER BY t.code")
+    @Query("SELECT * FROM ${CustomsCodeEntity.TABLE_NAME} t WHERE t.id=:id AND t.deleted = 0 ORDER BY t.code")
     fun getCustomsCode(id: Long): Flow<CustomsCodeEntity?>
 
     @Delete

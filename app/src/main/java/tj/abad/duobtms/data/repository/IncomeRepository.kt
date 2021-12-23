@@ -15,7 +15,9 @@ import tj.abad.duobtms.ui.income.income.Answer
 import tj.abad.duobtms.ui.income.income.IncomeResult
 import tj.abad.duobtms.ui.income.income.Question
 import tj.abad.duobtms.ui.income.income.Survey
+import tj.abad.duobtms.utils.getCargoCalculations
 import tj.abad.duobtms.work.workers.SyncCargoWorker
+import tj.abad.duobtms.work.workers.SyncIncomeCargoWorker
 import tj.abad.duobtms.work.workers.SyncIncomeFromLocalToServerWorker
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -117,23 +119,106 @@ open class IncomeRepository(
         }
     }
 
+    fun editCargo(barcode: String, cargoDimensionsModel: CargoDimensionsModel) {
+        runBlocking(Dispatchers.IO) {
+            val incomeCargo = db.incomeCargoWithCargosDao().getCargoInformationByBarcode(barcode)
+            val tariff = db.tariffDao().getTariffById(incomeCargo!!.tariffId)
+            val cargoType = db.cargoTypeDao().getCargoTypeById(incomeCargo.cargoTypeId)
+            cargoDimensionsModel.groupCargo = incomeCargo.groupCargo
+            cargoDimensionsModel.quantity = incomeCargo.qtyInGroup.toString()
+            val calc = getCargoCalculations(
+                cargoType = cargoType!!.toDto(),
+                dimensions = cargoDimensionsModel,
+                calcType = incomeCargo.typeCalculation,
+                tariff = tariff!!.toDto(),
+                manualPrice = incomeCargo.priceOne,
+            )
+            val updateBy = runBlocking { dataStoreManager.userName.first() }
+            incomeCargo.cWeight = cargoDimensionsModel.cWeight.toDoubleOrNull() ?: 0.0
+            incomeCargo.cLength = cargoDimensionsModel.cLength.toDoubleOrNull() ?: 0.0
+            incomeCargo.cWidth = cargoDimensionsModel.cWidth.toDoubleOrNull() ?: 0.0
+            incomeCargo.cHeight = cargoDimensionsModel.cHeight.toDoubleOrNull() ?: 0.0
+            incomeCargo.priceOne = calc.priceOne
+            incomeCargo.totalWeight = calc.totalWeight
+            incomeCargo.priceOneVolume = calc.priceOneVolume
+            incomeCargo.updatedDate = LocalDateTime.now()
+            incomeCargo.totalVolume = calc.totalVolume
+            incomeCargo.updatedBy = updateBy
+            incomeCargo.amount =
+                if (incomeCargo.groupCargo) calc.totalPrice else (calc.totalPrice / incomeCargo.qtyInGroup)
+            incomeCargo.discount = calc.discount
+            db.incomeCargoWithCargosDao().insert(incomeCargo)
+            val incomeCargoData = workDataOf("id" to incomeCargo.UUID)
+            val constraint =
+                Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
+                    .setRequiresBatteryNotLow(true).build()
 
-    fun syncIncomeFromServerToLocal() {
-        runBlocking {
-            val lastPoint = dataStoreManager.incomeLastPoint.first()
-            val income = api.getIncomesCargos(lastPoint)
+            val incomeWorkRequest = OneTimeWorkRequestBuilder<SyncIncomeCargoWorker>()
+                .setConstraints(constraint).setInputData(incomeCargoData).build()
+            WorkManager.getInstance(context).enqueue(incomeWorkRequest)
+        }
+    }
 
-            income.forEach { incomeCargo ->
-                val cargosEntity = incomeCargo.cargoDtos.map { it.toEntity() }
-                val incomeCargoEntity = incomeCargo.toEntity()
-
-                db.incomeCargoWithCargosDao()
-                    .insert(incomeCargoEntity = incomeCargoEntity, cargoEntities = cargosEntity)
-
+    fun deleteCargo(cargo: Cargo) {
+        runBlocking(Dispatchers.IO) {
+            val updatedBy = dataStoreManager.userName.first()
+            val incomeCargo =
+                db.incomeCargoWithCargosDao().getCargoInformationByBarcode(cargo.barcode)
+            if (incomeCargo != null && incomeCargo.groupCargo) {
+                if (incomeCargo.qtyInGroup > 1) {
+                    incomeCargo.updatedBy = updatedBy
+                    incomeCargo.qtyInGroup -= 1
+                } else if (incomeCargo.qtyInGroup == 1) {
+                    incomeCargo.updatedBy = updatedBy
+                    incomeCargo.deleted = true
+                }
+            } else if (incomeCargo != null && !incomeCargo.groupCargo) {
+                incomeCargo.updatedBy = updatedBy
+                incomeCargo.deleted = true
             }
+            if (incomeCargo != null) db.incomeCargoWithCargosDao().insert(incomeCargo)
+            val cargoBarcodeData = workDataOf("CARGO_BARCODE" to cargo.barcode)
+            val incomeCargoData = workDataOf("id" to incomeCargo!!.UUID)
+            val constraint =
+                Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
+                    .setRequiresBatteryNotLow(true).build()
+
+            val incomeWorkRequest = OneTimeWorkRequestBuilder<SyncIncomeCargoWorker>()
+                .setConstraints(constraint).setInputData(incomeCargoData).build()
+            WorkManager.getInstance(context).enqueue(incomeWorkRequest)
+
+            cargo.deleted = true
+            db.cargoDao().insert(cargo.toEntity())
+            val cargoWorkRequest = OneTimeWorkRequestBuilder<SyncCargoWorker>()
+                .setConstraints(constraint).setInputData(cargoBarcodeData).build()
+            WorkManager.getInstance(context).enqueue(cargoWorkRequest)
+        }
+    }
+
+
+    fun syncIncomeCargoFromServerToLocal() {
+        runBlocking {
+            val incomeCargoLastPoint = dataStoreManager.incomeCargoLastPoint.first()
+            val income = api.getIncomesCargos(incomeCargoLastPoint)
+            val incomeEntity = api.getIncomesCargos(incomeCargoLastPoint).map { it.toEntity() }
+            db.incomeCargoWithCargosDao().insertAllIncomeCargos(incomeEntity)
+
             dataStoreManager.storeValue(
-                longPreferencesKey("income_last_point"),
-                if (income.isNotEmpty()) income.last().syncDate else lastPoint
+                longPreferencesKey("income_cargos_last_point"),
+                if (income.isNotEmpty()) income.last().syncDate else incomeCargoLastPoint
+            )
+        }
+    }
+
+    fun syncCargoFromServerToLocal() {
+        runBlocking {
+            val cargoLastPoint = dataStoreManager.cargoLastPoint.first()
+            val cargos = api.getCargos(cargoLastPoint)
+            db.incomeCargoWithCargosDao().insertAllCargos(cargos.map { it.toEntity() })
+
+            dataStoreManager.storeValue(
+                longPreferencesKey("cargos_last_point"),
+                if (cargos.isNotEmpty()) cargos.last().syncDate else cargoLastPoint
             )
         }
     }
@@ -148,12 +233,13 @@ open class IncomeRepository(
         val warehouseId = runBlocking(Dispatchers.IO) { dataStoreManager.warehouseId.first() }
         return IncomeCargo(
             id = null,
+            deleted = false,
             weightCargo = dimensions.cWeight.toDouble(),
             lengthCargo = dimensions.cLength.toDouble(),
             widthCargo = dimensions.cWidth.toDouble(),
             heightCargo = dimensions.cHeight.toDouble(),
             groupCargo = dimensions.groupCargo,
-            qtyInGroup = dimensions.quantity.toInt(),
+            qtyInGroup = if (dimensions.groupCargo) dimensions.quantity.toInt() else 1,
             typeCalculation = calculations.typeCalculation,
             priceOne = calculations.priceOne,
             discount = if (dimensions.groupCargo) calculations.discount else (calculations.discount / dimensions.quantity.toInt()),
@@ -176,8 +262,10 @@ open class IncomeRepository(
     private fun getIncomeCargo(result: List<Answer<*>>): MutableList<IncomeCargo> {
         val dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
         val warehouseId = runBlocking(Dispatchers.IO) { dataStoreManager.warehouseId.first() }
-        val dimensions = if(warehouseId != 0L) (result[6] as Answer.Dimensions).answer else (result[7] as Answer.Dimensions).answer
-        val calculations = if(warehouseId != 0L) (result[7] as Answer.Calculations).answer else (result[8] as Answer.Calculations).answer
+        val dimensions =
+            if (warehouseId != 0L) (result[6] as Answer.Dimensions).answer else (result[7] as Answer.Dimensions).answer
+        val calculations =
+            if (warehouseId != 0L) (result[7] as Answer.Calculations).answer else (result[8] as Answer.Calculations).answer
         val userId = runBlocking(Dispatchers.IO) {
             dataStoreManager.userId.first()
         }
@@ -192,13 +280,14 @@ open class IncomeRepository(
                 incomeCargo.cargoDtos = listOf(
                     Cargo(
                         id = UUID.randomUUID().toString(),
+                        deleted = false,
                         barcode = AtomicLong(
                             LocalDateTime.now().atZone(ZoneId.systemDefault()).toInstant()
                                 .toEpochMilli() + i.toLong()
                         ).toString(),
                         syncDate = 0,
                         incomeCargoId = incomeCargo.id!!,
-                        warehouseId = if(warehouseId != 0L) warehouseId else (result[0] as Answer.WarehouseAnswer).answer.id!!,
+                        warehouseId = if (warehouseId != 0L) warehouseId else (result[0] as Answer.WarehouseAnswer).answer.id!!,
                         status = CargoStatus.FORMALIZED,
                         createdDate = dateFormatter.format(LocalDateTime.now())
                     )
@@ -212,13 +301,14 @@ open class IncomeRepository(
                 cargoDtos.add(
                     Cargo(
                         id = UUID.randomUUID().toString(),
+                        deleted = false,
                         barcode = AtomicLong(
                             LocalDateTime.now().atZone(ZoneId.systemDefault()).toInstant()
                                 .toEpochMilli() + i.toLong()
                         ).toString(),
                         syncDate = 0,
                         incomeCargoId = incomeCargo.id!!,
-                        warehouseId = if(warehouseId != 0L) warehouseId else (result[0] as Answer.WarehouseAnswer).answer.id!!,
+                        warehouseId = if (warehouseId != 0L) warehouseId else (result[0] as Answer.WarehouseAnswer).answer.id!!,
                         status = CargoStatus.FORMALIZED,
                         createdDate = dateFormatter.format(LocalDateTime.now())
                     )

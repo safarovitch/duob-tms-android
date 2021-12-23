@@ -9,7 +9,7 @@ import dagger.assisted.AssistedInject
 import tj.abad.duobtms.data.repository.IncomeRepository
 
 @HiltWorker
-class SyncIncomeFromServerToLocalWorker @AssistedInject constructor(
+class SyncIncomeCargoFromServerToLocalWorker @AssistedInject constructor(
     @Assisted val context: Context,
     @Assisted workerParameters: WorkerParameters,
     val incomeRepository: IncomeRepository
@@ -17,7 +17,7 @@ class SyncIncomeFromServerToLocalWorker @AssistedInject constructor(
 
     override fun doWork(): Result {
         try {
-            incomeRepository.syncIncomeFromServerToLocal()
+            incomeRepository.syncIncomeCargoFromServerToLocal()
         } catch (e: Exception) {
             e.printStackTrace()
             return Result.retry()

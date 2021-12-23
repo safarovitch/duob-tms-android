@@ -91,6 +91,7 @@ open class ApplicationRepository(
             val userId = dataStoreManager.userId.first()
             val application = Application(
                 id = UUID.randomUUID().toString(),
+                deleted = false,
                 clientId = clientId,
                 amount = amount,
                 status = CargoStatus.WAITING,

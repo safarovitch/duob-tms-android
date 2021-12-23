@@ -6,6 +6,7 @@ import java.time.LocalDateTime
 
 data class IncomeCargo(
     var id: String?,
+    val deleted: Boolean,
     val weightCargo: Double,
     val lengthCargo: Double,
     val widthCargo: Double,
@@ -34,11 +35,13 @@ data class IncomeCargo(
     var cargoDtos: List<Cargo> = listOf(),
     var createdDate: String? = null,
     var updatedDate: String? = null,
+    var updatedBy: String? = null,
     val syncDate: Long = 0L
 ) {
     fun toEntity(): IncomeCargoEntity {
         return IncomeCargoEntity(
             UUID = id!!,
+            deleted = deleted,
             amount = amount,
             cWeight = weightCargo,
             cWidth = widthCargo,
@@ -65,13 +68,15 @@ data class IncomeCargo(
             ),
             updatedDate = if (updatedDate == null) LocalDateTime.now() else LocalDateTime.parse(
                 updatedDate
-            )
+            ),
+            updatedBy = updatedBy
         )
     }
 }
 
 data class Cargo(
     val id: String,
+    var deleted: Boolean,
     val barcode: String,
     val syncDate: Long,
     val incomeCargoId: String,
@@ -88,6 +93,7 @@ data class Cargo(
     fun toEntity(): CargoEntity {
         return CargoEntity(
             id = id,
+            deleted = deleted,
             incomeCargoId = incomeCargoId,
             barcode = barcode,
             roadId = roadId,

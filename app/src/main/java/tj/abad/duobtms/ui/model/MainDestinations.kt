@@ -4,6 +4,7 @@ object MainDestinations {
     const val HOME_ROUTE = "home"
     const val INCOME_ROUTE = "incomes"
     const val CARGO_ROUTE = "cargos"
+    const val CARGO_EDIT_ROUTE = "cargos_edit"
     const val ROAD_ROUTE = "roads"
     const val LOAD_CARGO_INTO_ROAD = "loading_cargos"
     const val INCOME_CARGO_FROM_ROAD = "incoming_cargos"

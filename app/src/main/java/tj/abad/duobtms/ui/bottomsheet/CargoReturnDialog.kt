@@ -17,23 +17,12 @@ import tj.abad.duobtms.R
 
 @Composable
 fun CargoReturnDialog(
+    openDialog: MutableState<Boolean>,
     returnConfirmed: MutableState<Boolean>,
     onClick: () -> Unit
 ) {
     MaterialTheme {
         Column {
-            val openDialog = remember { mutableStateOf(false) }
-            Button(onClick = {
-                openDialog.value = true
-            }) {
-                Icon(
-                    modifier = Modifier,
-                    imageVector = Icons.Filled.Refresh,
-                    contentDescription = stringResource(id = R.string.cargoReturn),
-                    tint = Color.White
-                )
-            }
-
             if (openDialog.value) {
 
                 AlertDialog(
@@ -48,6 +37,48 @@ fun CargoReturnDialog(
                             onClick = {
                                 openDialog.value = false
                                 returnConfirmed.value = true
+                                onClick()
+                            }) {
+                            Text("Да")
+                        }
+                    },
+                    dismissButton = {
+                        Button(
+                            onClick = {
+                                openDialog.value = false
+                            }) {
+                            Text("Отмена")
+                        }
+                    }
+                )
+            }
+        }
+
+    }
+}
+
+@Composable
+fun CargoDeleteDialog(
+    openDialog: MutableState<Boolean>,
+    deleteConfirmed: MutableState<Boolean>,
+    onClick: () -> Unit
+) {
+    MaterialTheme {
+        Column {
+            if (openDialog.value) {
+
+                AlertDialog(
+                    onDismissRequest = {
+                        openDialog.value = false
+                    },
+                    title = {
+                        Text(text = "Вы уверены что хотите удалить товар ?")
+                    },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                openDialog.value = false
+                                deleteConfirmed.value = true
                                 onClick()
                             }) {
                             Text("Да")

@@ -13,10 +13,10 @@ interface CargoTypeDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertAll(entities: List<CargoTypeEntity>): Void
 
-    @Query("SELECT * FROM ${CargoTypeEntity.TABLE_NAME}")
+    @Query("SELECT * FROM ${CargoTypeEntity.TABLE_NAME} WHERE deleted = 0")
     fun getAll(): List<CargoTypeEntity>
 
-    @Query("SELECT * FROM ${CargoTypeEntity.TABLE_NAME} c WHERE c.id=:charId ORDER BY c.name")
+    @Query("SELECT * FROM ${CargoTypeEntity.TABLE_NAME} c WHERE c.id=:charId AND c.deleted = 0 ORDER BY c.name")
     fun getCargoTypeById(charId: Long): CargoTypeEntity?
 
     @Delete

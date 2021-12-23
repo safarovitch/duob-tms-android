@@ -6,6 +6,7 @@ import java.util.*
 
 class Provider(
     val id: Long?,
+    val deleted: Boolean,
     val name: String,
     val address: String? = null,
     val code: String,
@@ -15,6 +16,7 @@ class Provider(
     fun toEntity(): ProviderEntity {
         return ProviderEntity(
             id = id,
+            deleted = deleted,
             name = name,
             address = address,
             code = code,

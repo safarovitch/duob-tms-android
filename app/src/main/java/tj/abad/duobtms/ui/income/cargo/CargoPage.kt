@@ -10,8 +10,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Print
+import androidx.compose.material.icons.filled.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
@@ -35,15 +34,15 @@ import tj.abad.duobtms.data.remote.model.CargoStatus
 import tj.abad.duobtms.ui.InsetAwareTopAppBar
 import tj.abad.duobtms.ui.bottomsheet.BarcodePrinterDialog
 import tj.abad.duobtms.ui.bottomsheet.BtPrinterViewModel
+import tj.abad.duobtms.ui.bottomsheet.CargoDeleteDialog
 import tj.abad.duobtms.ui.bottomsheet.CargoReturnDialog
 import tj.abad.duobtms.ui.income.list.IncomeListViewModel
 import tj.abad.duobtms.utils.supportWideScreen
-import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
 
 @Composable
 fun CargoPage(
     barcode: String,
+    navigateToCargo: (String) -> Unit,
     listViewModel: IncomeListViewModel,
     btPrinterViewModel: BtPrinterViewModel,
     onBackPressed: () -> Unit,
@@ -61,7 +60,12 @@ fun CargoPage(
     val printCount = remember { mutableStateOf(TextFieldValue()) }
     val printConfirmed = remember { mutableStateOf(false) }
     val returnConfirmed = remember { mutableStateOf(false) }
+    val deleteConfirmed = remember { mutableStateOf(false) }
     val writer = MultiFormatWriter()
+    val expandDropDown = remember { mutableStateOf(false) }
+    val openPrinterDialog = remember { mutableStateOf(false) }
+    val openReturnDialog = remember { mutableStateOf(false) }
+    val openDeleteDialog = remember { mutableStateOf(false) }
 
     if (incomeCargo == null) {
         Toast.makeText(context, "Такого груза нет в базе!", Toast.LENGTH_SHORT).show()
@@ -83,45 +87,114 @@ fun CargoPage(
                         },
                         actions = {
                             IconButton(onClick = { /* doSomething() */ }) {
-                                BarcodePrinterDialog(
-                                    printConfirmed = printConfirmed,
-                                    printCount = printCount
-                                )
-                            }
-                            if(cargo != null && incomeCargo != null && cargo!!.warehouseId == warehouseId && incomeCargo!!.warehouseId == warehouseId && cargo!!.status != CargoStatus.RETURNED) {
-                                IconButton(onClick = {} ) {
-                                    CargoReturnDialog(
-                                        returnConfirmed = returnConfirmed
+                                Box {
+                                    Icon(
+                                        modifier = Modifier.clickable {
+                                            expandDropDown.value = true
+                                        },
+                                        imageVector = Icons.Filled.MoreVert,
+                                        contentDescription = "more options button",
+                                        tint = androidx.compose.ui.graphics.Color.White
+                                    )
+                                    DropdownMenu(
+                                        expanded = expandDropDown.value,
+                                        onDismissRequest = { expandDropDown.value = false },
                                     ) {
-                                        onBackPressed()
+                                        DropdownMenuItem(onClick = {
+                                            openPrinterDialog.value = true
+                                            expandDropDown.value = false
+                                        }) {
+                                            Text(text = "Печать")
+                                        }
+
+                                        if (cargo != null && incomeCargo != null && cargo!!.warehouseId == warehouseId && incomeCargo!!.warehouseId == warehouseId && cargo!!.status != CargoStatus.RETURNED) {
+                                            DropdownMenuItem(onClick = {
+                                                openReturnDialog.value = true
+                                                expandDropDown.value = false
+                                            }) {
+                                                Text(text = "Возврат")
+                                            }
+
+
+                                            DropdownMenuItem(onClick = {
+                                                openDeleteDialog.value = true
+                                                expandDropDown.value = false
+                                            }) {
+                                                Text(text = "Удалить")
+                                            }
+
+
+                                            DropdownMenuItem(onClick = {
+                                                expandDropDown.value = false
+                                                navigateToCargo(cargo!!.barcode)
+
+                                            }) {
+                                                Text(text = "Изменить")
+                                            }
+                                        }
                                     }
                                 }
-                            }
-                            if (printConfirmed.value) {
-                                printConfirmed.value = false
-                                if (btPrinterViewModel.binder.isConnected) {
-                                    btPrinterViewModel.printBarcode(
-                                        count = if (printCount.value.text.isNotEmpty()) printCount.value.text.toInt() else 1,
-                                        context = context,
-                                        cargo = cargo!!,
-                                        length = incomeCargo!!.lengthCargo,
-                                        width = incomeCargo!!.widthCargo,
-                                        height = incomeCargo!!.heightCargo,
-                                        weight = incomeCargo!!.totalWeight,
-                                        client = incomeCargo!!.clientDto!!.code,
-                                        cargoType = incomeCargo!!.cargoTypeDto!!.name
-                                    )
-                                } else {
-                                    openSheet()
-                                    Toast.makeText(
-                                        context,
-                                        "Принтер не соединен!",
-                                        Toast.LENGTH_SHORT
-                                    ).show()
+                                if(openPrinterDialog.value) {
+                                    if (btPrinterViewModel.binder.isConnected) {
+                                        BarcodePrinterDialog(
+                                            openDialog = openPrinterDialog,
+                                            printConfirmed = printConfirmed,
+                                            printCount = printCount
+                                        )
+                                    } else {
+                                        openSheet()
+                                        Toast.makeText(
+                                            context,
+                                            "Принтер не соединен!",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                    openPrinterDialog.value = false
                                 }
-                            }
-                            if(returnConfirmed.value && cargo != null) {
-                                listViewModel.returnCargo(cargo = cargo!!)
+
+                                CargoReturnDialog(
+                                    openDialog = openReturnDialog,
+                                    returnConfirmed = returnConfirmed
+                                ) {
+                                    onBackPressed()
+                                }
+
+                                CargoDeleteDialog(
+                                    openDialog = openDeleteDialog,
+                                    deleteConfirmed = deleteConfirmed
+                                ) {
+                                    onBackPressed()
+                                }
+
+                                if (printConfirmed.value) {
+                                    printConfirmed.value = false
+                                    if (btPrinterViewModel.binder.isConnected) {
+                                        btPrinterViewModel.printBarcode(
+                                            count = if (printCount.value.text.isNotEmpty()) printCount.value.text.toInt() else 1,
+                                            context = context,
+                                            cargo = cargo!!,
+                                            length = incomeCargo!!.lengthCargo,
+                                            width = incomeCargo!!.widthCargo,
+                                            height = incomeCargo!!.heightCargo,
+                                            weight = incomeCargo!!.totalWeight,
+                                            client = incomeCargo!!.clientDto!!.code,
+                                            cargoType = incomeCargo!!.cargoTypeDto!!.name
+                                        )
+                                    } else {
+                                        openSheet()
+                                        Toast.makeText(
+                                            context,
+                                            "Принтер не соединен!",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                }
+                                if (returnConfirmed.value && cargo != null) {
+                                    listViewModel.returnCargo(cargo = cargo!!)
+                                }
+                                if (deleteConfirmed.value && cargo != null) {
+                                    listViewModel.deleteCargo(cargo = cargo!!)
+                                }
                             }
                         }
                     )
@@ -297,8 +370,7 @@ fun CargoPage(
                                             buildAnnotatedString {
                                                 withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
                                                     append(
-                                                        LocalDateTime.now()
-                                                            .format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"))
+                                                        cargo!!.createdDate
                                                     )
                                                 }
                                             }

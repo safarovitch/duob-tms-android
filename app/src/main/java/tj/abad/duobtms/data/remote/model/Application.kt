@@ -1,10 +1,10 @@
 package tj.abad.duobtms.data.remote.model
 
 import tj.abad.duobtms.data.local.model.ApplicationEntity
-import java.util.*
 
 data class Application(
     val id: String,
+    val deleted: Boolean,
     val clientId: Long,
     val amount: Double,
     val status: CargoStatus,
@@ -13,6 +13,13 @@ data class Application(
     val syncDate: Long = 0L
 ) {
     fun toEntity(): ApplicationEntity {
-        return ApplicationEntity(id = id, clientId = clientId, amount = amount, status = status, createdById = createdById)
+        return ApplicationEntity(
+            id = id,
+            deleted = deleted,
+            clientId = clientId,
+            amount = amount,
+            status = status,
+            createdById = createdById
+        )
     }
 }
