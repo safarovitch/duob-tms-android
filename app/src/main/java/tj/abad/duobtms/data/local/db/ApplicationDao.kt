@@ -5,7 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import tj.abad.duobtms.data.local.model.ApplicationEntity
-import tj.abad.duobtms.data.local.model.RoadEntity
+import tj.abad.duobtms.data.remote.model.CargoStatus
 
 @Dao
 interface ApplicationDao {
@@ -17,4 +17,10 @@ interface ApplicationDao {
 
     @Query("SELECT * FROM ${ApplicationEntity.TABLE_NAME} WHERE id = :applicationId AND deleted = 0")
     fun getById(applicationId: String): ApplicationEntity
+
+    @Query("SELECT * FROM ${ApplicationEntity.TABLE_NAME} WHERE clientId = :clientId AND status == :cargoStatus AND deleted = 0")
+    fun getByClientId(
+        clientId: Long,
+        cargoStatus: CargoStatus = CargoStatus.DRAFT
+    ): ApplicationEntity?
 }

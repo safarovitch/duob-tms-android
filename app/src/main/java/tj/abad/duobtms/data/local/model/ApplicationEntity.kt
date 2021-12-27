@@ -15,7 +15,8 @@ data class ApplicationEntity(
     val id: String,
     val deleted: Boolean,
     val clientId: Long,
-    val amount: Double,
+    var amount: Double,
+    var numberVehicle: String?,
     var status: CargoStatus,
     val createdById: Long
 ) {
@@ -29,6 +30,7 @@ data class ApplicationEntity(
             deleted = deleted,
             clientId = clientId,
             amount = amount,
+            numberVehicle = numberVehicle,
             status = status,
             createdById = createdById
         )

@@ -57,12 +57,12 @@ open class BaseViewModel @Inject constructor(
             ).build()
         WorkManager.getInstance(cnt).enqueue(fromServerToLocalRequest)
 
-        val roadRequest =
-            OneTimeWorkRequestBuilder<SyncRoadWorker>().setConstraints(constraints).build()
-        WorkManager.getInstance(cnt).enqueue(roadRequest)
-
         val applicationRequest =
             OneTimeWorkRequestBuilder<ApplicationSyncFromServerWorker>().setConstraints(constraints).build()
         WorkManager.getInstance(cnt).enqueue(applicationRequest)
+
+        val roadRequest =
+            OneTimeWorkRequestBuilder<SyncRoadWorker>().setConstraints(constraints).build()
+        WorkManager.getInstance(cnt).enqueue(roadRequest)
     }
 }

@@ -8,6 +8,7 @@ data class Application(
     val clientId: Long,
     val amount: Double,
     val status: CargoStatus,
+    var numberVehicle: String?,
     val createdById: Long,
     var clientDto: Client? = null,
     val syncDate: Long = 0L
@@ -18,6 +19,7 @@ data class Application(
             deleted = deleted,
             clientId = clientId,
             amount = amount,
+            numberVehicle = numberVehicle,
             status = status,
             createdById = createdById
         )

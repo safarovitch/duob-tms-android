@@ -1,6 +1,7 @@
 package tj.abad.duobtms.data.remote.model
 
 import tj.abad.duobtms.data.local.model.RoadEntity
+import tj.abad.duobtms.data.repository.RoadStatus
 
 data class Road(
     val id: Long,
@@ -10,7 +11,7 @@ data class Road(
     val arrivalDate: String,
     val departureDate: String,
     val road: String,
-    val status: Boolean,
+    val status: RoadStatus,
     val syncDate: Long = 0L,
     val cargoDtos: List<Cargo> = listOf()
 ) {

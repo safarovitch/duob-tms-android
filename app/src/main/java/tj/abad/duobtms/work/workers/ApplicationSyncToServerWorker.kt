@@ -25,9 +25,4 @@ class ApplicationSyncToServerWorker @AssistedInject constructor(
         }
         return Result.success()
     }
-
-    companion object {
-        internal const val IDENTIFIER = "sites-worker"
-    }
-
 }
