@@ -24,7 +24,6 @@ open class RoadRepository(
 ) {
 
 
-
     fun loadCargoIntoRoadOrWarehouse(
         roadId: Long? = null,
         warehouseId: Long? = null,
@@ -106,7 +105,8 @@ open class RoadRepository(
     fun syncCargo(barcode: String?) {
         if (barcode != null) {
             runBlocking {
-                val cargo = db.incomeCargoWithCargosDao().getCargoEntityByBarcodeForSync(barcode)!!.toDto()
+                val cargo =
+                    db.incomeCargoWithCargosDao().getCargoEntityByBarcodeForSync(barcode)!!.toDto()
                 api.updateCargo(cargo)
             }
         } else {
@@ -117,7 +117,9 @@ open class RoadRepository(
     fun syncIncomeCargo(incomeCargoId: String?) {
         if (incomeCargoId != null) {
             runBlocking {
-                val incomeCargo = db.incomeCargoWithCargosDao().getIncomeCargoEntityByUUIDForSync(incomeCargoId).toDto()
+                val incomeCargo =
+                    db.incomeCargoWithCargosDao().getIncomeCargoEntityByUUIDForSync(incomeCargoId)
+                        .toDto()
                 api.updateIncomeCargo(incomeCargo)
             }
         } else {
@@ -125,3 +127,11 @@ open class RoadRepository(
         }
     }
 }
+
+
+enum class RoadStatus(val value: String, val description: String) {
+    ARRIVED("arrived", "Рейс прибыл в склад назначение"),
+    ACTIVE("active", "Рейс активен"),
+    COMPLETED("completed", "Рейс завершен"),
+}
+

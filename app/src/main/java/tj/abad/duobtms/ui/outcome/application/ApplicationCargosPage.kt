@@ -36,15 +36,24 @@ fun ApplicationCargosPage(
     val context = LocalContext.current
     val warehouseId by applicationCargoViewModel.warehouseId.observeAsState()
     val client = applicationCargoViewModel.getClientById(clientId)
-    val application = applicationCargoViewModel.getApplicationById(applicationId)
+    val application = when {
+        applicationId != null -> {
+            applicationCargoViewModel.getApplicationById(applicationId)
+        }
+        client != null -> {
+            applicationCargoViewModel.getApplicationByClientId(client.id!!)
+        }
+        else -> null
+    }
     val applicationCargos = remember {
         if (application != null) {
-            applicationCargoViewModel.getAllApplicationCargos(applicationId!!).toMutableStateList()
+            applicationCargoViewModel.getAllApplicationCargos(application.id).toMutableStateList()
         } else mutableStateListOf()
     }
     var sum by remember {
         mutableStateOf(0.0)
     }
+    val truckNumber = remember { mutableStateOf(application?.numberVehicle) }
     val scaffoldState = rememberScaffoldState()
     val writer = MultiFormatWriter()
 
@@ -80,7 +89,7 @@ fun ApplicationCargosPage(
     }
 
     LaunchedEffect(Unit) {
-        if (application == null) {
+        if (application == null || application.status == CargoStatus.DRAFT) {
             applicationCargoViewModel.addScanListener(barcodeReadListener)
         }
 
@@ -115,7 +124,7 @@ fun ApplicationCargosPage(
                             cargo = cargo,
                             index = index,
                             writer = writer,
-                            hasDelete = application == null
+                            hasDelete = application == null || (application.status == CargoStatus.DRAFT)
                         ) {
                             applicationCargos.remove(it)
                             sum = getAmountOfChosenCargos(applicationCargos)
@@ -123,7 +132,6 @@ fun ApplicationCargosPage(
                         }
                     }
                 }
-
             },
             bottomBar = {
                 Surface(
@@ -135,6 +143,38 @@ fun ApplicationCargosPage(
                             .fillMaxWidth()
                             .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
                     ) {
+                        if (application == null || application.status == CargoStatus.DRAFT) {
+                            OutlinedTextField(
+                                value = truckNumber.value ?: "",
+                                onValueChange = {
+                                    truckNumber.value = it
+                                },
+                                label = { Text(text = "Номер машины") },
+                                placeholder = { Text(text = "Введите номер машины") },
+                                singleLine = true,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(85.dp)
+                                    .padding(10.dp)
+                            )
+                        } else {
+                            Row {
+                                Text(
+                                    text = "Номер машины: ",
+                                    modifier = Modifier
+                                        .padding(10.dp)
+                                        .weight(1f)
+//                                        .height(40.dp)
+                                )
+                                Text(
+                                    text = application.numberVehicle!!,
+                                    modifier = Modifier
+                                        .padding(10.dp)
+                                        .weight(1f)
+//                                        .height(40.dp)
+                                )
+                            }
+                        }
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -172,25 +212,80 @@ fun ApplicationCargosPage(
                                 when (application.status) {
                                     CargoStatus.ISSUED -> Text(text = "Грузы выданы!")
                                     CargoStatus.WAITING -> Text(text = "В ожидании оплаты!")
-                                    CargoStatus.PAID -> Button(
-                                        onClick = {
-                                            applicationCargoViewModel.changeApplicationStatus(
-                                                application.id
-                                            )
-                                            onBackPressed()
-                                        },
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .height(48.dp)
-                                    ) {
-                                        Text(text = "Подтвердить выдачу")
+                                    CargoStatus.DRAFT -> {
+                                        Button(
+                                            onClick = {
+                                                applicationCargoViewModel.changeDraftApplication(
+                                                    application.id,
+                                                    getCargosIds(applicationCargos),
+                                                    sum,
+                                                    truckNumber.value
+                                                )
+                                                onBackPressed()
+
+                                            },
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .height(48.dp)
+                                        ) {
+                                            Text(text = stringResource(id = R.string.save))
+                                        }
+                                        Button(
+                                            onClick = {
+                                                if (truckNumber.value != null) {
+                                                    applicationCargoViewModel.sendDraftApplication(
+                                                        application.id,
+                                                        getCargosIds(applicationCargos),
+                                                        sum, truckNumber.value!!
+                                                    )
+                                                    onBackPressed()
+                                                } else {
+                                                    Toast.makeText(
+                                                        context,
+                                                        "Введите номер машины",
+                                                        Toast.LENGTH_SHORT
+                                                    ).show()
+                                                }
+                                            },
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .height(48.dp)
+                                                .padding(start = 5.dp)
+                                        ) {
+                                            Text(text = "Отправить")
+                                        }
+                                    }
+                                    CargoStatus.PAID -> {
+                                        Button(
+                                            onClick = {
+                                                applicationCargoViewModel.changeApplicationStatus(
+                                                    application.id
+                                                )
+                                                onBackPressed()
+                                            },
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .height(48.dp)
+                                        ) {
+                                            Text(text = "Подтвердить выдачу")
+                                        }
                                     }
                                     else -> Button(
                                         onClick = {
-                                            applicationCargoViewModel.loadCargosIntoApplication(
-                                                getCargosIds(applicationCargos), clientId, sum
-                                            )
-
+                                            if (truckNumber.value != null) {
+                                                applicationCargoViewModel.loadCargosIntoApplication(
+                                                    getCargosIds(applicationCargos),
+                                                    clientId,
+                                                    sum,
+                                                    truckNumber.value!!
+                                                )
+                                            } else {
+                                                Toast.makeText(
+                                                    context,
+                                                    "Введите номер машины",
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+                                            }
                                         },
                                         modifier = Modifier
                                             .weight(1f)
@@ -202,15 +297,42 @@ fun ApplicationCargosPage(
                             } else {
                                 Button(
                                     onClick = {
-                                        applicationCargoViewModel.loadCargosIntoApplication(
-                                            getCargosIds(applicationCargos), clientId, sum
+                                        applicationCargoViewModel.createDraftApplicationWithCargos(
+                                            getCargosIds(applicationCargos),
+                                            clientId,
+                                            sum,
+                                            truckNumber.value
                                         )
                                         onBackPressed()
-
                                     },
                                     modifier = Modifier
                                         .weight(1f)
                                         .height(48.dp)
+                                ) {
+                                    Text(text = stringResource(id = R.string.save))
+                                }
+                                Button(
+                                    onClick = {
+                                        if (truckNumber.value != null) {
+                                            applicationCargoViewModel.loadCargosIntoApplication(
+                                                getCargosIds(applicationCargos),
+                                                clientId,
+                                                sum,
+                                                truckNumber.value!!
+                                            )
+                                            onBackPressed()
+                                        } else {
+                                            Toast.makeText(
+                                                context,
+                                                "Введите номер машины",
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        }
+                                    },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(48.dp)
+                                        .padding(start = 5.dp)
                                 ) {
                                     Text(text = stringResource(id = R.string.done))
                                 }

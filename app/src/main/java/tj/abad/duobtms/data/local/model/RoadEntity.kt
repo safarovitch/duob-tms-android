@@ -6,6 +6,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import tj.abad.duobtms.data.local.model.RoadEntity.Companion.TABLE_NAME
 import tj.abad.duobtms.data.remote.model.Road
+import tj.abad.duobtms.data.repository.RoadStatus
 
 @Immutable
 @Entity(tableName = TABLE_NAME, indices = [(Index(value = ["id"], unique = true))])
@@ -18,7 +19,7 @@ data class RoadEntity(
     val arrivalDate: String,
     val departureDate: String,
     val road: String,
-    val status: Boolean
+    val status: RoadStatus
 ) {
     companion object {
         const val TABLE_NAME = "roads"

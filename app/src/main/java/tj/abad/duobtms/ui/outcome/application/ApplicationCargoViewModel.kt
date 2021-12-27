@@ -17,7 +17,7 @@ import javax.inject.Inject
 class ApplicationCargoViewModel @Inject constructor(
     private val applicationRepository: ApplicationRepository,
     private val dataStoreManager: DataStoreManager
-): ViewModel() {
+) : ViewModel() {
     private var barcodeManager: BarcodeManager? = null
     val warehouseId = dataStoreManager.warehouseId.asLiveData()
 
@@ -47,12 +47,30 @@ class ApplicationCargoViewModel @Inject constructor(
         return applicationRepository.getCargoInformationByBarcode(barcode)
     }
 
-    fun loadCargosIntoApplication(cargos: List<String>, clientId: Long, amount: Double) {
-        applicationRepository.createApplication(cargos, clientId, amount)
+    fun loadCargosIntoApplication(
+        cargos: List<String>,
+        clientId: Long,
+        amount: Double,
+        numberVehicle: String
+    ) {
+        applicationRepository.createApplication(cargos, clientId, amount, numberVehicle)
+    }
+
+    fun createDraftApplicationWithCargos(
+        cargos: List<String>,
+        clientId: Long,
+        amount: Double,
+        numberVehicle: String?
+    ) {
+        applicationRepository.createDraftApplication(cargos, clientId, amount, numberVehicle)
     }
 
     fun getApplicationById(applicationId: String?): Application? {
         return if (applicationId != null) applicationRepository.getApplicationById(applicationId) else null
+    }
+
+    fun getApplicationByClientId(clientId: Long): Application? {
+        return applicationRepository.getApplicationByClientId(clientId)
     }
 
     fun getAllApplicationCargos(applicationId: String): List<IncomeCargo> {
@@ -61,5 +79,23 @@ class ApplicationCargoViewModel @Inject constructor(
 
     fun changeApplicationStatus(applicationId: String) {
         applicationRepository.changeApplicationStatus(applicationId)
+    }
+
+    fun sendDraftApplication(
+        applicationId: String,
+        cargoIds: List<String>,
+        amount: Double,
+        numberVehicle: String
+    ) {
+        applicationRepository.sendDraftApplication(applicationId, cargoIds, amount, numberVehicle)
+    }
+
+    fun changeDraftApplication(
+        applicationId: String,
+        cargoIds: List<String>,
+        amount: Double,
+        numberVehicle: String?
+    ) {
+        applicationRepository.changeDraftApplication(applicationId, cargoIds, amount, numberVehicle)
     }
 }

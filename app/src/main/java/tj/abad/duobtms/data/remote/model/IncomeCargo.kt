@@ -116,6 +116,7 @@ enum class CargoStatus(val value: String, val description: String) {
     ISSUED("issued", "Груз выдан клиенту"),
     PAID("paid", "Оплачен"),
     WAITING("waiting", "В ожидании оплаты"),
-    RETURNED("returned", "Возвращен")
+    RETURNED("returned", "Возвращен"),
+    DRAFT("draft", "Черновик")
 }
 
