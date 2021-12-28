@@ -35,7 +35,7 @@ open class RoadRepository(
             cargo.description += "Пользователь - ${userName.first()}, " + if (cargo.roadId != null) "Рейс - №${cargo.roadId};" else "Склад - ${
                 db.warehouseDao().getWarehouseById(cargo.warehouseId ?: 1L).name
             }; \n"
-
+            val cargoStorage = db.cargoStorageDao().getLast()
             val warehouse =
                 if (warehouseId != null) db.warehouseDao().getWarehouseById(warehouseId) else null
             cargo.warehouseId = warehouseId
@@ -43,6 +43,7 @@ open class RoadRepository(
             if (warehouse != null && warehouse.destination) {
                 cargo.status = CargoStatus.ARRIVED
                 cargo.arrivalDate = LocalDateTime.now()
+                cargo.cargoStorageId = cargoStorage?.id
             } else {
                 cargo.status = CargoStatus.ONROAD
             }

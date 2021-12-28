@@ -49,6 +49,9 @@ object AppModule {
     fun provideEmployeeDao(appDatabase: AppDatabase): EmployeeDao = appDatabase.employeeDao()
 
     @[Provides Singleton]
+    fun cargoStorageDao(appDatabase: AppDatabase): CargoStorageDao = appDatabase.cargoStorageDao()
+
+    @[Provides Singleton]
     fun provideCargoDao(appDatabase: AppDatabase): CargoDao = appDatabase.cargoDao()
 
     @[Provides Singleton]

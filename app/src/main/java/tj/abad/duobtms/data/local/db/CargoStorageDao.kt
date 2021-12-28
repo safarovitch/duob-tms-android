@@ -18,4 +18,7 @@ interface CargoStorageDao {
 
     @Query("SELECT * FROM ${CargoStorageEntity.TABLE_NAME}")
     fun getAll(): List<CargoStorageEntity>
+
+    @Query("SELECT * FROM ${CargoStorageEntity.TABLE_NAME} ORDER BY id DESC LIMIT 1")
+    fun getLast(): CargoStorageEntity?
 }
