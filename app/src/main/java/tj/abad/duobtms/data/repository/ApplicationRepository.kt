@@ -50,6 +50,12 @@ open class ApplicationRepository(
         }
     }
 
+    fun getAllCargoStorages(): List<CargoStorage> {
+        return runBlocking(Dispatchers.IO) {
+            db.cargoStorageDao().getAll().map { it.toDto() }
+        }
+    }
+
     fun getApplicationByClientId(clientId: Long): Application? {
         return runBlocking(Dispatchers.IO) {
             db.applicationDao().getByClientId(clientId)?.toDto()
@@ -73,6 +79,10 @@ open class ApplicationRepository(
 
     fun getClientById(clientId: Long): Client? {
         return runBlocking(Dispatchers.IO) { db.clientDao().getClient(clientId)?.toDto() }
+    }
+
+    fun getCargoByBarcode(barcode: String): Cargo? {
+        return runBlocking(Dispatchers.IO) { db.cargoDao().getCargoByBarcode(barcode)?.toDto() }
     }
 
     fun getCargoInformationByBarcode(

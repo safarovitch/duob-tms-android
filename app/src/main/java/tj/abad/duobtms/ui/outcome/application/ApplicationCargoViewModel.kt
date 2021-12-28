@@ -8,6 +8,7 @@ import com.android.decode.ReadListener
 import dagger.hilt.android.lifecycle.HiltViewModel
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.remote.model.Application
+import tj.abad.duobtms.data.remote.model.CargoStorage
 import tj.abad.duobtms.data.remote.model.Client
 import tj.abad.duobtms.data.remote.model.IncomeCargo
 import tj.abad.duobtms.data.repository.ApplicationRepository
@@ -44,7 +45,8 @@ class ApplicationCargoViewModel @Inject constructor(
     }
 
     fun getIncomeCargoByBarcode(barcode: String): IncomeCargo? {
-        return applicationRepository.getCargoInformationByBarcode(barcode)
+        val cargo = applicationRepository.getCargoByBarcode(barcode)
+        return applicationRepository.getCargoInformationByBarcode(barcode, if(cargo != null) listOf(cargo) else null)
     }
 
     fun loadCargosIntoApplication(
@@ -75,6 +77,10 @@ class ApplicationCargoViewModel @Inject constructor(
 
     fun getAllApplicationCargos(applicationId: String): List<IncomeCargo> {
         return applicationRepository.getApplicationCargos(applicationId)
+    }
+
+    fun getAllCargoStorages(): List<CargoStorage> {
+        return applicationRepository.getAllCargoStorages()
     }
 
     fun changeApplicationStatus(applicationId: String) {

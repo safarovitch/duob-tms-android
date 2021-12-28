@@ -19,7 +19,8 @@ import tj.abad.duobtms.data.local.model.*
         CargoTypeEntity::class,
         CargoEntity::class,
         RoadEntity::class,
-        ApplicationEntity::class
+        ApplicationEntity::class,
+        CargoStorageEntity::class
     ],
     version = DB_VERSION,
     exportSchema = false
@@ -43,4 +44,5 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun cargoDao(): CargoDao
     abstract fun roadDao(): RoadDao
     abstract fun applicationDao(): ApplicationDao
+    abstract fun cargoStorageDao(): CargoStorageDao
 }

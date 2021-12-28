@@ -30,4 +30,6 @@ interface ConstantApi {
     @GET("sync/customs-codes")
     suspend fun getCustomsCodes(@Query("lastPoint") lastPoint: Long): List<CustomsCode>
 
+    @GET("sync/cargo-storages")
+    suspend fun getCargoStorage(@Query("lastPoint") lastPoint: Long): List<CargoStorage>
 }

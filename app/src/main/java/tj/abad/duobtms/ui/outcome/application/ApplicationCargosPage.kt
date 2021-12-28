@@ -20,11 +20,18 @@ import androidx.compose.ui.unit.dp
 import com.android.decode.ReadListener
 import com.google.zxing.MultiFormatWriter
 import tj.abad.duobtms.R
+import tj.abad.duobtms.data.remote.model.Cargo
 import tj.abad.duobtms.data.remote.model.CargoStatus
+import tj.abad.duobtms.data.remote.model.CargoStorage
 import tj.abad.duobtms.data.remote.model.IncomeCargo
 import tj.abad.duobtms.ui.InsetAwareTopAppBar
 import tj.abad.duobtms.ui.road.loading.LoadCargoCard
 import tj.abad.duobtms.utils.supportWideScreen
+import java.time.Clock
+import java.time.LocalDateTime
+import java.time.ZoneOffset
+import java.util.concurrent.TimeUnit
+
 
 @Composable
 fun ApplicationCargosPage(
@@ -36,6 +43,7 @@ fun ApplicationCargosPage(
     val context = LocalContext.current
     val warehouseId by applicationCargoViewModel.warehouseId.observeAsState()
     val client = applicationCargoViewModel.getClientById(clientId)
+    val cargoStorages = applicationCargoViewModel.getAllCargoStorages()
     val application = when {
         applicationId != null -> {
             applicationCargoViewModel.getApplicationById(applicationId)
@@ -59,21 +67,22 @@ fun ApplicationCargosPage(
 
     // adding barcode scanner listener
     val barcodeReadListener = ReadListener { DecodeResult ->
-        val d = applicationCargoViewModel.getIncomeCargoByBarcode(DecodeResult.text.dropLast(1))
-        if (d == null) {
+        val barcode = DecodeResult.text.dropLast(1)
+        val cargo = applicationCargoViewModel.getIncomeCargoByBarcode(barcode)
+        if (cargo == null) {
             Toast.makeText(context, "Такого груза нет в базе!", Toast.LENGTH_SHORT).show()
         } else {
-            if (d.clientId != clientId) {
+            if (cargo.clientId != clientId) {
                 Toast.makeText(context, "Это груз другого клиента!", Toast.LENGTH_SHORT).show()
                 return@ReadListener
             }
-            if (d.cargoDtos[0].warehouseId != warehouseId) {
+            if (cargo.cargoDtos[0].warehouseId != warehouseId) {
                 Toast.makeText(context, "Этот груз не в складе!", Toast.LENGTH_SHORT).show()
                 return@ReadListener
             }
-            if (applicationCargos.find { v -> v.id == d.id } == null) {
-                applicationCargos.add(d)
-                sum = getAmountOfChosenCargos(applicationCargos)
+            if (applicationCargos.find { v -> v.cargoDtos[0].barcode == barcode } == null) {
+                applicationCargos.add(cargo)
+                sum = getAmountOfChosenCargos(applicationCargos, cargoStorages)
                 Toast.makeText(context, "Успешно загружено!", Toast.LENGTH_SHORT).show()
             } else {
                 Toast.makeText(context, "Груз уже в заявке!", Toast.LENGTH_SHORT).show()
@@ -117,7 +126,7 @@ fun ApplicationCargosPage(
                         .padding(12.dp)
                 ) {
                     if (application != null) {
-                        sum = getAmountOfChosenCargos(applicationCargos)
+                        sum = getAmountOfChosenCargos(applicationCargos, cargoStorages)
                     }
                     itemsIndexed(applicationCargos) { index, cargo ->
                         LoadCargoCard(
@@ -127,7 +136,7 @@ fun ApplicationCargosPage(
                             hasDelete = application == null || (application.status == CargoStatus.DRAFT)
                         ) {
                             applicationCargos.remove(it)
-                            sum = getAmountOfChosenCargos(applicationCargos)
+                            sum = getAmountOfChosenCargos(applicationCargos, cargoStorages)
                             Toast.makeText(context, "Успешно удалено!", Toast.LENGTH_SHORT).show()
                         }
                     }
@@ -345,10 +354,18 @@ fun ApplicationCargosPage(
     }
 }
 
-fun getAmountOfChosenCargos(icList: List<IncomeCargo>): Double {
+fun getAmountOfChosenCargos(icList: List<IncomeCargo>, cargoStorages: List<CargoStorage>): Double {
     var sum = 0.0
+    val mp = mutableMapOf<String, Int>()
     icList.forEach { ic ->
-        sum += ic.amount
+        if (mp[ic.id!!] != 1 && ic.cargoDtos[0].status != CargoStatus.PAID) {
+            sum += ic.amount
+        }
+        val cargoStorage = cargoStorages.find { it.id == ic.cargoDtos[0].cargoStorageId }
+        val hours = if (cargoStorage != null)
+            getHoursAfterExpiringFreeDays(ic.cargoDtos[0], cargoStorage.freeTime) else 0L
+        sum += (hours * if (cargoStorage != null) cargoStorage.price / 24 else 0 * ic.totalVolume / ic.qtyInGroup)
+        mp[ic.id!!] = 1
     }
     return sum
 }
@@ -361,4 +378,23 @@ fun getCargosIds(icList: List<IncomeCargo>): List<String> {
         }
     }
     return list
+}
+
+fun getHoursAfterExpiringFreeDays(cargo: Cargo, freeTime: Int): Long {
+    val arrivalDate = LocalDateTime.parse(cargo.arrivalDate)
+    val expiredDate: LocalDateTime? = arrivalDate.plusDays(freeTime.toLong())
+    val now: LocalDateTime = LocalDateTime.now()
+    if (expiredDate!!.toInstant(ZoneOffset.of(Clock.systemUTC().zone.id))
+            .toEpochMilli() < now.toInstant(ZoneOffset.of(Clock.systemUTC().zone.id))
+            .toEpochMilli()
+    ) {
+        val time: Long = now.toInstant(ZoneOffset.of(Clock.systemUTC().zone.id))
+            .toEpochMilli() - expiredDate.toInstant(
+            ZoneOffset.of(
+                Clock.systemUTC().zone.id
+            )
+        ).toEpochMilli()
+        return TimeUnit.HOURS.convert(time, TimeUnit.MILLISECONDS)
+    }
+    return 0L
 }

@@ -3,6 +3,7 @@ package tj.abad.duobtms.data.remote.model
 import tj.abad.duobtms.data.local.model.CargoEntity
 import tj.abad.duobtms.data.local.model.IncomeCargoEntity
 import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 data class IncomeCargo(
     var id: String?,
@@ -88,9 +89,12 @@ data class Cargo(
     val createdDate: String,
     val arrivalDate: String? = null,
     val dateOfIssue: String? = null,
-    val dateOfReturn: String? = null
+    val dateOfReturn: String? = null,
+    var cargoStorageId: Long? = null
 ) {
     fun toEntity(): CargoEntity {
+
+
         return CargoEntity(
             id = id,
             deleted = deleted,
@@ -102,9 +106,10 @@ data class Cargo(
             description = description,
             status = status,
             createdDate = createdDate,
-            arrivalDate = null,
-            dateOfIssue = null,
-            dateOfReturn = null
+            arrivalDate = if(arrivalDate != null) LocalDateTime.parse(arrivalDate, DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")) else null,
+            dateOfIssue = if(dateOfIssue != null) LocalDateTime.parse(dateOfIssue, DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")) else null,
+            dateOfReturn = if(dateOfReturn != null) LocalDateTime.parse(dateOfReturn, DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")) else null,
+            cargoStorageId = cargoStorageId
         )
     }
 }

@@ -44,6 +44,11 @@ open class ConstantRepository(
             val warehouses = getNewWarehouses(lastPoint)
             if (warehouses.isNotEmpty() && newLastPoint < warehouses.last().syncDate) newLastPoint =
                 warehouses.last().syncDate
+
+            val cargoStorage = getNewCargoStorages(lastPoint)
+            if (cargoStorage.isNotEmpty() && newLastPoint < cargoStorage.last().syncDate) newLastPoint =
+                cargoStorage.last().syncDate
+
             dataStoreManager.storeValue(
                 longPreferencesKey("constants_last_point"),
                 newLastPoint
@@ -80,6 +85,14 @@ open class ConstantRepository(
             val warehouses = api.getWarehouses(lastPoint)
             db.warehouseDao().insertAll(warehouses.map { it.toEntity() })
             warehouses
+        }
+    }
+
+    private fun getNewCargoStorages(lastPoint: Long): List<CargoStorage> {
+        return runBlocking(Dispatchers.IO) {
+            val storages = api.getCargoStorage(lastPoint)
+            db.cargoStorageDao().insertAll(storages.map { it.toEntity() })
+            storages
         }
     }
 
@@ -143,6 +156,4 @@ open class ConstantRepository(
     fun getWarehouseList(): List<Warehouse> {
         return db.warehouseDao().getAll().map { it.toDto() }
     }
-
-
 }

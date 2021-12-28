@@ -1,0 +1,21 @@
+package tj.abad.duobtms.data.local.db
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import tj.abad.duobtms.data.local.model.CargoStorageEntity
+import tj.abad.duobtms.data.local.model.ClientEntity
+
+
+@Dao
+interface CargoStorageDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun insert(entity: CargoStorageEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun insertAll(entities: List<CargoStorageEntity>): Void
+
+    @Query("SELECT * FROM ${CargoStorageEntity.TABLE_NAME}")
+    fun getAll(): List<CargoStorageEntity>
+}

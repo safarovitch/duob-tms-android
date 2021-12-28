@@ -28,7 +28,8 @@ data class CargoEntity(
     var createdDate: String,
     var arrivalDate: LocalDateTime? = null,
     var dateOfIssue: LocalDateTime? = null,
-    var dateOfReturn: LocalDateTime? = null
+    var dateOfReturn: LocalDateTime? = null,
+    var cargoStorageId: Long? = null
 ) {
     companion object {
         const val TABLE_NAME = "cargos"
@@ -50,7 +51,8 @@ data class CargoEntity(
             createdDate = createdDate,
             arrivalDate = arrivalDate?.format(dateFormatter),
             dateOfIssue = dateOfIssue?.format(dateFormatter),
-            dateOfReturn = dateOfReturn?.format(dateFormatter)
+            dateOfReturn = dateOfReturn?.format(dateFormatter),
+            cargoStorageId = cargoStorageId
         )
     }
 }
