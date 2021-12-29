@@ -246,7 +246,7 @@ open class IncomeRepository(
             totalWeight = if (dimensions.groupCargo) calculations.totalWeight else (calculations.totalWeight / dimensions.quantity.toInt()),
             amount = if (dimensions.groupCargo) calculations.totalPrice else (calculations.totalPrice / dimensions.quantity.toInt()),
             priceOneVolume = calculations.priceOneVolume,
-            totalVolume = calculations.totalVolume,
+            totalVolume = calculations.volume,
             createdBy = userId,
             productId = if (warehouseId != 0L) (result[4] as Answer.ProductAnswer).answer.id!! else (result[5] as Answer.ProductAnswer).answer.id!!,
             customCodeId = if (warehouseId != 0L) (result[5] as Answer.CustomsCodeAnswer).answer.id!! else (result[6] as Answer.CustomsCodeAnswer).answer.id!!,

@@ -61,6 +61,7 @@ fun getCalculationRateWeight(
 
     return CargoCalculationModel(
         typeCalculation = calcType,
+        volume = volumeOne,
         priceOne = priceW.toBigDecimal().setScale(2, RoundingMode.HALF_EVEN).toDouble(),
         priceOneVolume = priceV.toBigDecimal().setScale(2, RoundingMode.HALF_EVEN).toDouble(),
         totalWeight = weight.toBigDecimal().setScale(2, RoundingMode.HALF_EVEN).toDouble(),
@@ -86,6 +87,7 @@ fun getCalculationNegotiatedPrice(
     val priceV = sum / volume
     return CargoCalculationModel(
         typeCalculation = calcType,
+        volume = volumeOne,
         priceOne = priceW.toBigDecimal().setScale(2, RoundingMode.HALF_EVEN).toDouble(),
         priceOneVolume = priceV.toBigDecimal().setScale(2, RoundingMode.HALF_EVEN).toDouble(),
         totalWeight = weight.toBigDecimal().setScale(2, RoundingMode.HALF_EVEN).toDouble(),
@@ -110,6 +112,7 @@ fun getCalculationManualPrice(
     val priceV = sum / volume
     return CargoCalculationModel(
         typeCalculation = calcType,
+        volume = volumeOne,
         priceOne = priceW.toBigDecimal().setScale(2, RoundingMode.HALF_EVEN).toDouble(),
         priceOneVolume = priceV.toBigDecimal().setScale(2, RoundingMode.HALF_EVEN).toDouble(),
         totalWeight = weight.toBigDecimal().setScale(2, RoundingMode.HALF_EVEN).toDouble(),
