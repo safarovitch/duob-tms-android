@@ -36,7 +36,6 @@ fun getCalculationRateWeight(
         when ((weight / volume).toInt()) {
             in 0..tariff.bottomMassInCube.toInt() -> tariff.bottomDiscount
             in tariff.bottomMassInCube.toInt()..tariff.middleMassInCube.toInt() -> tariff.middleDiscount
-            in tariff.middleMassInCube.toInt()..tariff.topMassInCube.toInt() -> 0.0
             else -> 0.0
         }
     } else 0.0
@@ -44,12 +43,12 @@ fun getCalculationRateWeight(
     val range = when ((weight / volume).toInt()) {
         in 0..tariff.bottomMassInCube.toInt() -> "bottom"
         in tariff.bottomMassInCube.toInt()..tariff.middleMassInCube.toInt() -> "middle"
-        in tariff.middleMassInCube.toInt()..tariff.topMassInCube.toInt() -> "top"
+        in tariff.middleMassInCube.toInt()..tariff.topMassInCube.toInt() -> ""
         else -> "top"
     }
 
     val plusWeight = when (range) {
-        "top" -> weight - tariff.middleMassInCube * volume
+        "top" -> weight - tariff.topMassInCube * volume
         else -> 0.0
     }
 
