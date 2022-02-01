@@ -6,7 +6,7 @@ import tj.abad.duobtms.data.repository.RoadStatus
 data class Road(
     val id: Long,
     val deleted: Boolean,
-    val truckNumber: String,
+    val truckNumber: String?,
     val trailerNumber: String?,
     val arrivalDate: String,
     val departureDate: String,

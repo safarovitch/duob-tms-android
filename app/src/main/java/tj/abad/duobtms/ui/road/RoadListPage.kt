@@ -162,7 +162,7 @@ fun RoadCard(
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(text = "№" + road.id.toString(), fontWeight = FontWeight.Bold)
                 Text(
-                    text = road.truckNumber,
+                    text = road.truckNumber ?: "Частная",
                     fontSize = 10.sp,
                     modifier = Modifier
                         .background(

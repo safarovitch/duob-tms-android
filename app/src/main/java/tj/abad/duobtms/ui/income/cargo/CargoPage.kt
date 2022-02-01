@@ -327,7 +327,7 @@ fun CargoPage(
                                         Text(
                                             buildAnnotatedString {
                                                 withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
-                                                    append("${incomeCargo?.totalVolume} м³")
+                                                    append("${incomeCargo?.totalVolume!!.toBigDecimal().setScale(3, android.icu.math.BigDecimal.ROUND_HALF_EVEN)} м³")
                                                 }
                                             }
                                         )
@@ -355,7 +355,7 @@ fun CargoPage(
                                         Text(
                                             buildAnnotatedString {
                                                 withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
-                                                    append("${incomeCargo?.amount} $")
+                                                    append("${incomeCargo?.amount!!.toBigDecimal().setScale(3, android.icu.math.BigDecimal.ROUND_HALF_EVEN)} $")
                                                 }
                                             }
                                         )

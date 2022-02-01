@@ -23,6 +23,7 @@ import tj.abad.duobtms.R
 import tj.abad.duobtms.data.remote.model.Application
 import tj.abad.duobtms.ui.InsetAwareTopAppBar
 import tj.abad.duobtms.utils.supportWideScreen
+import java.math.BigDecimal
 
 @Composable
 fun ApplicationListPage(
@@ -128,7 +129,7 @@ fun ApplicationCard(application: Application, onClick: (Application) -> Unit) {
                 }
                 Column {
                     Text(
-                        text = application.amount.toBigDecimal().setScale(2).toPlainString() + "$",
+                        text =  "${application.amount.toBigDecimal().setScale(2, android.icu.math.BigDecimal.ROUND_HALF_EVEN)} $",
                         style = MaterialTheme.typography.h6
                     )
                     Text(

@@ -14,7 +14,7 @@ data class RoadEntity(
     @PrimaryKey
     val id: Long,
     val deleted: Boolean,
-    val truckNumber: String,
+    val truckNumber: String?,
     val trailerNumber: String?,
     val arrivalDate: String,
     val departureDate: String,

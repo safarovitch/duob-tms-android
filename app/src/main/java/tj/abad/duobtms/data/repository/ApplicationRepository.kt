@@ -228,7 +228,6 @@ open class ApplicationRepository(
                         }; \n"
                     cargo.roadId = null
                     cargo.warehouseId = null
-                    cargo.arrivalDate = null
                     cargo.dateOfIssue = LocalDateTime.now()
                     db.cargoDao().insert(cargo)
 
