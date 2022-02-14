@@ -13,8 +13,8 @@ interface ProviderDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertAll(entities: List<ProviderEntity>): Void
 
-    @Query("SELECT * FROM ${ProviderEntity.TABLE_NAME} WHERE deleted = 0")
-    fun getAll(): List<ProviderEntity>
+    @Query("SELECT * FROM ${ProviderEntity.TABLE_NAME} WHERE deleted = 0 AND code like :code ORDER BY id LIMIT 30")
+    fun getAll(code: String): List<ProviderEntity>
 
     @Query("SELECT * FROM ${ProviderEntity.TABLE_NAME} t WHERE t.id=:charId AND t.deleted = 0 ORDER BY t.name")
     fun getProvider(charId: Long): ProviderEntity?

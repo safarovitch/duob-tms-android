@@ -74,7 +74,7 @@ open class ApplicationRepository(
     }
 
     fun getClients(): List<Client> {
-        return runBlocking(Dispatchers.IO) { db.clientDao().getAll().map { it.toDto() } }
+        return runBlocking(Dispatchers.IO) { db.clientDao().getAll("%%").map { it.toDto() } }
     }
 
     fun getClientById(clientId: Long): Client? {

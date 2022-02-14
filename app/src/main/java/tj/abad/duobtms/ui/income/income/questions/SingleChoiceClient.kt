@@ -49,7 +49,7 @@ fun SingleChoiceClient(
             value = searchTxt,
             onValueChange = {
                 onSearchTxtChanged(it)
-                onOptionsSearched(options?.filter { v -> v.code.contains(it, true) })
+                onOptionsSearched(viewModel.getNewClients(it))
             },
             leadingIcon = {
                 Icon(

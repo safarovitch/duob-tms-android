@@ -70,8 +70,8 @@ class IncomeViewModel @Inject constructor(
         runBlocking(Dispatchers.IO) {
             _cargoTypeList.postValue(constantRepository.getCargoTypesList())
             _warehouseList.postValue(constantRepository.getWarehouseList())
-            _clientList.postValue(constantRepository.getClientList())
-            _providerList.postValue(constantRepository.getProviderList())
+            _clientList.postValue(constantRepository.getClientList("%%"))
+            _providerList.postValue(constantRepository.getProviderList("%%"))
             _tariffList.postValue(constantRepository.getTariffList())
             _productList.postValue(constantRepository.getProductList())
             _customsCodeList.postValue(constantRepository.getCustomsCodeList())
@@ -105,6 +105,17 @@ class IncomeViewModel @Inject constructor(
         val answers = surveyQuestions.questionsState.mapNotNull { it.answer }
         val result = incomeRepository.getIncomeResult(answers)
         _uiState.value = SurveyState.Result(surveyQuestions.surveyTitle, result)
+    }
+
+    fun getNewClients(code: String): List<Client> {
+        return runBlocking(Dispatchers.IO) {
+            constantRepository.getClientList("%$code%")
+        }
+    }
+    fun getNewProviders(code: String): List<Provider> {
+        return runBlocking(Dispatchers.IO) {
+            constantRepository.getProviderList("%$code%")
+        }
     }
 
     fun setResult(surveyQuestions: SurveyState.Questions) {

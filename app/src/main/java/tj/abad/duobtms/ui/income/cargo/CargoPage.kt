@@ -100,14 +100,14 @@ fun CargoPage(
                                         expanded = expandDropDown.value,
                                         onDismissRequest = { expandDropDown.value = false },
                                     ) {
-                                        DropdownMenuItem(onClick = {
-                                            openPrinterDialog.value = true
-                                            expandDropDown.value = false
-                                        }) {
-                                            Text(text = "Печать")
-                                        }
-
                                         if (cargo != null && incomeCargo != null && cargo!!.warehouseId == warehouseId && incomeCargo!!.warehouseId == warehouseId && cargo!!.status != CargoStatus.RETURNED) {
+                                            DropdownMenuItem(onClick = {
+                                                openPrinterDialog.value = true
+                                                expandDropDown.value = false
+                                            }) {
+                                                Text(text = "Печать")
+                                            }
+
                                             DropdownMenuItem(onClick = {
                                                 openReturnDialog.value = true
                                                 expandDropDown.value = false
@@ -148,8 +148,8 @@ fun CargoPage(
                                             "Принтер не соединен!",
                                             Toast.LENGTH_SHORT
                                         ).show()
+                                        openPrinterDialog.value = false
                                     }
-                                    openPrinterDialog.value = false
                                 }
 
                                 CargoReturnDialog(

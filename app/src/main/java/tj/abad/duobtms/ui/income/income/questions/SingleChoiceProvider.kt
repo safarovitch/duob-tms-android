@@ -44,7 +44,7 @@ fun SingleChoiceProvider(
             value = searchTxt,
             onValueChange = {
                 onSearchTxtChanged(it)
-                onOptionsSearched(options?.filter { v -> v.code?.contains(it, true) ?: false })
+                onOptionsSearched(viewModel.getNewProviders(it))
             },
             leadingIcon = {
                 Icon(

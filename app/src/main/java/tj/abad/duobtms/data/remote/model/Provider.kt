@@ -7,7 +7,7 @@ import java.util.*
 class Provider(
     val id: Long?,
     val deleted: Boolean,
-    val name: String,
+    val name: String?,
     val address: String? = null,
     val code: String,
     val phoneNumber: String? = null,

@@ -129,12 +129,12 @@ open class ConstantRepository(
     }
 
 
-    fun getClientList(): List<Client> {
-        return db.clientDao().getAll().map { it.toDto() }
+    fun getClientList(code: String): List<Client> {
+        return db.clientDao().getAll(code).map { it.toDto() }
     }
 
-    fun getProviderList(): List<Provider> {
-        return db.providerDao().getAll().map { it.toDto() }
+    fun getProviderList(code: String): List<Provider> {
+        return db.providerDao().getAll(code).map { it.toDto() }
     }
 
     fun getCargoTypesList(): List<CargoType> {
