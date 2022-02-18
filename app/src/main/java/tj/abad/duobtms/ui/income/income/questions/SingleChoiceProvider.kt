@@ -68,7 +68,7 @@ fun SingleChoiceProvider(
             val onClickHandle = {
                 onOptionSelected(text)
                 val index = options!!.indexOf(text)
-                onAnswerSelected(options!![index])
+                onAnswerSelected(text)
                 Unit
             }
             val optionSelected = text == selectedOption
