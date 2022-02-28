@@ -12,6 +12,7 @@
     <string name="road_loading_create">Загрузка в рейс</string>
     <string name="road_list">Список рейсов</string>
     <string name="load_into_road">Загрузить в рейс</string>
+    <string name="road_loaded">Рейс загружен</string>
     <string name="logout">Выйти</string>
     <string name="sync">Сихронизация</string>
     <string name="previous">Назад</string>

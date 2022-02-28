@@ -35,7 +35,9 @@ fun RoadLoadingPage(
     roadLoadingViewModel: RoadLoadingViewModel,
     onBackPressed: () -> Unit
 ) {
-
+    val loaded = remember {
+            mutableStateOf(false)
+    }
     val context = LocalContext.current
     val roadCargos = remember {
         roadLoadingViewModel.getAllRoadCargos(roadId = roadId).toMutableStateList()
@@ -46,7 +48,9 @@ fun RoadLoadingPage(
     // adding barcode scanner listener
     val barcodeReadListener = ReadListener { DecodeResult ->
         val d = roadLoadingViewModel.getIncomeCargoByBarcode(DecodeResult.text.dropLast(1))
-        if (d == null) {
+        if (loaded.value) {
+            Toast.makeText(context, "Рейс уже загружен!", Toast.LENGTH_SHORT).show()
+        } else if (d == null) {
             Toast.makeText(context, "Такого груза нет в базе!", Toast.LENGTH_SHORT).show()
         } else {
             if (roadCargos.find { v -> v.cargoDtos[0].barcode == DecodeResult.text.dropLast(1) } == null) {
@@ -103,39 +107,44 @@ fun RoadLoadingPage(
                 }
 
             },
-//            bottomBar = {
-//                Surface(
-//                    elevation = 7.dp,
-//                    modifier = Modifier.fillMaxWidth() // .border(1.dp, MaterialTheme.colors.primary)
-//                ) {
-//
-//                    Row(
-//                        modifier = Modifier
-//                            .fillMaxWidth()
-//                            .padding(horizontal = 16.dp, vertical = 20.dp)
-//                    ) {
-////                        OutlinedButton(
-////                            onClick = onBackPressed,
-////                            modifier = Modifier
-////                                .weight(1f)
-////                                .height(48.dp)
-////                        ) {
-////                            Text(text = stringResource(id = R.string.to_main))
-////                        }
-////                        Spacer(modifier = Modifier.width(16.dp))
-//                        Button(
-//                            onClick = {
-//
-//                            },
-//                            modifier = Modifier
-//                                .weight(1f)
-//                                .height(48.dp)
-//                        ) {
-//                            Text(text = stringResource(id = R.string.load_into_road))
-//                        }
-//                    }
-//                }
-//            }
+            bottomBar = {
+                Surface(
+                    elevation = 7.dp,
+                    modifier = Modifier.fillMaxWidth() // .border(1.dp, MaterialTheme.colors.primary)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 20.dp)
+                    ) {
+                        if (!loaded.value) {
+                            Button(
+                                onClick = {
+                                    if (roadCargos.isEmpty()) {
+                                        Toast.makeText(context, "Рейс пустой!", Toast.LENGTH_SHORT)
+                                            .show()
+                                    } else {
+                                        roadLoadingViewModel.loadRoad(roadId);
+                                        loaded.value = true
+                                    }
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp)
+                            ) {
+                                Text(text = stringResource(id = R.string.load_into_road))
+                            }
+                        } else {
+                            Text(
+                                text = stringResource(id = R.string.road_loaded),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp)
+                            )
+                        }
+                    }
+                }
+            }
         )
     }
 }

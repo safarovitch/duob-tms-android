@@ -9,7 +9,7 @@ import dagger.assisted.AssistedInject
 import tj.abad.duobtms.data.repository.RoadRepository
 
 @HiltWorker
-class SyncRoadWorker @AssistedInject constructor(
+class SyncRoadToServerWorker @AssistedInject constructor(
     @Assisted val context: Context,
     @Assisted workerParameters: WorkerParameters,
     private val roadRepository: RoadRepository
@@ -17,7 +17,8 @@ class SyncRoadWorker @AssistedInject constructor(
 
     override fun doWork(): Result {
         try {
-            roadRepository.getNewRoads()
+            val id = inputData.getLong("id", 0L)
+            roadRepository.syncRoadToServer(id)
         } catch (e: Exception) {
             return Result.retry()
         }

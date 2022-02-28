@@ -14,6 +14,7 @@ import tj.abad.duobtms.data.remote.model.CargoStatus
 import tj.abad.duobtms.data.remote.model.IncomeCargo
 import tj.abad.duobtms.data.remote.model.Road
 import tj.abad.duobtms.work.workers.SyncCargoWorker
+import tj.abad.duobtms.work.workers.SyncRoadToServerWorker
 import java.time.LocalDateTime
 
 open class RoadRepository(
@@ -55,6 +56,26 @@ open class RoadRepository(
             val workRequest = OneTimeWorkRequestBuilder<SyncCargoWorker>()
                 .setConstraints(constraint).setInputData(cargoBarcodeData).build()
             WorkManager.getInstance(context).enqueue(workRequest)
+        }
+    }
+
+    fun loadRoad(roadId: Long) {
+        runBlocking(Dispatchers.IO) {
+            val road = db.roadDao().getById(roadId)
+            road.status = RoadStatus.LOADED
+            db.roadDao().insert(listOf(road))
+            val constraint = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
+                .setRequiresBatteryNotLow(true).build()
+            val synRoadId = workDataOf("id" to roadId)
+            val workRequest = OneTimeWorkRequestBuilder<SyncRoadToServerWorker>()
+                .setConstraints(constraint).setInputData(synRoadId).build()
+            WorkManager.getInstance(context).enqueue(workRequest)
+        }
+    }
+
+    fun syncRoadToServer(roadId: Long) {
+        runBlocking(Dispatchers.IO) {
+           api.updateRoadStatus(roadId)
         }
     }
 
@@ -134,5 +155,6 @@ enum class RoadStatus(val value: String, val description: String) {
     ARRIVED("arrived", "Рейс прибыл в склад назначение"),
     ACTIVE("active", "Рейс активен"),
     COMPLETED("completed", "Рейс завершен"),
+    LOADED("loaded", "Рейс загружен")
 }
 

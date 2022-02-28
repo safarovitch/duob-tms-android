@@ -15,4 +15,7 @@ interface RoadDao {
     @Query("SELECT * FROM ${RoadEntity.TABLE_NAME} r WHERE r.status = :status AND r.deleted = 0 ORDER BY r.id")
     fun getAll(status: RoadStatus = RoadStatus.ACTIVE): List<RoadEntity>
 
+    @Query("SELECT * FROM ${RoadEntity.TABLE_NAME} r WHERE r.id = :roadId")
+    fun getById(roadId: Long): RoadEntity
+
 }

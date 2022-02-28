@@ -23,7 +23,7 @@ import tj.abad.duobtms.ui.MainContainer
 import tj.abad.duobtms.work.workers.SyncCargoFromServerToLocalWorker
 import tj.abad.duobtms.work.workers.SyncConstantsWorker
 import tj.abad.duobtms.work.workers.SyncIncomeCargoFromServerToLocalWorker
-import tj.abad.duobtms.work.workers.SyncRoadWorker
+import tj.abad.duobtms.work.workers.SyncRoadFromServerWorker
 import java.util.concurrent.TimeUnit
 
 
@@ -81,7 +81,7 @@ class MainActivity : ComponentActivity() {
             )
 
             val roadRequest =
-                PeriodicWorkRequestBuilder<SyncRoadWorker>(15, TimeUnit.MINUTES).setConstraints(
+                PeriodicWorkRequestBuilder<SyncRoadFromServerWorker>(15, TimeUnit.MINUTES).setConstraints(
                     constraints
                 ).build()
             WorkManager.getInstance(this)

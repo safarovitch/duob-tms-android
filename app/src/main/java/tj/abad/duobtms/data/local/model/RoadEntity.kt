@@ -19,7 +19,7 @@ data class RoadEntity(
     val arrivalDate: String,
     val departureDate: String,
     val road: String,
-    val status: RoadStatus
+    var status: RoadStatus
 ) {
     companion object {
         const val TABLE_NAME = "roads"

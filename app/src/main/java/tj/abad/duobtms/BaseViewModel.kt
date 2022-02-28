@@ -18,7 +18,7 @@ import tj.abad.duobtms.device.DeviceModel
 import tj.abad.duobtms.work.workers.ApplicationSyncFromServerWorker
 import tj.abad.duobtms.work.workers.SyncConstantsWorker
 import tj.abad.duobtms.work.workers.SyncIncomeCargoFromServerToLocalWorker
-import tj.abad.duobtms.work.workers.SyncRoadWorker
+import tj.abad.duobtms.work.workers.SyncRoadFromServerWorker
 import javax.inject.Inject
 
 @HiltViewModel
@@ -62,7 +62,7 @@ open class BaseViewModel @Inject constructor(
         WorkManager.getInstance(cnt).enqueue(applicationRequest)
 
         val roadRequest =
-            OneTimeWorkRequestBuilder<SyncRoadWorker>().setConstraints(constraints).build()
+            OneTimeWorkRequestBuilder<SyncRoadFromServerWorker>().setConstraints(constraints).build()
         WorkManager.getInstance(cnt).enqueue(roadRequest)
     }
 }
