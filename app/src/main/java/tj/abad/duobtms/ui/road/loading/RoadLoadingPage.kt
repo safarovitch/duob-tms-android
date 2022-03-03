@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -78,6 +79,7 @@ fun RoadLoadingPage(
         Scaffold(
             scaffoldState = scaffoldState,
             topBar = {
+
                 InsetAwareTopAppBar(
                     title = { Text("Рейс №$roadId") },
                     navigationIcon = {
@@ -86,6 +88,26 @@ fun RoadLoadingPage(
                                 imageVector = Icons.Filled.ArrowBack,
                                 contentDescription = stringResource(id = R.string.close)
                             )
+                        }
+                    },
+                    actions = {
+                        if (!loaded.value) {
+                            IconButton(
+                                onClick = {
+                                    if (roadCargos.isEmpty()) {
+                                        Toast.makeText(context, "Рейс пустой!", Toast.LENGTH_SHORT)
+                                            .show()
+                                    } else {
+                                        roadLoadingViewModel.loadRoad(roadId);
+                                        loaded.value = true
+                                    }
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp)
+                            ) {
+                                Icon(imageVector = Icons.Filled.Upload, contentDescription = "Load")
+                            }
                         }
                     }
                 )

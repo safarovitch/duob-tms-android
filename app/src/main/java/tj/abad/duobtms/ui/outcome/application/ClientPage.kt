@@ -68,7 +68,7 @@ fun ClientPage(
                 value = searchTxt,
                 onValueChange = {
                     onSearchTxtChanged(it)
-                    onOptionsSearched(options?.filter { v -> v.code.contains(it, true) })
+                    onOptionsSearched(viewModel.returnNewClients(it))
                 },
                 leadingIcon = {
                     Icon(

@@ -73,8 +73,8 @@ open class ApplicationRepository(
         return incomesCargos
     }
 
-    fun getClients(): List<Client> {
-        return runBlocking(Dispatchers.IO) { db.clientDao().getAll("%%").map { it.toDto() } }
+    fun getClients(search: String): List<Client> {
+        return runBlocking(Dispatchers.IO) { db.clientDao().getAll("%$search%").map { it.toDto() } }
     }
 
     fun getClientById(clientId: Long): Client? {

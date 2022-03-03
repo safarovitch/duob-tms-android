@@ -3,6 +3,8 @@ package tj.abad.duobtms.ui.outcome.application
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import tj.abad.duobtms.data.remote.model.Client
 import tj.abad.duobtms.data.repository.ApplicationRepository
 import javax.inject.Inject
@@ -14,12 +16,17 @@ class ClientViewModel @Inject constructor(
     val clients = MutableLiveData<List<Client>>(listOf())
 
     init {
-        getAllClients()
+        getAllClients("%%")
     }
 
-    fun getAllClients() {
-//        return applicationRepository.getClients()
-        clients.postValue(applicationRepository.getClients())
+    fun getAllClients(search: String) {
+        clients.postValue(applicationRepository.getClients(search))
 
+    }
+
+    fun returnNewClients(search: String): List<Client> {
+         return runBlocking(Dispatchers.IO) {
+             applicationRepository.getClients(search)
+         }
     }
 }
