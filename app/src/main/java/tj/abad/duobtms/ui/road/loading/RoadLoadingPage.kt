@@ -101,12 +101,9 @@ fun RoadLoadingPage(
                                         roadLoadingViewModel.loadRoad(roadId);
                                         loaded.value = true
                                     }
-                                },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(48.dp)
+                                }
                             ) {
-                                Icon(imageVector = Icons.Filled.Upload, contentDescription = "Load")
+                                Icon(imageVector = Icons.Filled.Upload, contentDescription = "Load",tint = androidx.compose.ui.graphics.Color.White)
                             }
                         }
                     }
