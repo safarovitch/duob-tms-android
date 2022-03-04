@@ -125,44 +125,6 @@ fun RoadLoadingPage(
                     }
                 }
 
-            },
-            bottomBar = {
-                Surface(
-                    elevation = 7.dp,
-                    modifier = Modifier.fillMaxWidth() // .border(1.dp, MaterialTheme.colors.primary)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 20.dp)
-                    ) {
-                        if (!loaded.value) {
-                            Button(
-                                onClick = {
-                                    if (roadCargos.isEmpty()) {
-                                        Toast.makeText(context, "Рейс пустой!", Toast.LENGTH_SHORT)
-                                            .show()
-                                    } else {
-                                        roadLoadingViewModel.loadRoad(roadId);
-                                        loaded.value = true
-                                    }
-                                },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(48.dp)
-                            ) {
-                                Text(text = stringResource(id = R.string.load_into_road))
-                            }
-                        } else {
-                            Text(
-                                text = stringResource(id = R.string.road_loaded),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(48.dp)
-                            )
-                        }
-                    }
-                }
             }
         )
     }
