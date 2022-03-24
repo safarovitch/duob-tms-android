@@ -9,6 +9,8 @@ import net.posprinter.utils.DataForSendToPrinterTSC
 import timber.log.Timber
 import tj.abad.duobtms.data.remote.model.Cargo
 import tj.abad.duobtms.device.PrinterBtBinder
+import java.math.BigDecimal
+import java.math.RoundingMode
 import javax.inject.Inject
 
 @HiltViewModel
@@ -62,78 +64,86 @@ class BtPrinterViewModel @Inject constructor(val binder: PrinterBtBinder) : View
                 }
             }
         ) {
+            val volume = BigDecimal.valueOf(width*height*length).setScale(3,RoundingMode.HALF_EVEN)
             val list: MutableList<ByteArray> = mutableListOf()
-            list.add(DataForSendToPrinterTSC.sizeBymm(50.0, 60.0))
-            list.add(DataForSendToPrinterTSC.gapBymm(2.0, 0.0))
+            list.add(DataForSendToPrinterTSC.sizeBymm(80.0, 60.0))
+            list.add(DataForSendToPrinterTSC.gapBymm(1.0, 0.0))
             list.add(DataForSendToPrinterTSC.cls())
-            list.add(DataForSendToPrinterTSC.direction(0))
-            list.add(DataForSendToPrinterTSC.barCode(10, 15, "128", 128, 1, 0, 2, 2, cargo.barcode))
+            list.add(DataForSendToPrinterTSC.direction(1))
+            list.add(DataForSendToPrinterTSC.barCode(30, 427, "128", 120, 0, 270, 3, 7, cargo.barcode))
+            list.add(DataForSendToPrinterTSC.text(155, 427, "2", 270, 1, 2, cargo.barcode))
+            list.add(DataForSendToPrinterTSC.barCode(605, 55, "128", 120, 0, 90, 3, 7, cargo.barcode))
+            list.add(DataForSendToPrinterTSC.text(480, 55, "2", 90, 1, 2, cargo.barcode))
+            list.add(DataForSendToPrinterTSC.box(180, 55, 455, 425, 3))
+            list.add(DataForSendToPrinterTSC.bar(190, 180, 255, 12))
             list.add(
                 DataForSendToPrinterTSC.text(
-                    10,
-                    180,
-                    "TSS24.BF2",
+                    235,
+                    70,
+                    "5",
                     0,
                     1,
-                    1,
-                    "Владелец: $client"
+                    2,
+                    client
                 )
             )
             list.add(
                 DataForSendToPrinterTSC.text(
-                    10,
+                    200,
                     210,
                     "TSS24.BF2",
                     0,
-                    1,
-                    1,
-                    "Д/Ш/В: $length / $width / $height"
+                    0,
+                    0,
+                    cargoType
+                )
+            )
+            list.add(
+                DataForSendToPrinterTSC.text(
+                    200,
+                    260,
+                    "3",
+                    0,
+                    0,
+                    0,
+                    "$volume m3"
+                )
+            )
+            list.add(
+                DataForSendToPrinterTSC.text(
+                    200,
+                    300,
+                    "3",
+                    0,
+                    0,
+                    0,
+                    "$length/$width/$height m"
                 )
             )
 
             list.add(
                 DataForSendToPrinterTSC.text(
-                    10,
-                    240,
-                    "TSS24.BF2",
+                    200,
+                    340,
+                    "3",
                     0,
-                    1,
-                    1,
-                    "Вес: $weight кг"
+                    0,
+                    0,
+                    "$weight kg"
                 )
             )
+
             list.add(
                 DataForSendToPrinterTSC.text(
-                    10,
-                    270,
-                    "TSS24.BF2",
+                    200,
+                    380,
+                    "3",
                     0,
-                    1,
-                    1,
-                    "Груз: $cargoType"
+                    0,
+                    0,
+                    cargo.createdDate
                 )
             )
-            list.add(
-                DataForSendToPrinterTSC.text(
-                    10,
-                    300,
-                    "TSS24.BF2",
-                    0,
-                    1,
-                    1,
-                    "Дата: ${cargo.createdDate}"
-                )
-            )
-//            list.add(DataForSendToPrinterTSC.text(10,60,"2",0,1,1,"Date:")); //5chars*12dots=60dots
-//            list.add(DataForSendToPrinterTSC.text(150,60,"2",0,1,1,"18.10,2021 16:00"));//16chars*12dots=192dots
-//            list.add(DataForSendToPrinterTSC.text(10,86,"2",0,1,1,"Title 1:")); //8chars*12dots=96dots
-//            list.add(DataForSendToPrinterTSC.text(150,86,"2",0,1,1,"subtitle1"));//9chars*12dots=108dots
-//            list.add(DataForSendToPrinterTSC.text(10,112,"2",0,1,1,"Привет")); //8chars*12dots=96dots
-//            list.add(DataForSendToPrinterTSC.text(150,112,"2",0,1,1,"subtitle2"));//9chars*12dots=108dots
-//            list.add(DataForSendToPrinterTSC.text(10,138,"2",0,1,1,"Title 3:")); //8chars*12dots=96dots
-//            list.add(DataForSendToPrinterTSC.text(150,138,"2",0,1,1,"subtitle3"));//9chars*12dots=108dots
-//            list.add(DataForSendToPrinterTSC.text(10,164,"2",0,1,1,"Title 4:")); //8chars*12dots=96dots
-//            list.add(DataForSendToPrinterTSC.text(150,164,"2",0,1,1,"subtitle4"));//9chars*12dots=108dots
             list.add(DataForSendToPrinterTSC.print(count))
 //            list.add(DataForSendToPrinterTSC.sound(5, 400))
             list

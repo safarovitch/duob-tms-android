@@ -4,8 +4,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -15,9 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import tj.abad.duobtms.R
 import tj.abad.duobtms.data.remote.model.Provider
@@ -32,7 +28,6 @@ fun SingleChoiceProvider(
     viewModel: IncomeViewModel
 ) {
     val options by viewModel.providerList.observeAsState()
-    val focusMng = LocalFocusManager.current
     val selected = answer?.answer
 
     val (selectedOption, onOptionSelected) = remember(answer) { mutableStateOf(selected) }
@@ -57,19 +52,14 @@ fun SingleChoiceProvider(
             singleLine = true,
             modifier = Modifier
                 .fillMaxWidth(),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = {
-                onOptionsSearched(options?.filter { v -> v.code?.contains(searchTxt, true) ?: false })
-                focusMng.clearFocus()
-            })
 
         )
         searchedOptions?.forEach { text ->
             val onClickHandle = {
                 onOptionSelected(text)
-                val index = options!!.indexOf(text)
+//                val index = options!!.indexOf(text)
                 onAnswerSelected(text)
-                Unit
+//                Unit
             }
             val optionSelected = text == selectedOption
 

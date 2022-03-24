@@ -2,6 +2,7 @@ package tj.abad.duobtms.ui.income.list
 
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -12,21 +13,28 @@ import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
+import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.filled.Scanner
+import androidx.compose.material.icons.outlined.QrCodeScanner
+import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color.Companion.Black
+import androidx.compose.ui.graphics.Color.Companion.Blue
+import androidx.compose.ui.graphics.Color.Companion.Red
 import androidx.compose.ui.graphics.Color.Companion.White
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.android.decode.ReadListener
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.MultiFormatWriter
+import kotlinx.coroutines.launch
 import tj.abad.duobtms.R
 import tj.abad.duobtms.data.remote.model.IncomeCargo
 import tj.abad.duobtms.ui.InsetAwareTopAppBar
@@ -44,9 +52,8 @@ fun IncomeListPage(
         navigateToCargo(DecodeResult.text.dropLast(1))
     }
 
-    val cargoList by listViewModel.incomeCargoList.observeAsState()
+    val cargoListCount by listViewModel.incomeCargoList.observeAsState()
 
-    val writer = MultiFormatWriter()
 
     // adding barcode scanner listener
 
@@ -76,16 +83,21 @@ fun IncomeListPage(
                 )
             },
             content = {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(12.dp)
-                ) {
-                    items(cargoList!!) { cargo ->
-                        IncomeCargoCard(cargo = cargo, writer = writer) {
-                            navigateToCargo(it)
-                        }
-                    }
+                Column(modifier = Modifier.fillMaxSize().padding(top = 30.dp), horizontalAlignment = CenterHorizontally) {
+                    Icon(
+                        imageVector = Icons.Outlined.QrCodeScanner,
+                        contentDescription = stringResource(id = R.string.income_cargo),
+                        tint = Blue,
+                        modifier = Modifier.size(80.dp)
+                    )
+                    Text(text = "Сканируйте штрирх-код для",
+                        color = Blue,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 0.dp))
+                    Text(text = "определения груза!",
+                        color = Blue,
+                        modifier = Modifier.padding(horizontal = 10.dp))
+                    Text(text = "Количество грузов в складе: $cargoListCount",
+                    modifier = Modifier.padding(10.dp), fontWeight = FontWeight.Bold)
                 }
 
             },

@@ -45,6 +45,48 @@ fun CargoDimensions(
     val groupCargo = remember { mutableStateOf(selected.groupCargo) }
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 20.dp)
+                .clickable {
+                    groupCargo.value = !groupCargo.value
+                    val dimensions = CargoDimensionsModel(
+                        cWeight = cWeight.value,
+                        cLength = cLength.value,
+                        cWidth = cWidth.value,
+                        cHeight = cHeight.value,
+                        quantity = quantity.value,
+                        groupCargo = groupCargo.value
+                    )
+                    if (isFormValid(dimensions)) {
+                        onAnswerSelected(dimensions)
+                    }
+                }
+                .padding(vertical = 16.dp, horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(text = "Сборный груз")
+            Checkbox(
+                colors = CheckboxDefaults.colors(MaterialTheme.colors.primary),
+                checked = groupCargo.value,
+                onCheckedChange = {
+                    groupCargo.value = it
+                    val dimensions = CargoDimensionsModel(
+                        cWeight = cWeight.value,
+                        cLength = cLength.value,
+                        cWidth = cWidth.value,
+                        cHeight = cHeight.value,
+                        quantity = quantity.value,
+                        groupCargo = it
+                    )
+                    if (isFormValid(dimensions)
+                    ) {
+                        onAnswerSelected(dimensions)
+                    }
+                })
+        }
         OutlinedTextField(
             value = cWeight.value,
             onValueChange = {
@@ -226,47 +268,7 @@ fun CargoDimensions(
             keyboardActions = KeyboardActions(onAny = { focusMng.clearFocus() })
         )
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable {
-                    groupCargo.value = !groupCargo.value
-                    val dimensions = CargoDimensionsModel(
-                        cWeight = cWeight.value,
-                        cLength = cLength.value,
-                        cWidth = cWidth.value,
-                        cHeight = cHeight.value,
-                        quantity = quantity.value,
-                        groupCargo = groupCargo.value
-                    )
-                    if (isFormValid(dimensions)) {
-                        onAnswerSelected(dimensions)
-                    }
-                }
-                .padding(vertical = 16.dp, horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(text = "Сборный груз")
-            Checkbox(
-                colors = CheckboxDefaults.colors(MaterialTheme.colors.primary),
-                checked = groupCargo.value,
-                onCheckedChange = {
-                    groupCargo.value = it
-                    val dimensions = CargoDimensionsModel(
-                        cWeight = cWeight.value,
-                        cLength = cLength.value,
-                        cWidth = cWidth.value,
-                        cHeight = cHeight.value,
-                        quantity = quantity.value,
-                        groupCargo = it
-                    )
-                    if (isFormValid(dimensions)
-                    ) {
-                        onAnswerSelected(dimensions)
-                    }
-                })
-        }
+
     }
 }
 

@@ -58,7 +58,13 @@ fun getCalculationRateWeight(
     val priceW = sum / weight
     val priceV = sum / volume
 
-    return CargoCalculationModel(
+    return if (plusWeight > 0.0 && cargoType.negotiatedPrice)
+        getCalculationNegotiatedPrice(
+            "negotiatedPrice",
+            tariff, dimensions
+        )
+    else
+        CargoCalculationModel(
         typeCalculation = calcType,
         volume = volumeOne,
         priceOne = priceW.toBigDecimal().setScale(2, RoundingMode.HALF_EVEN).toDouble(),

@@ -2,7 +2,6 @@ package tj.abad.duobtms.ui.road.loading
 
 import android.graphics.Bitmap
 import android.graphics.Color
-import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -17,14 +16,20 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color.Companion.Black
+import androidx.compose.ui.graphics.Color.Companion.Gray
+import androidx.compose.ui.graphics.Color.Companion.Green
+import androidx.compose.ui.graphics.Color.Companion.LightGray
+import androidx.compose.ui.graphics.Color.Companion.Red
+import androidx.compose.ui.graphics.Color.Companion.White
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.android.decode.ReadListener
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.MultiFormatWriter
+import kotlinx.coroutines.launch
 import tj.abad.duobtms.R
 import tj.abad.duobtms.data.remote.model.IncomeCargo
 import tj.abad.duobtms.ui.InsetAwareTopAppBar
@@ -39,27 +44,44 @@ fun RoadLoadingPage(
     val loaded = remember {
             mutableStateOf(false)
     }
-    val context = LocalContext.current
     val roadCargos = remember {
         roadLoadingViewModel.getAllRoadCargos(roadId = roadId).toMutableStateList()
     }
+    val openCompleteDialog = remember { mutableStateOf(false) }
+    val isSuccess = remember { mutableStateOf(true) }
     val scaffoldState = rememberScaffoldState()
+    val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
     val writer = MultiFormatWriter()
 
     // adding barcode scanner listener
     val barcodeReadListener = ReadListener { DecodeResult ->
         val d = roadLoadingViewModel.getIncomeCargoByBarcode(DecodeResult.text.dropLast(1))
         if (loaded.value) {
-            Toast.makeText(context, "Рейс уже загружен!", Toast.LENGTH_SHORT).show()
+            scope.launch {
+                isSuccess.value = false
+                snackbarHostState.showSnackbar("Рейс уже загружен!")
+            }
         } else if (d == null) {
-            Toast.makeText(context, "Такого груза нет в базе!", Toast.LENGTH_SHORT).show()
+            scope.launch {
+                isSuccess.value = false
+                snackbarHostState.showSnackbar("Такого груза нет в базе!")
+            }
         } else {
             if (roadCargos.find { v -> v.cargoDtos[0].barcode == DecodeResult.text.dropLast(1) } == null) {
                 roadCargos.add(d)
                 roadLoadingViewModel.loadCargoIntoRoad(DecodeResult.text.dropLast(1), roadId)
-                Toast.makeText(context, "Успешно загружено!", Toast.LENGTH_SHORT).show()
+
+                scope.launch {
+                    isSuccess.value = true
+                    snackbarHostState.showSnackbar("Успешно загружено!")
+                }
             } else {
-                Toast.makeText(context, "Груз уже в рейсе!", Toast.LENGTH_SHORT).show()
+
+                scope.launch {
+                    isSuccess.value = false
+                    snackbarHostState.showSnackbar("Груз уже в рейсе!")
+                }
             }
         }
 
@@ -95,15 +117,22 @@ fun RoadLoadingPage(
                             IconButton(
                                 onClick = {
                                     if (roadCargos.isEmpty()) {
-                                        Toast.makeText(context, "Рейс пустой!", Toast.LENGTH_SHORT)
-                                            .show()
+                                        scope.launch {
+                                            isSuccess.value = false
+                                            snackbarHostState.showSnackbar("Рейс пустой!")
+                                        }
                                     } else {
-                                        roadLoadingViewModel.loadRoad(roadId);
-                                        loaded.value = true
+                                        openCompleteDialog.value = true
                                     }
                                 }
                             ) {
-                                Icon(imageVector = Icons.Filled.Upload, contentDescription = "Load",tint = androidx.compose.ui.graphics.Color.White)
+                                Icon(imageVector = Icons.Filled.Upload, contentDescription = "Load",tint = White)
+                                CompleteLoadingDialog(
+                                    openDialog = openCompleteDialog,
+                                    completeConfirmed = loaded
+                                ) {
+                                    roadLoadingViewModel.loadRoad(roadId)
+                                }
                             }
                         }
                     }
@@ -124,11 +153,18 @@ fun RoadLoadingPage(
                         )
                     }
                 }
-
+                SnackbarHost(hostState = snackbarHostState, snackbar = {
+                    Snackbar(
+                        it,
+                        shape = MaterialTheme.shapes.large,
+                        backgroundColor = if (isSuccess.value) Gray else Red
+                    )
+                })
             }
         )
     }
 }
+
 
 @Composable
 fun LoadCargoCard(
@@ -192,4 +228,46 @@ fun LoadCargoCard(
         }
     }
 
+}
+
+@Composable
+fun CompleteLoadingDialog(
+    openDialog: MutableState<Boolean>,
+    completeConfirmed: MutableState<Boolean>,
+    onClick: () -> Unit
+) {
+    MaterialTheme {
+        Column {
+            if (openDialog.value) {
+
+                AlertDialog(
+                    onDismissRequest = {
+                        openDialog.value = false
+                    },
+                    title = {
+                        Text(text = "Вы уверены что хотите завершить загрузку в рейс?")
+                    },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                openDialog.value = false
+                                completeConfirmed.value = true
+                                onClick()
+                            }) {
+                            Text("Да")
+                        }
+                    },
+                    dismissButton = {
+                        Button(
+                            onClick = {
+                                openDialog.value = false
+                            }) {
+                            Text("Отмена")
+                        }
+                    }
+                )
+            }
+        }
+
+    }
 }

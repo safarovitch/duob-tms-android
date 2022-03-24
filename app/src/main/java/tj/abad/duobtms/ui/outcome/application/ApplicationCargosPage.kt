@@ -14,11 +14,13 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.android.decode.ReadListener
 import com.google.zxing.MultiFormatWriter
+import kotlinx.coroutines.launch
 import tj.abad.duobtms.R
 import tj.abad.duobtms.data.remote.model.Cargo
 import tj.abad.duobtms.data.remote.model.CargoStatus
@@ -63,6 +65,9 @@ fun ApplicationCargosPage(
     }
     val truckNumber = remember { mutableStateOf(application?.numberVehicle) }
     val scaffoldState = rememberScaffoldState()
+    val isSuccess = remember { mutableStateOf(true) }
+    val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
     val writer = MultiFormatWriter()
 
     // adding barcode scanner listener
@@ -70,22 +75,37 @@ fun ApplicationCargosPage(
         val barcode = DecodeResult.text.dropLast(1)
         val cargo = applicationCargoViewModel.getIncomeCargoByBarcode(barcode)
         if (cargo == null) {
-            Toast.makeText(context, "Такого груза нет в базе!", Toast.LENGTH_SHORT).show()
+            scope.launch {
+                isSuccess.value = false
+                snackbarHostState.showSnackbar("Такого груза нет в базе!")
+            }
         } else {
             if (cargo.clientId != clientId) {
-                Toast.makeText(context, "Это груз другого клиента!", Toast.LENGTH_SHORT).show()
+                scope.launch {
+                    isSuccess.value = false
+                    snackbarHostState.showSnackbar("Это груз другого клиента!")
+                }
                 return@ReadListener
             }
             if (cargo.cargoDtos[0].warehouseId != warehouseId) {
-                Toast.makeText(context, "Этот груз не в складе!", Toast.LENGTH_SHORT).show()
+                scope.launch {
+                    isSuccess.value = false
+                    snackbarHostState.showSnackbar("Этот груз не в складе!")
+                }
                 return@ReadListener
             }
             if (applicationCargos.find { v -> v.cargoDtos[0].barcode == barcode } == null) {
                 applicationCargos.add(cargo)
                 sum = getAmountOfChosenCargos(applicationCargos, cargoStorages)
-                Toast.makeText(context, "Успешно загружено!", Toast.LENGTH_SHORT).show()
+                scope.launch {
+                    isSuccess.value = true
+                    snackbarHostState.showSnackbar("Успешно загружено!")
+                }
             } else {
-                Toast.makeText(context, "Груз уже в заявке!", Toast.LENGTH_SHORT).show()
+                scope.launch {
+                    isSuccess.value = false
+                    snackbarHostState.showSnackbar("Груз уже в заявке!")
+                }
             }
         }
 
@@ -141,6 +161,13 @@ fun ApplicationCargosPage(
                         }
                     }
                 }
+                SnackbarHost(hostState = snackbarHostState, snackbar = {
+                    Snackbar(
+                        it,
+                        shape = MaterialTheme.shapes.large,
+                        backgroundColor = if (isSuccess.value) Color.Gray else Color.Red
+                    )
+                })
             },
             bottomBar = {
                 Surface(

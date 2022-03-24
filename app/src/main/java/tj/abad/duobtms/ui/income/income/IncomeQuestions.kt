@@ -30,7 +30,6 @@ private fun QuestionContent(
     answer: Answer<*>?,
     onAnswer: (Answer<*>) -> Unit,
     modifier: Modifier = Modifier,
-//    viewModel: SurveyViewModel
 ) {
     LazyColumn(
         modifier = modifier,

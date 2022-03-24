@@ -6,20 +6,12 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.ArrowDropUp
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.SpanStyle
@@ -28,7 +20,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.toSize
 import com.android.decode.BarcodeManager
 import tj.abad.duobtms.data.remote.model.CargoCalculationModel
 import tj.abad.duobtms.ui.income.income.Answer
@@ -46,10 +37,7 @@ fun CargoCalculation(
 ) {
     val result by viewModel.result.observeAsState()
     val manualPrice by viewModel.manualPrice.observeAsState()
-    val manualPriceEnabled by viewModel.manualPriceEnabled.observeAsState()
     val warehouseId by viewModel.warehouseId.observeAsState()
-    val selected = answer?.answer
-    val focusRequester = remember { FocusRequester() }
     val focusMng = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val isKeyBoardExist = KeyCharacterMap.deviceHasKey(BarcodeManager.KEYCODE_BARCODE)
@@ -57,104 +45,23 @@ fun CargoCalculation(
     val cargoType = if(warehouseId != 0L) (result?.get(2) as Answer.CargoTypeAnswer).answer else (result?.get(3) as Answer.CargoTypeAnswer).answer
     val dimensions = if(warehouseId != 0L) (result?.get(6) as Answer.Dimensions).answer else (result?.get(7) as Answer.Dimensions).answer
     val tariff = if(warehouseId != 0L) (result?.get(3) as Answer.TariffAnswer).answer else (result?.get(4) as Answer.TariffAnswer).answer
-
-    var expanded by remember { mutableStateOf(false) }
-    val suggestions = mapOf(
-        "calculationRateWeight" to "Расчет по норме и весу",
-        "manualPrice" to "Ручная цена",
-        "negotiatedPrice" to "Договорная цена"
-    )
-        .toList().filter { v ->
-            when (v.first) {
-                "calculationRateWeight" -> cargoType.calculationRateWeight
-                "manualPrice" -> cargoType.manualPrice
-                "negotiatedPrice" -> cargoType.negotiatedPrice
-                else -> false
-            }
-        }
-    var selectedText by remember {
-        mutableStateOf(
-            if (manualPriceEnabled != true) suggestions[0] else suggestions.filter { v -> v.first == "manualPrice" }[0]
-        )
-    }
-
-    var textFieldSize by remember { mutableStateOf(Size.Zero) }
-
-    val icon = if (expanded)
-        Icons.Filled.ArrowDropUp
-    else
-        Icons.Filled.ArrowDropDown
+    val manualPriceEnabled = cargoType.manualPrice
 
     val initCalc = getCargoCalculations(
         cargoType = cargoType,
         dimensions = dimensions,
-        calcType = selectedText.first,
+        calcType = if (cargoType.manualPrice) "manualPrice" else if (cargoType.calculationRateWeight) "calculationRateWeight" else "negotiatedPrice",
         tariff = tariff,
         manualPrice = manualPrice?.toDouble() ?: 0.0
     )
-
-    if (selected == null) {
-        onAnswerSelected(initCalc)
-    }
     val (calculations, onCalculationsChanged) = remember(answer) {
         mutableStateOf(
-            selected ?: initCalc
+            initCalc
         )
     }
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(24.dp)) {
-        Column {
-            OutlinedTextField(
-                value = selectedText.second,
-                onValueChange = { },
-                label = { Text(text = "Тип расчета") },
-                placeholder = { Text(text = "Выберите тип расчета") },
-                singleLine = true,
-                readOnly = true,
-                modifier = Modifier
-                    .onFocusChanged { if (it.isFocused) expanded = !expanded }
-                    .fillMaxWidth()
-                    .focusRequester(focusRequester)
-                    .onGloballyPositioned { textFieldSize = it.size.toSize() },
-                trailingIcon = {
-                    IconButton(onClick = { focusRequester.requestFocus() }) {
-                        Icon(icon, contentDescription = "")
-                    }
-                }
-            )
-            DropdownMenu(
-                expanded = expanded,
-                onDismissRequest = {
-                    expanded = false
-                    focusMng.clearFocus()
-                },
-                modifier = Modifier
-                    .width(with(LocalDensity.current) { textFieldSize.width.toDp() })
-            ) {
-                suggestions.toList().forEachIndexed { index, label ->
-                    DropdownMenuItem(onClick = {
-                        selectedText = label
-                        viewModel._manualPriceEnabled.value = selectedText.first == "manualPrice"
-                        expanded = !expanded
-                        focusMng.clearFocus()
-                        val calc = getCargoCalculations(
-                            cargoType = cargoType,
-                            dimensions = dimensions,
-                            calcType = label.first,
-                            tariff = tariff,
-                            manualPrice = manualPrice?.toDouble() ?: 0.0
-                        )
-                        onCalculationsChanged(calc)
-                        onAnswerSelected(calc)
-                    }) {
-                        Text(text = label.second)
-                    }
-                    if (index != suggestions.toList().lastIndex) Divider()
-                }
-            }
-        }
-
-        if (manualPriceEnabled == true) {
+        if (manualPriceEnabled) {
             OutlinedTextField(
                 value = viewModel.manualPrice.value ?: "",
                 onValueChange = { viewModel._manualPrice.value = it },
@@ -183,7 +90,7 @@ fun CargoCalculation(
                         val calc = getCargoCalculations(
                             cargoType = cargoType,
                             dimensions = dimensions,
-                            calcType = selectedText.first,
+                            calcType = "manualPrice",
                             tariff = tariff,
                             manualPrice = if (manualPrice?.isNotEmpty() == true) manualPrice?.toDouble()
                                 ?: 0.0 else 0.0
@@ -201,7 +108,7 @@ fun CargoCalculation(
                     val calc = getCargoCalculations(
                         cargoType = cargoType,
                         dimensions = dimensions,
-                        calcType = selectedText.first,
+                        calcType = "manualPrice",
                         tariff = tariff,
                         manualPrice = if (manualPrice?.isNotEmpty() == true) manualPrice?.toDouble()
                             ?: 0.0 else 0.0
@@ -210,6 +117,8 @@ fun CargoCalculation(
                     onAnswerSelected(calc)
                 })
             )
+        } else {
+            onAnswerSelected(initCalc)
         }
         Card(
             modifier = Modifier

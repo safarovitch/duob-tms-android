@@ -22,8 +22,8 @@ class IncomeListViewModel @Inject constructor(
 ) : ViewModel() {
     private var barcodeManager: BarcodeManager? = null
     var warehouseId: LiveData<Long> = dataStoreManager.warehouseId.asLiveData()
-    private val _incomeCargoList = MutableLiveData<List<IncomeCargo>>(listOf())
-    val incomeCargoList: LiveData<List<IncomeCargo>>
+    private val _incomeCargoList = MutableLiveData(0)
+    val incomeCargoList: LiveData<Int>
         get() = _incomeCargoList
 
     init {
@@ -46,7 +46,7 @@ class IncomeListViewModel @Inject constructor(
     }
 
     fun getAllIncomeCargos() {
-        _incomeCargoList.postValue(incomeRepository.getAllIncomeCargo())
+        _incomeCargoList.postValue(incomeRepository.getAllIncomeCargo().size)
     }
 
     fun getIncomeCargoByBarcode(barcode: String): IncomeCargo? {

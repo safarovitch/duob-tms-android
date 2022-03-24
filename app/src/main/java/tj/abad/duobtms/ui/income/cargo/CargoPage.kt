@@ -124,13 +124,13 @@ fun CargoPage(
                                             }
 
 
-                                            DropdownMenuItem(onClick = {
-                                                expandDropDown.value = false
-                                                navigateToCargo(cargo!!.barcode)
-
-                                            }) {
-                                                Text(text = "Изменить")
-                                            }
+//                                            DropdownMenuItem(onClick = {
+//                                                expandDropDown.value = false
+//                                                navigateToCargo(cargo!!.barcode)
+//
+//                                            }) {
+//                                                Text(text = "Изменить")
+//                                            }
                                         }
                                     }
                                 }

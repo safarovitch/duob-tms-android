@@ -1,6 +1,5 @@
 package tj.abad.duobtms.ui.road.income
 
-import android.widget.Toast
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -10,11 +9,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.android.decode.ReadListener
 import com.google.zxing.MultiFormatWriter
+import kotlinx.coroutines.launch
 import tj.abad.duobtms.R
 import tj.abad.duobtms.data.remote.model.IncomeCargo
 import tj.abad.duobtms.ui.InsetAwareTopAppBar
@@ -26,24 +26,31 @@ fun IncomeFromRoadPage(
     roadId: Long,
     incomeFromRoadViewModel: IncomeFromRoadViewModel,
     onBackPressed: () -> Unit
-){
-    val context = LocalContext.current
+) {
     val roadCargos = remember {
         incomeFromRoadViewModel.getAllRoadCargos(roadId = roadId).toMutableStateList()
     }
     val scaffoldState = rememberScaffoldState()
+    val isSuccess = remember { mutableStateOf(true) }
+    val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
     val writer = MultiFormatWriter()
 
     // adding barcode scanner listener
     val barcodeReadListener = ReadListener { DecodeResult ->
         val d = getIncomeCargoFromRoadByBarcode(roadCargos, DecodeResult.text.dropLast(1))
         if (d == null) {
-            Toast.makeText(context, "Такого груза нет в рейсе!", Toast.LENGTH_SHORT).show()
+            scope.launch {
+                isSuccess.value = false
+                snackbarHostState.showSnackbar("Такого груза нет в рейсе!")
+            }
         } else {
-                roadCargos.remove(d)
-                incomeFromRoadViewModel.loadCargoIntoWarehouse(DecodeResult.text.dropLast(1))
-                Toast.makeText(context, "Успешно загружено!", Toast.LENGTH_SHORT).show()
-
+            roadCargos.remove(d)
+            incomeFromRoadViewModel.loadCargoIntoWarehouse(DecodeResult.text.dropLast(1))
+            scope.launch {
+                isSuccess.value = true
+                snackbarHostState.showSnackbar("Успешно разгружено!")
+            }
         }
 
     }
@@ -81,46 +88,23 @@ fun IncomeFromRoadPage(
                         .padding(12.dp)
                 ) {
                     itemsIndexed(roadCargos) { index, cargo ->
-                        LoadCargoCard(cargo = cargo, index = index, writer = writer, hasDelete = false)
-
-//                        Text(text = cargo.totalVolume.toString())
+                        LoadCargoCard(
+                            cargo = cargo,
+                            index = index,
+                            writer = writer,
+                            hasDelete = false
+                        )
                     }
                 }
+                SnackbarHost(hostState = snackbarHostState, snackbar = {
+                    Snackbar(
+                        it,
+                        shape = MaterialTheme.shapes.large,
+                        backgroundColor = if (isSuccess.value) Color.Gray else Color.Red
+                    )
+                })
 
-            },
-//            bottomBar = {
-//                Surface(
-//                    elevation = 7.dp,
-//                    modifier = Modifier.fillMaxWidth() // .border(1.dp, MaterialTheme.colors.primary)
-//                ) {
-//
-//                    Row(
-//                        modifier = Modifier
-//                            .fillMaxWidth()
-//                            .padding(horizontal = 16.dp, vertical = 20.dp)
-//                    ) {
-////                        OutlinedButton(
-////                            onClick = onBackPressed,
-////                            modifier = Modifier
-////                                .weight(1f)
-////                                .height(48.dp)
-////                        ) {
-////                            Text(text = stringResource(id = R.string.to_main))
-////                        }
-////                        Spacer(modifier = Modifier.width(16.dp))
-//                        Button(
-//                            onClick = {
-//
-//                            },
-//                            modifier = Modifier
-//                                .weight(1f)
-//                                .height(48.dp)
-//                        ) {
-//                            Text(text = stringResource(id = R.string.load_into_road))
-//                        }
-//                    }
-//                }
-//            }
+            }
         )
     }
 }

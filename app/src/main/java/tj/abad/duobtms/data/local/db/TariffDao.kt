@@ -14,7 +14,7 @@ interface TariffDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertAll(entities: List<TariffEntity>): Void
 
-    @Query("SELECT * FROM ${TariffEntity.TABLE_NAME} WHERE deleted = 0")
+    @Query("SELECT * FROM ${TariffEntity.TABLE_NAME} WHERE deleted = 0 ")
     fun getAll(): List<TariffEntity>
 
     @Query("SELECT * FROM ${TariffEntity.TABLE_NAME} t WHERE t.id=:charId AND t.deleted = 0 ORDER BY t.name")
