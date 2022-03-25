@@ -91,8 +91,8 @@ open class RoadRepository(
         }
     }
 
-    fun getRoads(): List<Road> {
-        return runBlocking(Dispatchers.IO) { db.roadDao().getAll().map { it.toDto() } }
+    fun getRoads(isIncomeProcess: Boolean): List<Road> {
+        return runBlocking(Dispatchers.IO) { db.roadDao().getAll(status = if (isIncomeProcess) RoadStatus.ARRIVED else RoadStatus.ACTIVE).map { it.toDto() } }
     }
 
     fun getAllCargosByRoadId(roadId: Long): List<IncomeCargo> {

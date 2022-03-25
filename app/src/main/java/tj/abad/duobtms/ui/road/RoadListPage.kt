@@ -44,7 +44,7 @@ fun RoadListPage(
     val swipeState = rememberSwipeRefreshState(isRefreshing = isRefreshing.value!!)
 
     LaunchedEffect(Unit) {
-        listViewModel.getAllRoads()
+        listViewModel.getAllRoads(isIncome)
     }
 
     val (filteredList, onSearch) = remember(roadList) {
@@ -74,7 +74,7 @@ fun RoadListPage(
                 SwipeRefresh(state = swipeState, onRefresh = {
                     listViewModel.isRefreshing.value = true
                     onChangeSearch("")
-                    listViewModel.updateRoads()
+                    listViewModel.updateRoads(isIncome)
                 }) {
                     LazyColumn(
                         modifier = Modifier

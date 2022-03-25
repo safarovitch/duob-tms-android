@@ -42,9 +42,12 @@ fun CargoCalculation(
     val keyboardController = LocalSoftwareKeyboardController.current
     val isKeyBoardExist = KeyCharacterMap.deviceHasKey(BarcodeManager.KEYCODE_BARCODE)
 
-    val cargoType = if(warehouseId != 0L) (result?.get(2) as Answer.CargoTypeAnswer).answer else (result?.get(3) as Answer.CargoTypeAnswer).answer
-    val dimensions = if(warehouseId != 0L) (result?.get(6) as Answer.Dimensions).answer else (result?.get(7) as Answer.Dimensions).answer
-    val tariff = if(warehouseId != 0L) (result?.get(3) as Answer.TariffAnswer).answer else (result?.get(4) as Answer.TariffAnswer).answer
+    val cargoType =
+        if (warehouseId != 0L) (result?.get(2) as Answer.CargoTypeAnswer).answer else (result?.get(3) as Answer.CargoTypeAnswer).answer
+    val dimensions =
+        if (warehouseId != 0L) (result?.get(6) as Answer.Dimensions).answer else (result?.get(7) as Answer.Dimensions).answer
+    val tariff =
+        if (warehouseId != 0L) (result?.get(3) as Answer.TariffAnswer).answer else (result?.get(4) as Answer.TariffAnswer).answer
     val manualPriceEnabled = cargoType.manualPrice
 
     val initCalc = getCargoCalculations(
@@ -64,7 +67,12 @@ fun CargoCalculation(
         if (manualPriceEnabled) {
             OutlinedTextField(
                 value = viewModel.manualPrice.value ?: "",
-                onValueChange = { viewModel._manualPrice.value = it },
+                onValueChange = {
+                    viewModel._manualPrice.value = when (it.toDoubleOrNull()) {
+                        null -> viewModel.manualPrice.value
+                        else -> it
+                    }
+                },
                 label = { Text(text = "Цена за 1 кг ($)") },
                 placeholder = { Text(text = "Выберите цену за 1 кг") },
                 singleLine = true,

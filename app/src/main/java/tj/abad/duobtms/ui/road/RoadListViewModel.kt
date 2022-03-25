@@ -15,13 +15,13 @@ class RoadListViewModel @Inject constructor(
     val roadList = MutableLiveData<List<Road>>(listOf())
     val isRefreshing = MutableLiveData(false)
 
-    fun getAllRoads() {
-        roadList.postValue(roadRepository.getRoads())
+    fun getAllRoads(isIncome: Boolean) {
+        roadList.postValue(roadRepository.getRoads(isIncome))
         isRefreshing.value = false
     }
 
-    fun updateRoads() {
+    fun updateRoads(isIncome: Boolean) {
         roadRepository.getNewRoads()
-        getAllRoads()
+        getAllRoads(isIncome)
     }
 }

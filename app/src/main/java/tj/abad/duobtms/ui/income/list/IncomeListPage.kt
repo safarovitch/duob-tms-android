@@ -2,42 +2,41 @@ package tj.abad.duobtms.ui.income.list
 
 import android.graphics.Bitmap
 import android.graphics.Color
-import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.QrCodeScanner
-import androidx.compose.material.icons.filled.Scanner
 import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color.Companion.Black
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color.Companion.Blue
-import androidx.compose.ui.graphics.Color.Companion.Red
 import androidx.compose.ui.graphics.Color.Companion.White
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.android.decode.ReadListener
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.MultiFormatWriter
-import kotlinx.coroutines.launch
 import tj.abad.duobtms.R
 import tj.abad.duobtms.data.remote.model.IncomeCargo
 import tj.abad.duobtms.ui.InsetAwareTopAppBar
+import tj.abad.duobtms.ui.theme.primaryColor
+import tj.abad.duobtms.utils.getCargoCalculations
 import tj.abad.duobtms.utils.supportWideScreen
 
 @Composable
@@ -52,7 +51,14 @@ fun IncomeListPage(
         navigateToCargo(DecodeResult.text.dropLast(1))
     }
 
-    val cargoListCount by listViewModel.incomeCargoList.observeAsState()
+    val cargoListCount by listViewModel.incomeCargoListCount.observeAsState()
+    val cargoListWeight by listViewModel.incomeCargoListWeight.observeAsState()
+    val cargoListVolume by listViewModel.incomeCargoListVolume.observeAsState()
+    val manualCargoSearchText = remember {
+        mutableStateOf("")
+    }
+    val focusMng = LocalFocusManager.current
+
 
 
     // adding barcode scanner listener
@@ -83,7 +89,34 @@ fun IncomeListPage(
                 )
             },
             content = {
-                Column(modifier = Modifier.fillMaxSize().padding(top = 30.dp), horizontalAlignment = CenterHorizontally) {
+                Column(modifier = Modifier
+                    .fillMaxSize(), horizontalAlignment = CenterHorizontally) {
+                    OutlinedTextField(
+                        value = manualCargoSearchText.value,
+                        onValueChange = {
+                            manualCargoSearchText.value = it
+                        },
+                        label = { Text(text = "Поиск по Штрих-коду") },
+                        placeholder = { Text(text = "Введите код") },
+                        singleLine = true,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 10.dp, end = 10.dp, bottom = 48.dp),
+                        trailingIcon = {
+                            IconButton(onClick = {
+                                focusMng.clearFocus()
+                                navigateToCargo(manualCargoSearchText.value)
+                            }) {
+                                Text(text = "OK", color = primaryColor)
+                                Spacer(modifier = Modifier.width(8.dp))
+                            }
+                        },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        keyboardActions = KeyboardActions(onAny = {
+                            focusMng.clearFocus()
+                            navigateToCargo(manualCargoSearchText.value)
+                        })
+                    )
                     Icon(
                         imageVector = Icons.Outlined.QrCodeScanner,
                         contentDescription = stringResource(id = R.string.income_cargo),
@@ -97,7 +130,13 @@ fun IncomeListPage(
                         color = Blue,
                         modifier = Modifier.padding(horizontal = 10.dp))
                     Text(text = "Количество грузов в складе: $cargoListCount",
-                    modifier = Modifier.padding(10.dp), fontWeight = FontWeight.Bold)
+                    modifier = Modifier.padding(top = 10.dp), fontWeight = FontWeight.Bold)
+                    Text(text = "Общий объём: $cargoListVolume м³",
+                    modifier = Modifier.padding(horizontal = 10.dp), fontWeight = FontWeight.Bold)
+                    Text(text = "Общий вес: $cargoListWeight кг",
+                    modifier = Modifier.padding(horizontal = 10.dp), fontWeight = FontWeight.Bold)
+
+
                 }
 
             },

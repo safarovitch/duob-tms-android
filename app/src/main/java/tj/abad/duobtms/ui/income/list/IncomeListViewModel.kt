@@ -22,9 +22,17 @@ class IncomeListViewModel @Inject constructor(
 ) : ViewModel() {
     private var barcodeManager: BarcodeManager? = null
     var warehouseId: LiveData<Long> = dataStoreManager.warehouseId.asLiveData()
-    private val _incomeCargoList = MutableLiveData(0)
-    val incomeCargoList: LiveData<Int>
-        get() = _incomeCargoList
+    private val _incomeCargoListCount = MutableLiveData(0)
+    val incomeCargoListCount: LiveData<Int>
+        get() = _incomeCargoListCount
+
+    private val _incomeCargoListWeight = MutableLiveData(0.0)
+    val incomeCargoListWeight: LiveData<Double>
+        get() = _incomeCargoListWeight
+
+    private val _incomeCargoListVolume = MutableLiveData(0.0)
+    val incomeCargoListVolume: LiveData<Double>
+        get() = _incomeCargoListVolume
 
     init {
         if (KeyCharacterMap.deviceHasKey(BarcodeManager.KEYCODE_BARCODE)) {
@@ -46,7 +54,16 @@ class IncomeListViewModel @Inject constructor(
     }
 
     fun getAllIncomeCargos() {
-        _incomeCargoList.postValue(incomeRepository.getAllIncomeCargo().size)
+        val list = incomeRepository.getAllIncomeCargo()
+        var weight = 0.0
+        var volume = 0.0
+        list.forEach { c ->
+            weight += c.totalWeight
+            volume += c.totalVolume
+        }
+        _incomeCargoListCount.postValue(list.size)
+        _incomeCargoListWeight.postValue(weight)
+        _incomeCargoListVolume.postValue(volume)
     }
 
     fun getIncomeCargoByBarcode(barcode: String): IncomeCargo? {

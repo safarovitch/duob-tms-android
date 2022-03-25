@@ -7,6 +7,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -32,6 +33,7 @@ fun CargoDimensions(
     onAnswerSelected: (CargoDimensionsModel) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val openGroupCargoDialog = remember { mutableStateOf(false) }
     val selected = answer.answer
     val focusMng = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -50,18 +52,8 @@ fun CargoDimensions(
                 .fillMaxWidth()
                 .padding(bottom = 20.dp)
                 .clickable {
-                    groupCargo.value = !groupCargo.value
-                    val dimensions = CargoDimensionsModel(
-                        cWeight = cWeight.value,
-                        cLength = cLength.value,
-                        cWidth = cWidth.value,
-                        cHeight = cHeight.value,
-                        quantity = quantity.value,
-                        groupCargo = groupCargo.value
-                    )
-                    if (isFormValid(dimensions)) {
-                        onAnswerSelected(dimensions)
-                    }
+                    openGroupCargoDialog.value = true
+
                 }
                 .padding(vertical = 16.dp, horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -72,20 +64,22 @@ fun CargoDimensions(
                 colors = CheckboxDefaults.colors(MaterialTheme.colors.primary),
                 checked = groupCargo.value,
                 onCheckedChange = {
-                    groupCargo.value = it
-                    val dimensions = CargoDimensionsModel(
-                        cWeight = cWeight.value,
-                        cLength = cLength.value,
-                        cWidth = cWidth.value,
-                        cHeight = cHeight.value,
-                        quantity = quantity.value,
-                        groupCargo = it
-                    )
-                    if (isFormValid(dimensions)
-                    ) {
-                        onAnswerSelected(dimensions)
-                    }
+                    openGroupCargoDialog.value = true
                 })
+
+            GroupCargoDialog(openDialog = openGroupCargoDialog, currentValue = groupCargo) {
+                val dimensions = CargoDimensionsModel(
+                    cWeight = cWeight.value,
+                    cLength = cLength.value,
+                    cWidth = cWidth.value,
+                    cHeight = cHeight.value,
+                    quantity = quantity.value,
+                    groupCargo = groupCargo.value
+                )
+                if (isFormValid(dimensions)) {
+                    onAnswerSelected(dimensions)
+                }
+            }
         }
         OutlinedTextField(
             value = cWeight.value,
@@ -296,3 +290,48 @@ fun onPreviewKeyEventResponse(event: KeyEvent, focusMng: FocusManager): Boolean 
         55 -> true
         else -> false
     }
+
+@Composable
+fun GroupCargoDialog(
+    openDialog: MutableState<Boolean>,
+    currentValue: MutableState<Boolean>,
+    onClick: () -> Unit
+) {
+    MaterialTheme {
+        Column {
+            if (openDialog.value) {
+
+                AlertDialog(
+                    onDismissRequest = {
+                        openDialog.value = false
+                    },
+                    title = {
+                        if (currentValue.value)
+                            Text(text = "Вы уверены что это НЕ сборный груз?")
+                        else
+                            Text(text = "Вы уверены что это сборный груз?")
+                    },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                openDialog.value = false
+                                currentValue.value = !currentValue.value
+                                onClick()
+                            }) {
+                            Text("Да")
+                        }
+                    },
+                    dismissButton = {
+                        OutlinedButton(
+                            onClick = {
+                                openDialog.value = false
+                            }) {
+                            Text("Отмена")
+                        }
+                    }
+                )
+            }
+        }
+
+    }
+}

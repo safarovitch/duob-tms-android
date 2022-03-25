@@ -258,7 +258,7 @@ fun CompleteLoadingDialog(
                         }
                     },
                     dismissButton = {
-                        Button(
+                        OutlinedButton(
                             onClick = {
                                 openDialog.value = false
                             }) {
