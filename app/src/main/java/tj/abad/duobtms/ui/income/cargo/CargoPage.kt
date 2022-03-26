@@ -76,7 +76,6 @@ fun CargoPage(
     }
     LaunchedEffect(Unit) {
         listViewModel.addScanListener(readListener)
-        listViewModel.getAllIncomeCargos()
     }
 
     if (printConfirmed.value) {
