@@ -47,8 +47,8 @@ class IncomeFromRoadViewModel @Inject constructor(
         return roadRepository.getAllCargosByRoadId(roadId)
     }
 
-    fun loadCargoIntoWarehouse(barcode: String) {
+    fun loadCargoIntoWarehouse(barcode: String, onError: (message: String) -> Unit) {
         val warehouseId = runBlocking { dataStoreManager.warehouseId.first() }
-        roadRepository.loadCargoIntoRoadOrWarehouse(warehouseId = warehouseId, cargoBarcode = barcode)
+        roadRepository.loadCargoIntoRoadOrWarehouse(warehouseId = warehouseId, cargoBarcode = barcode, onError = onError)
     }
 }

@@ -11,11 +11,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
@@ -27,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import com.android.decode.ReadListener
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.MultiFormatWriter
 import tj.abad.duobtms.R
@@ -50,10 +48,10 @@ fun CargoPage(
     openSheet: () -> Unit
 ) {
     val context = LocalContext.current
-    val incomeCargo by remember {
+    val incomeCargo = remember {
         mutableStateOf(listViewModel.getIncomeCargoByBarcode(barcode))
     }
-    val cargo by remember {
+    val cargo = remember {
         mutableStateOf(listViewModel.getCargoByBarcode(barcode))
     }
     val warehouseId by listViewModel.warehouseId.observeAsState()
@@ -67,19 +65,33 @@ fun CargoPage(
     val openReturnDialog = remember { mutableStateOf(false) }
     val openDeleteDialog = remember { mutableStateOf(false) }
 
+    val readListener = ReadListener { DecodeResult ->
+        incomeCargo.value = listViewModel.getIncomeCargoByBarcode(DecodeResult.text.dropLast(1))
+        cargo.value = listViewModel.getCargoByBarcode(DecodeResult.text.dropLast(1))
+    }
+    DisposableEffect(Unit) {
+        onDispose {
+            listViewModel.removeScanListener(readListener)
+        }
+    }
+    LaunchedEffect(Unit) {
+        listViewModel.addScanListener(readListener)
+        listViewModel.getAllIncomeCargos()
+    }
+
     if (printConfirmed.value) {
         printConfirmed.value = false
         if (btPrinterViewModel.binder.isConnected) {
             btPrinterViewModel.printBarcode(
                 count = if (printCount.value.text.isNotEmpty()) printCount.value.text.toInt() else 1,
                 context = context,
-                cargo = cargo!!,
-                length = incomeCargo!!.lengthCargo,
-                width = incomeCargo!!.widthCargo,
-                height = incomeCargo!!.heightCargo,
-                weight = incomeCargo!!.totalWeight,
-                client = incomeCargo!!.clientDto!!.code,
-                cargoType = incomeCargo!!.cargoTypeDto!!.name
+                cargo = cargo.value!!,
+                length = incomeCargo.value!!.lengthCargo,
+                width = incomeCargo.value!!.widthCargo,
+                height = incomeCargo.value!!.heightCargo,
+                weight = incomeCargo.value!!.totalWeight,
+                client = incomeCargo.value!!.clientDto!!.code,
+                cargoType = incomeCargo.value!!.cargoTypeDto!!.name
             )
         } else {
             openSheet()
@@ -93,7 +105,7 @@ fun CargoPage(
 
 
 
-    if (incomeCargo == null) {
+    if (incomeCargo.value == null) {
         Toast.makeText(context, "Такого груза нет в базе!", Toast.LENGTH_SHORT).show()
         onBackPressed()
     } else {
@@ -112,7 +124,10 @@ fun CargoPage(
                             }
                         },
                         actions = {
-                            if (cargo != null && incomeCargo != null && cargo!!.warehouseId == warehouseId && incomeCargo!!.warehouseId == warehouseId && cargo!!.status != CargoStatus.RETURNED) {
+                            if (cargo.value != null && incomeCargo.value != null &&
+                                cargo.value?.warehouseId == warehouseId &&
+                                incomeCargo.value?.warehouseId == warehouseId &&
+                                (cargo.value?.status == CargoStatus.FORMALIZED || cargo.value?.status == CargoStatus.ARRIVED)) {
                                 Box(
                                     modifier = Modifier
                                         .wrapContentSize(Alignment.TopStart)
@@ -197,11 +212,11 @@ fun CargoPage(
                     ) {
                         onBackPressed()
                     }
-                    if (returnConfirmed.value && cargo != null) {
-                        listViewModel.returnCargo(cargo = cargo!!)
+                    if (returnConfirmed.value && cargo.value != null) {
+                        listViewModel.returnCargo(cargo = cargo.value!!)
                     }
-                    if (deleteConfirmed.value && cargo != null) {
-                        listViewModel.deleteCargo(cargo = cargo!!)
+                    if (deleteConfirmed.value && cargo.value != null) {
+                        listViewModel.deleteCargo(cargo = cargo.value!!)
                     }
                     LazyColumn(modifier = Modifier.fillMaxSize()) {
 
@@ -217,7 +232,7 @@ fun CargoPage(
                                 Column(
                                     modifier = Modifier.padding(16.dp)
                                 ) {
-                                    if (incomeCargo!!.groupCargo) {
+                                    if (incomeCargo.value!!.groupCargo) {
                                         val backgroundColor = if (MaterialTheme.colors.isLight) {
                                             MaterialTheme.colors.onSurface.copy(alpha = 0.04f)
                                         } else {
@@ -233,7 +248,7 @@ fun CargoPage(
                                             horizontalArrangement = Arrangement.Center
                                         ) {
                                             Text(
-                                                text = "Сборный груз 1/${incomeCargo!!.qtyInGroup}",
+                                                text = "Сборный груз 1/${incomeCargo.value!!.qtyInGroup}",
                                                 style = MaterialTheme.typography.h6,
                                                 modifier = Modifier
                                                     .padding(vertical = 4.dp, horizontal = 8.dp)
@@ -241,7 +256,7 @@ fun CargoPage(
                                         }
                                     }
 
-                                    if (cargo != null) {
+                                    if (cargo.value != null) {
                                         val backgroundColor = if (MaterialTheme.colors.isLight) {
                                             MaterialTheme.colors.onSurface.copy(alpha = 0.04f)
                                         } else {
@@ -257,7 +272,7 @@ fun CargoPage(
                                             horizontalArrangement = Arrangement.Center
                                         ) {
                                             Text(
-                                                text = "Статус: ${cargo!!.status.description}",
+                                                text = "Статус: ${cargo.value!!.status.description}",
                                                 style = MaterialTheme.typography.subtitle2,
                                                 modifier = Modifier
                                                     .padding(vertical = 4.dp, horizontal = 8.dp)
@@ -273,7 +288,7 @@ fun CargoPage(
                                         Text(
                                             buildAnnotatedString {
                                                 withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
-                                                    append(incomeCargo?.clientDto?.code ?: "code")
+                                                    append(incomeCargo.value?.clientDto?.code ?: "code")
                                                 }
                                             }
                                         )
@@ -287,7 +302,7 @@ fun CargoPage(
                                         Text(
                                             buildAnnotatedString {
                                                 withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
-                                                    append(incomeCargo?.tariffDto?.name ?: "name")
+                                                    append(incomeCargo.value?.tariffDto?.name ?: "name")
                                                 }
                                             }
                                         )
@@ -302,7 +317,7 @@ fun CargoPage(
                                             buildAnnotatedString {
                                                 withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
                                                     append(
-                                                        incomeCargo?.cargoTypeDto?.name ?: "name"
+                                                        incomeCargo.value?.cargoTypeDto?.name ?: "name"
                                                     )
                                                 }
                                             }
@@ -317,7 +332,7 @@ fun CargoPage(
                                         Text(
                                             buildAnnotatedString {
                                                 withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
-                                                    append("${incomeCargo?.lengthCargo} / ${incomeCargo?.widthCargo} / ${incomeCargo?.heightCargo} м")
+                                                    append("${incomeCargo.value?.lengthCargo} / ${incomeCargo.value?.widthCargo} / ${incomeCargo.value?.heightCargo} м")
                                                 }
                                             }
                                         )
@@ -333,7 +348,7 @@ fun CargoPage(
                                                 withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
                                                     append(
                                                         "${
-                                                            incomeCargo?.totalVolume!!.toBigDecimal()
+                                                            incomeCargo.value?.totalVolume!!.toBigDecimal()
                                                                 .setScale(
                                                                     3,
                                                                     android.icu.math.BigDecimal.ROUND_HALF_EVEN
@@ -353,7 +368,7 @@ fun CargoPage(
                                         Text(
                                             buildAnnotatedString {
                                                 withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
-                                                    append("${incomeCargo?.totalWeight} кг")
+                                                    append("${incomeCargo.value?.totalWeight} кг")
                                                 }
                                             }
                                         )
@@ -369,7 +384,7 @@ fun CargoPage(
                                                 withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
                                                     append(
                                                         "${
-                                                            incomeCargo?.amount!!.toBigDecimal()
+                                                            incomeCargo.value?.amount!!.toBigDecimal()
                                                                 .setScale(
                                                                     3,
                                                                     android.icu.math.BigDecimal.ROUND_HALF_EVEN
@@ -390,7 +405,7 @@ fun CargoPage(
                                             buildAnnotatedString {
                                                 withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
                                                     append(
-                                                        cargo!!.createdDate
+                                                        cargo.value!!.createdDate
                                                     )
                                                 }
                                             }

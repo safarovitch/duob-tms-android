@@ -29,14 +29,19 @@ open class RoadRepository(
         roadId: Long? = null,
         warehouseId: Long? = null,
         cargoBarcode: String,
+        onError: (message: String) -> Unit
     ) {
         runBlocking(Dispatchers.IO) {
+            val cargoStorage = db.cargoStorageDao().getLast()
+            if (cargoStorage == null && warehouseId != null) {
+                onError("Создайте тариф, для хранения груза!")
+                return@runBlocking
+            }
             val cargo = db.incomeCargoWithCargosDao().getCargoEntityByBarcode(cargoBarcode)!!
             val userName = runBlocking { dataStoreManager.userName }
             cargo.description += "Пользователь - ${userName.first()}, " + if (cargo.roadId != null) "Рейс - №${cargo.roadId};" else "Склад - ${
                 db.warehouseDao().getWarehouseById(cargo.warehouseId ?: 1L).name
             }; \n"
-            val cargoStorage = db.cargoStorageDao().getLast()
             val warehouse =
                 if (warehouseId != null) db.warehouseDao().getWarehouseById(warehouseId) else null
             cargo.warehouseId = warehouseId

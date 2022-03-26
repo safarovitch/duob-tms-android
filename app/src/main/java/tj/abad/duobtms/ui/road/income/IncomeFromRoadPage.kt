@@ -46,7 +46,12 @@ fun IncomeFromRoadPage(
             }
         } else {
             roadCargos.remove(d)
-            incomeFromRoadViewModel.loadCargoIntoWarehouse(DecodeResult.text.dropLast(1))
+            incomeFromRoadViewModel.loadCargoIntoWarehouse(DecodeResult.text.dropLast(1)) {
+                scope.launch {
+                    isSuccess.value = false
+                    snackbarHostState.showSnackbar(it)
+                }
+            }
             scope.launch {
                 isSuccess.value = true
                 snackbarHostState.showSnackbar("Успешно разгружено!")
