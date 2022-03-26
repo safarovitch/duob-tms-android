@@ -42,7 +42,7 @@ import tj.abad.duobtms.utils.supportWideScreen
 @Composable
 fun CargoPage(
     barcode: String,
-    navigateToCargo: (String) -> Unit,
+    navigateToCargo: (String) -> Unit, // for navigating to edit cargo
     listViewModel: IncomeListViewModel,
     btPrinterViewModel: BtPrinterViewModel,
     onBackPressed: () -> Unit,
@@ -67,6 +67,32 @@ fun CargoPage(
     val openReturnDialog = remember { mutableStateOf(false) }
     val openDeleteDialog = remember { mutableStateOf(false) }
 
+    if (printConfirmed.value) {
+        printConfirmed.value = false
+        if (btPrinterViewModel.binder.isConnected) {
+            btPrinterViewModel.printBarcode(
+                count = if (printCount.value.text.isNotEmpty()) printCount.value.text.toInt() else 1,
+                context = context,
+                cargo = cargo!!,
+                length = incomeCargo!!.lengthCargo,
+                width = incomeCargo!!.widthCargo,
+                height = incomeCargo!!.heightCargo,
+                weight = incomeCargo!!.totalWeight,
+                client = incomeCargo!!.clientDto!!.code,
+                cargoType = incomeCargo!!.cargoTypeDto!!.name
+            )
+        } else {
+            openSheet()
+            Toast.makeText(
+                context,
+                "Принтер не соединен!",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+
+
     if (incomeCargo == null) {
         Toast.makeText(context, "Такого груза нет в базе!", Toast.LENGTH_SHORT).show()
         onBackPressed()
@@ -86,43 +112,44 @@ fun CargoPage(
                             }
                         },
                         actions = {
-                            IconButton(onClick = { /* doSomething() */ }) {
-                                // TODO dropdown not working correctly
-                                Box {
-                                    Icon(
-                                        modifier = Modifier.clickable {
-                                            expandDropDown.value = true
-                                        },
-                                        imageVector = Icons.Filled.MoreVert,
-                                        contentDescription = "more options button",
-                                        tint = androidx.compose.ui.graphics.Color.White
-                                    )
+                            if (cargo != null && incomeCargo != null && cargo!!.warehouseId == warehouseId && incomeCargo!!.warehouseId == warehouseId && cargo!!.status != CargoStatus.RETURNED) {
+                                Box(
+                                    modifier = Modifier
+                                        .wrapContentSize(Alignment.TopStart)
+                                ) {
+                                    IconButton(onClick = { expandDropDown.value = true }) {
+                                        Icon(
+                                            modifier = Modifier,
+                                            imageVector = Icons.Filled.MoreVert,
+                                            contentDescription = "more options button",
+                                            tint = androidx.compose.ui.graphics.Color.White
+                                        )
+                                    }
                                     DropdownMenu(
                                         expanded = expandDropDown.value,
                                         onDismissRequest = { expandDropDown.value = false },
                                     ) {
-                                        if (cargo != null && incomeCargo != null && cargo!!.warehouseId == warehouseId && incomeCargo!!.warehouseId == warehouseId && cargo!!.status != CargoStatus.RETURNED) {
-                                            DropdownMenuItem(onClick = {
-                                                openPrinterDialog.value = true
-                                                expandDropDown.value = false
-                                            }) {
-                                                Text(text = "Печать")
-                                            }
+                                        DropdownMenuItem(onClick = {
+                                            openPrinterDialog.value = true
+                                            expandDropDown.value = false
+                                        }) {
+                                            Text(text = "Печать")
+                                        }
 
-                                            DropdownMenuItem(onClick = {
-                                                openReturnDialog.value = true
-                                                expandDropDown.value = false
-                                            }) {
-                                                Text(text = "Возврат")
-                                            }
+                                        DropdownMenuItem(onClick = {
+                                            openReturnDialog.value = true
+                                            expandDropDown.value = false
+                                        }) {
+                                            Text(text = "Возврат")
+                                        }
 
 
-                                            DropdownMenuItem(onClick = {
-                                                openDeleteDialog.value = true
-                                                expandDropDown.value = false
-                                            }) {
-                                                Text(text = "Удалить")
-                                            }
+                                        DropdownMenuItem(onClick = {
+                                            openDeleteDialog.value = true
+                                            expandDropDown.value = false
+                                        }) {
+                                            Text(text = "Удалить")
+                                        }
 
 
 //                                            DropdownMenuItem(onClick = {
@@ -132,76 +159,52 @@ fun CargoPage(
 //                                            }) {
 //                                                Text(text = "Изменить")
 //                                            }
-                                        }
                                     }
-                                }
-                                if(openPrinterDialog.value) {
-                                    if (btPrinterViewModel.binder.isConnected) {
-                                        BarcodePrinterDialog(
-                                            openDialog = openPrinterDialog,
-                                            printConfirmed = printConfirmed,
-                                            printCount = printCount
-                                        )
-                                    } else {
-                                        openSheet()
-                                        Toast.makeText(
-                                            context,
-                                            "Принтер не соединен!",
-                                            Toast.LENGTH_SHORT
-                                        ).show()
-                                        openPrinterDialog.value = false
-                                    }
-                                }
-
-                                CargoReturnDialog(
-                                    openDialog = openReturnDialog,
-                                    returnConfirmed = returnConfirmed
-                                ) {
-                                    onBackPressed()
-                                }
-
-                                CargoDeleteDialog(
-                                    openDialog = openDeleteDialog,
-                                    deleteConfirmed = deleteConfirmed
-                                ) {
-                                    onBackPressed()
-                                }
-
-                                if (printConfirmed.value) {
-                                    printConfirmed.value = false
-                                    if (btPrinterViewModel.binder.isConnected) {
-                                        btPrinterViewModel.printBarcode(
-                                            count = if (printCount.value.text.isNotEmpty()) printCount.value.text.toInt() else 1,
-                                            context = context,
-                                            cargo = cargo!!,
-                                            length = incomeCargo!!.lengthCargo,
-                                            width = incomeCargo!!.widthCargo,
-                                            height = incomeCargo!!.heightCargo,
-                                            weight = incomeCargo!!.totalWeight,
-                                            client = incomeCargo!!.clientDto!!.code,
-                                            cargoType = incomeCargo!!.cargoTypeDto!!.name
-                                        )
-                                    } else {
-                                        openSheet()
-                                        Toast.makeText(
-                                            context,
-                                            "Принтер не соединен!",
-                                            Toast.LENGTH_SHORT
-                                        ).show()
-                                    }
-                                }
-                                if (returnConfirmed.value && cargo != null) {
-                                    listViewModel.returnCargo(cargo = cargo!!)
-                                }
-                                if (deleteConfirmed.value && cargo != null) {
-                                    listViewModel.deleteCargo(cargo = cargo!!)
                                 }
                             }
+
                         }
                     )
                 },
                 content = {
+                    if (openPrinterDialog.value) {
+                        if (btPrinterViewModel.binder.isConnected) {
+                            BarcodePrinterDialog(
+                                openDialog = openPrinterDialog,
+                                printConfirmed = printConfirmed,
+                                printCount = printCount
+                            )
+                        } else {
+                            openSheet()
+                            Toast.makeText(
+                                context,
+                                "Принтер не соединен!",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                            openPrinterDialog.value = false
+                        }
+                    }
+                    CargoReturnDialog(
+                        openDialog = openReturnDialog,
+                        returnConfirmed = returnConfirmed
+                    ) {
+                        onBackPressed()
+                    }
+
+                    CargoDeleteDialog(
+                        openDialog = openDeleteDialog,
+                        deleteConfirmed = deleteConfirmed
+                    ) {
+                        onBackPressed()
+                    }
+                    if (returnConfirmed.value && cargo != null) {
+                        listViewModel.returnCargo(cargo = cargo!!)
+                    }
+                    if (deleteConfirmed.value && cargo != null) {
+                        listViewModel.deleteCargo(cargo = cargo!!)
+                    }
                     LazyColumn(modifier = Modifier.fillMaxSize()) {
+
                         item {
                             Spacer(modifier = Modifier.height(12.dp))
                             Card(
@@ -328,7 +331,15 @@ fun CargoPage(
                                         Text(
                                             buildAnnotatedString {
                                                 withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
-                                                    append("${incomeCargo?.totalVolume!!.toBigDecimal().setScale(3, android.icu.math.BigDecimal.ROUND_HALF_EVEN)} м³")
+                                                    append(
+                                                        "${
+                                                            incomeCargo?.totalVolume!!.toBigDecimal()
+                                                                .setScale(
+                                                                    3,
+                                                                    android.icu.math.BigDecimal.ROUND_HALF_EVEN
+                                                                )
+                                                        } м³"
+                                                    )
                                                 }
                                             }
                                         )
@@ -356,7 +367,15 @@ fun CargoPage(
                                         Text(
                                             buildAnnotatedString {
                                                 withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
-                                                    append("${incomeCargo?.amount!!.toBigDecimal().setScale(3, android.icu.math.BigDecimal.ROUND_HALF_EVEN)} $")
+                                                    append(
+                                                        "${
+                                                            incomeCargo?.amount!!.toBigDecimal()
+                                                                .setScale(
+                                                                    3,
+                                                                    android.icu.math.BigDecimal.ROUND_HALF_EVEN
+                                                                )
+                                                        } $"
+                                                    )
                                                 }
                                             }
                                         )
@@ -407,17 +426,5 @@ fun CargoPage(
                 }
             )
         }
-    }
-}
-
-@Composable
-fun PrintAction(print: () -> Unit) {
-    IconButton(onClick = print) {
-        Icon(
-            modifier = Modifier,
-            imageVector = Icons.Filled.Print,
-            contentDescription = stringResource(id = R.string.print_barcode),
-            tint = androidx.compose.ui.graphics.Color.White
-        )
     }
 }

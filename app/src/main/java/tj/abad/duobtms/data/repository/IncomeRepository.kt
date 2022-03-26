@@ -365,7 +365,7 @@ open class IncomeRepository(
         ),
         Question(
             id = 9,
-            questionText = "Выберите тип расчета",
+            questionText = "Расчет стоимости",
             description = null
         )
     )
