@@ -12,10 +12,10 @@ interface WarehouseDao {
     fun insertAll(entities: List<WarehouseEntity>): Void
 
     @Query("SELECT * FROM ${WarehouseEntity.TABLE_NAME} WHERE deleted = 0")
-    fun getAll(): List<WarehouseEntity>
+    suspend fun getAll(): List<WarehouseEntity>
 
     @Query("SELECT t.* FROM ${WarehouseEntity.TABLE_NAME} t WHERE t.id = :id AND t.deleted = 0")
-    fun getWarehouseById(id: Long): WarehouseEntity
+    suspend fun getWarehouseById(id: Long): WarehouseEntity
 
     @Delete
     suspend fun delete(entity: WarehouseEntity): Int

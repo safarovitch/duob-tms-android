@@ -21,8 +21,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.google.accompanist.swiperefresh.SwipeRefresh
-import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
 import tj.abad.duobtms.R
 import tj.abad.duobtms.data.remote.model.Road
 import tj.abad.duobtms.ui.InsetAwareTopAppBar
@@ -40,8 +38,6 @@ fun RoadListPage(
 
     val roadList by listViewModel.roadList.observeAsState()
     val focusMng = LocalFocusManager.current
-    val isRefreshing = listViewModel.isRefreshing.observeAsState()
-    val swipeState = rememberSwipeRefreshState(isRefreshing = isRefreshing.value!!)
 
     LaunchedEffect(Unit) {
         listViewModel.getAllRoads(isIncome)
@@ -71,65 +67,58 @@ fun RoadListPage(
                 )
             },
             content = {
-                SwipeRefresh(state = swipeState, onRefresh = {
-                    listViewModel.isRefreshing.value = true
-                    onChangeSearch("")
-                    listViewModel.updateRoads(isIncome)
-                }) {
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(12.dp)
-                    ) {
-                        item {
-                            OutlinedTextField(
-                                value = searchText,
-                                onValueChange = {
-                                    onChangeSearch(it)
-                                    onSearch(roadList?.filter { v ->
-                                        v.id.toString().contains(it, true) || v.road.contains(
-                                            it,
-                                            true
-                                        )
-                                    })
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        painter = painterResource(id = R.drawable.search_icon),
-                                        contentDescription = "",
-                                        tint = androidx.compose.ui.graphics.Color.Gray
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(12.dp)
+                ) {
+                    item {
+                        OutlinedTextField(
+                            value = searchText,
+                            onValueChange = {
+                                onChangeSearch(it)
+                                onSearch(roadList?.filter { v ->
+                                    v.id.toString().contains(it, true) || v.road.contains(
+                                        it,
+                                        true
                                     )
-                                },
-                                placeholder = { Text(text = "Поиск") },
-                                singleLine = true,
-                                modifier = Modifier
-                                    .fillMaxWidth(),
-                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                                keyboardActions = KeyboardActions(onSearch = {
-                                    onSearch(roadList?.filter { v ->
-                                        v.id.toString()
-                                            .contains(searchText, true) || v.road.contains(
-                                            searchText,
-                                            true
-                                        )
-                                    })
-                                    focusMng.clearFocus()
                                 })
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.search_icon),
+                                    contentDescription = "",
+                                    tint = androidx.compose.ui.graphics.Color.Gray
+                                )
+                            },
+                            placeholder = { Text(text = "Поиск") },
+                            singleLine = true,
+                            modifier = Modifier
+                                .fillMaxWidth(),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                            keyboardActions = KeyboardActions(onSearch = {
+                                onSearch(roadList?.filter { v ->
+                                    v.id.toString()
+                                        .contains(searchText, true) || v.road.contains(
+                                        searchText,
+                                        true
+                                    )
+                                })
+                                focusMng.clearFocus()
+                            })
 
-                            )
-                        }
-                        items(filteredList!!) { road ->
-                            RoadCard(road = road) {
-                                if (isIncome) {
-                                    navigateToIncomeCargo(it)
-                                } else {
-                                    navigateToLoadingCargo(it)
-                                }
+                        )
+                    }
+                    items(filteredList!!) { road ->
+                        RoadCard(road = road) {
+                            if (isIncome) {
+                                navigateToIncomeCargo(it)
+                            } else {
+                                navigateToLoadingCargo(it)
                             }
                         }
                     }
                 }
-
             }
         )
     }

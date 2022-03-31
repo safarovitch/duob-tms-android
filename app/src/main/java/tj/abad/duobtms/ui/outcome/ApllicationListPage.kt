@@ -17,13 +17,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.google.accompanist.swiperefresh.SwipeRefresh
-import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
 import tj.abad.duobtms.R
 import tj.abad.duobtms.data.remote.model.Application
 import tj.abad.duobtms.ui.InsetAwareTopAppBar
 import tj.abad.duobtms.utils.supportWideScreen
-import java.math.BigDecimal
 
 @Composable
 fun ApplicationListPage(
@@ -36,11 +33,10 @@ fun ApplicationListPage(
 
     val applicationList by listViewModel.applicationList.observeAsState()
 
-    val isRefreshing = listViewModel.isRefreshing.observeAsState()
-    val swipeState = rememberSwipeRefreshState(isRefreshing = isRefreshing.value!!)
     LaunchedEffect(Unit) {
         listViewModel.getAllApplications()
     }
+
     Surface(modifier = Modifier.supportWideScreen()) {
         Scaffold(
             scaffoldState = scaffoldState,
@@ -58,23 +54,17 @@ fun ApplicationListPage(
                 )
             },
             content = {
-                SwipeRefresh(state = swipeState, onRefresh = {
-                    listViewModel.isRefreshing.postValue(true)
-                    listViewModel.updateApplications()
-                }) {
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(12.dp)
-                    ) {
-                        items(applicationList!!) { application ->
-                            ApplicationCard(application = application) {
-                                navigateToApplicationDetail(it.clientId, it.id)
-                            }
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(12.dp)
+                ) {
+                    items(applicationList!!) { application ->
+                        ApplicationCard(application = application) {
+                            navigateToApplicationDetail(it.clientId, it.id)
                         }
                     }
                 }
-
             },
             floatingActionButton = {
                 FloatingActionButton(
@@ -129,7 +119,10 @@ fun ApplicationCard(application: Application, onClick: (Application) -> Unit) {
                 }
                 Column {
                     Text(
-                        text =  "${application.amount.toBigDecimal().setScale(2, android.icu.math.BigDecimal.ROUND_HALF_EVEN)} $",
+                        text = "${
+                            application.amount.toBigDecimal()
+                                .setScale(2, android.icu.math.BigDecimal.ROUND_HALF_EVEN)
+                        } $",
                         style = MaterialTheme.typography.h6
                     )
                     Text(

@@ -67,14 +67,16 @@ class IncomeViewModel @Inject constructor(
 
     init {
         var warehouseId: Long?
-        runBlocking(Dispatchers.IO) {
+        viewModelScope.launch {
             _cargoTypeList.postValue(constantRepository.getCargoTypesList())
             _warehouseList.postValue(constantRepository.getWarehouseList())
             _clientList.postValue(constantRepository.getClientList("%%"))
             _providerList.postValue(constantRepository.getProviderList("%%"))
             _tariffList.postValue(constantRepository.getTariffList())
-            _productList.postValue(constantRepository.getProductList())
+            _productList.postValue(constantRepository.getProductList("%%"))
             _customsCodeList.postValue(constantRepository.getCustomsCodeList())
+        }
+        runBlocking(Dispatchers.IO) {
             warehouseId = dataStoreManager.warehouseId.first()
         }
         viewModelScope.launch {
@@ -107,22 +109,26 @@ class IncomeViewModel @Inject constructor(
         _uiState.value = SurveyState.Result(surveyQuestions.surveyTitle, result)
     }
 
-    fun getNewClients(code: String): List<Client> {
-        return runBlocking(Dispatchers.IO) {
-            constantRepository.getClientList("%$code%")
-        }
+    fun getNewClients(code: String) = viewModelScope.launch {
+        _clientList.postValue(constantRepository.getClientList("%$code%"))
     }
-    fun getNewProviders(code: String): List<Provider> {
-        return runBlocking(Dispatchers.IO) {
-            constantRepository.getProviderList("%$code%")
-        }
+//        return runBlocking(Dispatchers.IO) {
+//            constantRepository.getClientList("%$code%")
+//        }
+//    }
+    fun getNewProviders(code: String) = viewModelScope.launch {
+        _providerList.postValue(constantRepository.getProviderList("%$code%"))
+    }
+
+    fun getNewProducts(title: String) = viewModelScope.launch {
+        _productList.postValue(constantRepository.getProductList("%$title%"))
     }
 
     fun setResult(surveyQuestions: SurveyState.Questions) {
         _result.value = surveyQuestions.questionsState.mapNotNull { it.answer }
     }
 
-    fun postIncomeCargo() {
+    fun postIncomeCargo() = viewModelScope.launch {
         _isLoading.value = true
         _incomeCargoResult.postValue(incomeRepository.postIncomeCargo(result.value!!))
     }

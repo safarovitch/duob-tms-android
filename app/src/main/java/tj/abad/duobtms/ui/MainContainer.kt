@@ -1,12 +1,16 @@
 package tj.abad.duobtms.ui
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -18,7 +22,6 @@ import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import kotlinx.coroutines.launch
 import tj.abad.duobtms.BaseViewModel
 import tj.abad.duobtms.NavGraph
-import tj.abad.duobtms.device.DeviceModel
 import tj.abad.duobtms.ui.login.LoginPage
 import tj.abad.duobtms.ui.model.MainDestinations
 import tj.abad.duobtms.ui.theme.DuobTMSTheme
@@ -26,7 +29,7 @@ import tj.abad.duobtms.ui.theme.DuobTMSTheme
 @ExperimentalComposeUiApi
 @ExperimentalMaterialApi
 @Composable
-fun MainContainer(viewModel: BaseViewModel, btList: List<DeviceModel>, setBluetooth: () -> Unit) {
+fun MainContainer(viewModel: BaseViewModel, setBluetooth: () -> Unit) {
     DuobTMSTheme {
 //        CompositionLocalProvider(LocalBackDispatcher.provides(onBackPressedDispatcher) ) {
         ProvideWindowInsets(windowInsetsAnimationsEnabled = true) {
@@ -40,6 +43,7 @@ fun MainContainer(viewModel: BaseViewModel, btList: List<DeviceModel>, setBlueto
             val bScaffoldState = rememberBottomSheetScaffoldState(
                 bottomSheetState = rememberBottomSheetState(BottomSheetValue.Collapsed)
             )
+            val btList by viewModel._btList.observeAsState()
             val scope = rememberCoroutineScope()
             val sheetToggle: () -> Unit = {
                 scope.launch {
@@ -54,6 +58,7 @@ fun MainContainer(viewModel: BaseViewModel, btList: List<DeviceModel>, setBlueto
             val navBackStackEntry by navController.currentBackStackEntryAsState()
             val currentRoute = navBackStackEntry?.destination?.route ?: MainDestinations.HOME_ROUTE
 
+            val isLoading by viewModel.isLoading.observeAsState(false)
             val userName by viewModel.userName.observeAsState()
             val userImageUrl by viewModel.userImageUrl.observeAsState()
             val isUserLoggedIn by viewModel.isLoggedIn.observeAsState()
@@ -87,7 +92,7 @@ fun MainContainer(viewModel: BaseViewModel, btList: List<DeviceModel>, setBlueto
                         SheetContent {
                             SheetExpanded {
                                 BtSettingScreen(
-                                    btList = btList,
+                                    btList = btList!!,
                                     btPrinterViewModel = hiltViewModel(),
                                     closeSheet = sheetToggle
                                 )
@@ -102,15 +107,42 @@ fun MainContainer(viewModel: BaseViewModel, btList: List<DeviceModel>, setBlueto
                         scaffoldState = bScaffoldState,
                         openSheet = sheetToggle
                     )
+                    LoadingDialog(
+                        openDialog = isLoading!!
+                    )
                 }
             } else {
                 SideEffect {
                     systemUiController.setSystemBarsColor(Color.Transparent, darkIcons = true)
                 }
                 LoginPage(loginViewModel = hiltViewModel())
+                LoadingDialog(
+                    openDialog = isLoading!!
+                )
             }
 
         }
 //        }
+    }
+}
+
+@Composable
+fun LoadingDialog(
+    openDialog: Boolean
+) {
+    MaterialTheme {
+        if (openDialog) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                AlertDialog(
+                    properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
+                    buttons = {},
+                    onDismissRequest = {},
+                    text = {
+                        CircularProgressIndicator()
+                    }
+                )
+            }
+        }
+
     }
 }

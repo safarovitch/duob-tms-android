@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import tj.abad.duobtms.data.local.db.AppDatabase
 import tj.abad.duobtms.data.local.store.DataStoreManager
+import tj.abad.duobtms.data.local.store.DataStoreManager.Companion.IS_LOADING
 import tj.abad.duobtms.data.remote.api.ApplicationApi
 import tj.abad.duobtms.data.remote.model.*
 import tj.abad.duobtms.work.workers.ApplicationSyncToServerWorker
@@ -34,14 +35,13 @@ open class ApplicationRepository(
         }
     }
 
-    fun getApplications(): List<Application> {
-        return runBlocking(Dispatchers.IO) {
-            val list = db.applicationDao().getAll().map { it.toDto() }
-            list.forEach { v ->
+    suspend fun getApplications(): List<Application> {
+        dataStoreManager.storeValue(IS_LOADING, true)
+        return db.applicationDao().getAll(CargoStatus.ISSUED).map { it.toDto() }
+            .map { v ->
                 v.clientDto = db.clientDao().getClient(v.clientId)?.toDto()
+                v
             }
-            list
-        }
     }
 
     fun getApplicationById(applicationId: String): Application {
@@ -50,10 +50,8 @@ open class ApplicationRepository(
         }
     }
 
-    fun getAllCargoStorages(): List<CargoStorage> {
-        return runBlocking(Dispatchers.IO) {
-            db.cargoStorageDao().getAll().map { it.toDto() }
-        }
+    suspend fun getAllCargoStorages(): List<CargoStorage> {
+        return db.cargoStorageDao().getAll().map { it.toDto() }
     }
 
     fun getApplicationByClientId(clientId: Long): Application? {
@@ -65,10 +63,12 @@ open class ApplicationRepository(
     fun getApplicationCargos(applicationId: String): List<IncomeCargo> {
         val incomesCargos = mutableListOf<IncomeCargo>()
         runBlocking(Dispatchers.IO) {
+            dataStoreManager.storeValue(IS_LOADING, true)
             val cargos = db.cargoDao().getAllCargosByApplicationId(applicationId)
             cargos.forEach { c ->
                 incomesCargos.add(getCargoInformationByBarcode(c.barcode, listOf(c.toDto()))!!)
             }
+            dataStoreManager.storeValue(IS_LOADING, false)
         }
         return incomesCargos
     }
@@ -77,8 +77,8 @@ open class ApplicationRepository(
         return runBlocking(Dispatchers.IO) { db.clientDao().getAll("%$search%").map { it.toDto() } }
     }
 
-    fun getClientById(clientId: Long): Client? {
-        return runBlocking(Dispatchers.IO) { db.clientDao().getClient(clientId)?.toDto() }
+    suspend fun getClientById(clientId: Long): Client? {
+        return db.clientDao().getClient(clientId)?.toDto()
     }
 
     fun getCargoByBarcode(barcode: String): Cargo? {
@@ -170,13 +170,12 @@ open class ApplicationRepository(
         }
     }
 
-    fun changeDraftApplication(
+    suspend fun changeDraftApplication(
         applicationId: String,
         cargoIds: List<String>,
         amount: Double,
         numberVehicle: String?
     ) {
-        runBlocking(Dispatchers.IO) {
             val application = db.applicationDao().getById(applicationId)
             application.amount = amount
             application.numberVehicle = numberVehicle
@@ -192,12 +191,11 @@ open class ApplicationRepository(
                 cargo.applicationId = applicationId
                 db.cargoDao().insert(cargo)
             }
-        }
     }
 
     fun syncApplication(applicationId: String?, isUpdating: Boolean) {
         if (applicationId != null) {
-            runBlocking {
+            runBlocking(Dispatchers.IO) {
                 val application = db.applicationDao().getById(applicationId = applicationId).toDto()
                 if (isUpdating) {
                     api.updateApplication(application)
@@ -210,50 +208,50 @@ open class ApplicationRepository(
         }
     }
 
-    fun changeApplicationStatus(applicationId: String) {
-        runBlocking(Dispatchers.IO) {
-            val constraint =
-                Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
-                    .setRequiresBatteryNotLow(true).build()
-            val application = db.applicationDao().getById(applicationId)
-            val cargoWorkRequestList = mutableListOf<OneTimeWorkRequest>()
-            if (application.status == CargoStatus.PAID) {
-                application.status = CargoStatus.ISSUED
-                db.cargoDao().getAllCargosByApplicationId(applicationId).forEach { cargo ->
-                    cargo.status = CargoStatus.ISSUED
-                    val userName = runBlocking { dataStoreManager.userName }
-                    cargo.description =
-                        "Пользователь - ${userName.first()}, " + if (cargo.roadId != null) "Рейс - №${cargo.roadId};" else "Склад - ${
-                            db.warehouseDao().getWarehouseById(cargo.warehouseId ?: 1L).name
-                        }; \n"
-                    cargo.roadId = null
-                    cargo.warehouseId = null
-                    cargo.dateOfIssue = LocalDateTime.now()
-                    db.cargoDao().insert(cargo)
+    suspend fun changeApplicationStatus(applicationId: String, onSuccess: () -> Unit) {
+        val constraint =
+            Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
+                .setRequiresBatteryNotLow(true).build()
+        val application = db.applicationDao().getById(applicationId)
+        val cargoWorkRequestList = mutableListOf<OneTimeWorkRequest>()
+        if (application.status == CargoStatus.PAID) {
+            dataStoreManager.storeValue(IS_LOADING, true)
+            application.status = CargoStatus.ISSUED
+            db.cargoDao().getAllCargosByApplicationId(applicationId).forEach { cargo ->
+                cargo.status = CargoStatus.ISSUED
+                val userName = dataStoreManager.userName.first()
+                cargo.description =
+                    "Пользователь - ${userName.first()}, " + if (cargo.roadId != null) "Рейс - №${cargo.roadId};" else "Склад - ${
+                        db.warehouseDao().getWarehouseById(cargo.warehouseId ?: 1L).name
+                    }; \n"
+                cargo.roadId = null
+                cargo.warehouseId = null
+                cargo.dateOfIssue = LocalDateTime.now()
+                db.cargoDao().insert(cargo)
 
-                    val cargoBarcodeData = workDataOf("CARGO_BARCODE" to cargo.barcode)
-                    val workRequest = OneTimeWorkRequestBuilder<SyncCargoWorker>()
-                        .setConstraints(constraint).setInputData(cargoBarcodeData).build()
-                    cargoWorkRequestList.add(workRequest)
-                }
+                val cargoBarcodeData = workDataOf("CARGO_BARCODE" to cargo.barcode)
+                val workRequest = OneTimeWorkRequestBuilder<SyncCargoWorker>()
+                    .setConstraints(constraint).setInputData(cargoBarcodeData).build()
+                cargoWorkRequestList.add(workRequest)
             }
-            db.applicationDao().insert(listOf(application))
-            val applicationIdData =
-                workDataOf("APPLICATION_ID" to application.id, "IS_UPDATING" to true)
-            val workRequest = OneTimeWorkRequestBuilder<ApplicationSyncToServerWorker>()
-                .setConstraints(constraint).setInputData(applicationIdData).build()
-            WorkManager.getInstance(context).beginWith(workRequest).then(cargoWorkRequestList)
-                .enqueue()
         }
+        db.applicationDao().insert(listOf(application))
+        val applicationIdData =
+            workDataOf("APPLICATION_ID" to application.id, "IS_UPDATING" to true)
+        val workRequest = OneTimeWorkRequestBuilder<ApplicationSyncToServerWorker>()
+            .setConstraints(constraint).setInputData(applicationIdData).build()
+        WorkManager.getInstance(context).beginWith(workRequest).then(cargoWorkRequestList)
+            .enqueue()
+        dataStoreManager.storeValue(IS_LOADING, false)
+        onSuccess()
     }
 
-    fun sendDraftApplication(
+    suspend fun sendDraftApplication(
         applicationId: String,
         cargoIds: List<String>,
         amount: Double,
         numberVehicle: String
     ) {
-        runBlocking(Dispatchers.IO) {
             val application = db.applicationDao().getById(applicationId)
             application.status = CargoStatus.WAITING
             application.amount = amount
@@ -283,7 +281,6 @@ open class ApplicationRepository(
             }
             WorkManager.getInstance(context).beginWith(workRequest).then(cargoWorkRequestList)
                 .enqueue()
-        }
     }
 
 }

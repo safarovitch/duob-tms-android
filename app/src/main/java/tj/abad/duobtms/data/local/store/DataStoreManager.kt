@@ -80,6 +80,10 @@ class DataStoreManager(private val context: Context) {
         preferences[IS_USER_LOGGED_IN] ?: false
     }
 
+    val isLoading: Flow<Boolean> = context.datastore.data.map { preferences ->
+        preferences[IS_LOADING] ?: true
+    }
+
     val userName: Flow<String> = context.datastore.data.map { preferences ->
         preferences[USER_NAME] ?: "DuobTMS"
     }
@@ -91,6 +95,7 @@ class DataStoreManager(private val context: Context) {
 
     companion object {
         const val APP_STORE = "settings"
+        val IS_LOADING = booleanPreferencesKey("isLoading")
         val IS_USER_LOGGED_IN = booleanPreferencesKey("isUserLoggedIn")
         val USER_JWT = stringPreferencesKey("token")
         val USER_NAME = stringPreferencesKey("user_name")

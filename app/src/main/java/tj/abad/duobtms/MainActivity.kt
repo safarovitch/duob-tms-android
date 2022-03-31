@@ -10,10 +10,16 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.material.Text
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.work.*
 import dagger.hilt.android.AndroidEntryPoint
 import timber.log.Timber
@@ -41,51 +47,16 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        val constraints =
-            Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
-
+        baseViewModel._btList.observe(this, {
+            val list = arrayListOf<DeviceModel>()
+            it.forEach { v ->
+                list.add(v)
+            }
+            btList = list
+        })
         setContent {
-            MainContainer(
-                viewModel = baseViewModel,
-                baseViewModel.btList.observeAsState().value!!,
-                setBluetooth = { setBluetooth() })
-
-            val constraintWorkRequest = PeriodicWorkRequestBuilder<SyncConstantsWorker>(
-                15,
-                TimeUnit.MINUTES
-            ).setConstraints(constraints).build()
-            WorkManager.getInstance(this).enqueueUniquePeriodicWork(
-                "constants",
-                ExistingPeriodicWorkPolicy.KEEP,
-                constraintWorkRequest
-            )
-            val fromServerToLocalRequest =
-                PeriodicWorkRequestBuilder<SyncIncomeCargoFromServerToLocalWorker>(
-                    15,
-                    TimeUnit.MINUTES
-                ).setConstraints(constraints).build()
-            WorkManager.getInstance(this).enqueueUniquePeriodicWork(
-                "fromServerToLocal",
-                ExistingPeriodicWorkPolicy.KEEP,
-                fromServerToLocalRequest
-            )
-            val cargoFromServerToLocalRequest =
-                PeriodicWorkRequestBuilder<SyncCargoFromServerToLocalWorker>(
-                    15,
-                    TimeUnit.MINUTES
-                ).setConstraints(constraints).build()
-            WorkManager.getInstance(this).enqueueUniquePeriodicWork(
-                "cargoFromServerToLocal",
-                ExistingPeriodicWorkPolicy.KEEP,
-                cargoFromServerToLocalRequest
-            )
-
-            val roadRequest =
-                PeriodicWorkRequestBuilder<SyncRoadFromServerWorker>(15, TimeUnit.MINUTES).setConstraints(
-                    constraints
-                ).build()
-            WorkManager.getInstance(this)
-                .enqueueUniquePeriodicWork("road", ExistingPeriodicWorkPolicy.KEEP, roadRequest)
+            MainContainer(viewModel = hiltViewModel(), setBluetooth = { setBluetooth() })
+            baseViewModel.syncApp(this)
         }
     }
 

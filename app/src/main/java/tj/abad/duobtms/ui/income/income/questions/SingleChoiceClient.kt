@@ -37,19 +37,13 @@ fun SingleChoiceClient(
 
     val (selectedOption, onOptionSelected) = remember(answer) { mutableStateOf(selected) }
     val (searchTxt, onSearchTxtChanged) = remember { mutableStateOf("") }
-    val (updateOptions, onUpdateOptions) = remember { mutableStateOf(true)}
-    val (searchedOptions, onOptionsSearched) = remember { mutableStateOf(options) }
-    if(options != null && updateOptions) {
-        onOptionsSearched(options)
-        onUpdateOptions(false)
-    }
 
     Column(modifier = modifier) {
         OutlinedTextField(
             value = searchTxt,
             onValueChange = {
                 onSearchTxtChanged(it)
-                onOptionsSearched(viewModel.getNewClients(it))
+                viewModel.getNewClients(it)
             },
             leadingIcon = {
                 Icon(
@@ -64,17 +58,15 @@ fun SingleChoiceClient(
                 .fillMaxWidth(),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = {
-                onOptionsSearched(options?.filter { v -> v.code.contains(searchTxt, true) })
+                viewModel.getNewClients(searchTxt)
                 focusMng.clearFocus()
             })
 
         )
-        searchedOptions?.forEach { text ->
+        options?.forEach { text ->
             val onClickHandle = {
                 onOptionSelected(text)
-                val index = options!!.indexOf(text)
                 onAnswerSelected(text)
-                Unit
             }
             val optionSelected = text == selectedOption
 

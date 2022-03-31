@@ -10,13 +10,13 @@ import tj.abad.duobtms.data.remote.model.CargoStatus
 @Dao
 interface ApplicationDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insert(applicationEntities: List<ApplicationEntity>)
+    suspend fun insert(applicationEntities: List<ApplicationEntity>)
 
-    @Query("SELECT * FROM ${ApplicationEntity.TABLE_NAME} WHERE deleted = 0")
-    fun getAll(): List<ApplicationEntity>
+    @Query("SELECT * FROM ${ApplicationEntity.TABLE_NAME} WHERE deleted = 0 AND status != :status")
+    suspend fun getAll(status: CargoStatus): List<ApplicationEntity>
 
     @Query("SELECT * FROM ${ApplicationEntity.TABLE_NAME} WHERE id = :applicationId AND deleted = 0")
-    fun getById(applicationId: String): ApplicationEntity
+    suspend fun getById(applicationId: String): ApplicationEntity
 
     @Query("SELECT * FROM ${ApplicationEntity.TABLE_NAME} WHERE clientId = :clientId AND status == :cargoStatus AND deleted = 0")
     fun getByClientId(

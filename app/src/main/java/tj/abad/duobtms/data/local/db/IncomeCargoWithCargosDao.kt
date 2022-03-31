@@ -17,7 +17,7 @@ interface IncomeCargoWithCargosDao {
     fun insertAllCargos(entities: List<CargoEntity>): Void
 
     @Transaction
-    fun insert(incomeCargoEntity: IncomeCargoEntity, cargoEntities: List<CargoEntity>): String {
+    suspend fun insert(incomeCargoEntity: IncomeCargoEntity, cargoEntities: List<CargoEntity>): String {
         insertAllCargos(cargoEntities)
         insert(incomeCargoEntity)
         return incomeCargoEntity.UUID
@@ -25,20 +25,20 @@ interface IncomeCargoWithCargosDao {
 
     @Transaction
     @Query("SELECT distinct ic.UUID, ic.* FROM ${IncomeCargoEntity.TABLE_NAME} ic JOIN cargos c ON c.incomeCargoId = ic.UUID WHERE c.warehouseId = :warehouseId AND ic.deleted = 0")
-    fun getAllIncomeCargosWithCargos(warehouseId: Long): List<IncomeCargoEntity>
+    suspend fun getAllIncomeCargosWithCargos(warehouseId: Long): List<IncomeCargoEntity>
 
     @Query("SELECT * FROM ${IncomeCargoEntity.TABLE_NAME} WHERE UUID = :incomeId AND deleted = 0")
     fun getIncomeCargoEntityById(incomeId: String): IncomeCargoEntity
 
 
     @Query("SELECT * FROM ${IncomeCargoEntity.TABLE_NAME} WHERE UUID = :UUID AND deleted = 0")
-    fun getIncomeCargoEntityByUUID(UUID: String): IncomeCargoEntity
+    suspend fun getIncomeCargoEntityByUUID(UUID: String): IncomeCargoEntity
 
     @Query("SELECT * FROM ${IncomeCargoEntity.TABLE_NAME} WHERE UUID = :UUID")
     fun getIncomeCargoEntityByUUIDForSync(UUID: String): IncomeCargoEntity
 
     @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} WHERE barcode = :barcode AND deleted = 0")
-    fun getCargoEntityByBarcode(barcode: String): CargoEntity?
+    suspend fun getCargoEntityByBarcode(barcode: String): CargoEntity?
 
     @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} WHERE barcode = :barcode ")
     fun getCargoEntityByBarcodeForSync(barcode: String): CargoEntity?
@@ -47,13 +47,13 @@ interface IncomeCargoWithCargosDao {
     fun getCargoEntitiesByIncomeId(incomeId: String): List<CargoEntity>
 
     @Transaction
-    fun getIncomeCargoById(incomeId: String): IncomeCargoWithCargos {
+    suspend fun getIncomeCargoById(incomeId: String): IncomeCargoWithCargos {
         val incomeCargoEntity = getIncomeCargoEntityById(incomeId)
         val cargos = getCargoEntitiesByIncomeId(incomeCargoEntity.UUID)
         return IncomeCargoWithCargos(incomeCargoEntity = incomeCargoEntity, cargo = cargos)
     }
 
-    fun getCargoInformationByBarcode(barcode: String): IncomeCargoEntity? {
+    suspend fun getCargoInformationByBarcode(barcode: String): IncomeCargoEntity? {
         val cargo = getCargoEntityByBarcode(barcode)
         return if (cargo != null) getIncomeCargoEntityByUUID(cargo.incomeCargoId) else null
 

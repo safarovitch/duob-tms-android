@@ -2,7 +2,9 @@ package tj.abad.duobtms.ui.road
 
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.launch
 import tj.abad.duobtms.data.remote.model.Road
 import tj.abad.duobtms.data.repository.RoadRepository
 import javax.inject.Inject
@@ -13,15 +15,8 @@ class RoadListViewModel @Inject constructor(
 ) : ViewModel() {
 
     val roadList = MutableLiveData<List<Road>>(listOf())
-    val isRefreshing = MutableLiveData(false)
 
-    fun getAllRoads(isIncome: Boolean) {
+    fun getAllRoads(isIncome: Boolean) = viewModelScope.launch{
         roadList.postValue(roadRepository.getRoads(isIncome))
-        isRefreshing.value = false
-    }
-
-    fun updateRoads(isIncome: Boolean) {
-        roadRepository.getNewRoads()
-        getAllRoads(isIncome)
     }
 }

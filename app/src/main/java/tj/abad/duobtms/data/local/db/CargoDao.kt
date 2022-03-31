@@ -7,7 +7,7 @@ import tj.abad.duobtms.data.local.model.CargoEntity
 @Dao
 interface CargoDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insert(entity: CargoEntity): Long
+    suspend fun insert(entity: CargoEntity): Long
 
     @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} WHERE deleted = 0")
     fun getAll(): Flow<List<CargoEntity>>
@@ -16,13 +16,13 @@ interface CargoDao {
     fun getCargo(id: String): CargoEntity
 
     @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} c WHERE c.barcode=:barcode AND c.deleted = 0 ORDER BY c.incomeCargoId DESC")
-    fun getCargoByBarcode(barcode: String): CargoEntity?
+    suspend fun getCargoByBarcode(barcode: String): CargoEntity?
 
     @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} c WHERE c.roadId = :roadId AND c.deleted = 0 ORDER BY c.id DESC")
-    fun getAllCargosByRoadId(roadId: Long): List<CargoEntity>
+    suspend fun getAllCargosByRoadId(roadId: Long): List<CargoEntity>
 
     @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} c WHERE c.applicationId = :applicationId AND c.deleted = 0 ORDER BY c.id DESC")
-    fun getAllCargosByApplicationId(applicationId: String): List<CargoEntity>
+    suspend fun getAllCargosByApplicationId(applicationId: String): List<CargoEntity>
 
     @Delete
     suspend fun delete(entity: CargoEntity): Int

@@ -14,10 +14,10 @@ interface CargoTypeDao {
     fun insertAll(entities: List<CargoTypeEntity>): Void
 
     @Query("SELECT * FROM ${CargoTypeEntity.TABLE_NAME} WHERE deleted = 0")
-    fun getAll(): List<CargoTypeEntity>
+    suspend fun getAll(): List<CargoTypeEntity>
 
     @Query("SELECT * FROM ${CargoTypeEntity.TABLE_NAME} c WHERE c.id=:charId AND c.deleted = 0 ORDER BY c.name")
-    fun getCargoTypeById(charId: Long): CargoTypeEntity?
+    suspend fun getCargoTypeById(charId: Long): CargoTypeEntity?
 
     @Delete
     suspend fun delete(entity: CargoTypeEntity): Int

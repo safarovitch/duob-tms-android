@@ -32,11 +32,11 @@ import androidx.compose.ui.unit.sp
 import com.android.decode.ReadListener
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.MultiFormatWriter
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import tj.abad.duobtms.R
-import tj.abad.duobtms.data.remote.model.IncomeCargo
 import tj.abad.duobtms.ui.InsetAwareTopAppBar
 import tj.abad.duobtms.ui.theme.primaryColor
-import tj.abad.duobtms.utils.getCargoCalculations
 import tj.abad.duobtms.utils.supportWideScreen
 
 @Composable
@@ -153,60 +153,60 @@ fun IncomeListPage(
     }
 }
 
-@Composable
-fun IncomeCargoCard(cargo: IncomeCargo, writer: MultiFormatWriter, onClick: (String) -> Unit) {
-    Column {
-        cargo.cargoDtos.forEach { dto ->
-            Card(
-                modifier = Modifier
-                    .padding(bottom = 8.dp)
-                    .fillMaxWidth()
-                    .clickable { onClick(dto.barcode) },
-                elevation = 4.dp
-            ) {
-                Row(
-                    modifier = Modifier
-                        .padding(8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-
-                    val bm = writer.encode(dto.barcode, BarcodeFormat.CODE_128, 196, 48)
-                    val imageBitmap = Bitmap.createBitmap(196, 48, Bitmap.Config.ARGB_8888)
-
-                    for (i in 0 until 196) { //width
-                        for (j in 0 until 48) { //height
-                            imageBitmap.setPixel(i, j, if (bm[i, j]) Color.BLACK else Color.WHITE)
-                        }
-                    }
-                    val backgroundColor = if (MaterialTheme.colors.isLight) {
-                        MaterialTheme.colors.onSurface.copy(alpha = 0.04f)
-                    } else {
-                        MaterialTheme.colors.onSurface.copy(alpha = 0.06f)
-                    }
-                    Row(
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .background(
-                                color = backgroundColor,
-                                shape = MaterialTheme.shapes.small
-                            )
-                    ) {
-                        Text(
-                            text = cargo.clientDto?.code ?: "code",
-                            style = MaterialTheme.typography.h5,
-                            modifier = Modifier
-                                .padding(vertical = 4.dp, horizontal = 8.dp)
-                        )
-                    }
-                    Column(
-                        modifier = Modifier,
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Image(imageBitmap.asImageBitmap(), dto.barcode)
-                        Text(text = dto.barcode, fontSize = 7.sp)
-                    }
-                }
-            }
-        }
-    }
-}
+//@Composable
+//fun IncomeCargoCard(cargo: IncomeCargo, writer: MultiFormatWriter, onClick: (String) -> Unit) {
+//    Column {
+//        cargo.cargoDtos.forEach { dto ->
+//            Card(
+//                modifier = Modifier
+//                    .padding(bottom = 8.dp)
+//                    .fillMaxWidth()
+//                    .clickable { onClick(dto.barcode) },
+//                elevation = 4.dp
+//            ) {
+//                Row(
+//                    modifier = Modifier
+//                        .padding(8.dp),
+//                    horizontalArrangement = Arrangement.SpaceBetween
+//                ) {
+//
+//                    val bm = writer.encode(dto.barcode, BarcodeFormat.CODE_128, 196, 48)
+//                    val imageBitmap = Bitmap.createBitmap(196, 48, Bitmap.Config.ARGB_8888)
+//
+//                    for (i in 0 until 196) { //width
+//                        for (j in 0 until 48) { //height
+//                            imageBitmap.setPixel(i, j, if (bm[i, j]) Color.BLACK else Color.WHITE)
+//                        }
+//                    }
+//                    val backgroundColor = if (MaterialTheme.colors.isLight) {
+//                        MaterialTheme.colors.onSurface.copy(alpha = 0.04f)
+//                    } else {
+//                        MaterialTheme.colors.onSurface.copy(alpha = 0.06f)
+//                    }
+//                    Row(
+//                        modifier = Modifier
+//                            .fillMaxHeight()
+//                            .background(
+//                                color = backgroundColor,
+//                                shape = MaterialTheme.shapes.small
+//                            )
+//                    ) {
+//                        Text(
+//                            text = cargo.clientDto?.code ?: "code",
+//                            style = MaterialTheme.typography.h5,
+//                            modifier = Modifier
+//                                .padding(vertical = 4.dp, horizontal = 8.dp)
+//                        )
+//                    }
+//                    Column(
+//                        modifier = Modifier,
+//                        horizontalAlignment = Alignment.CenterHorizontally
+//                    ) {
+//                        Image(imageBitmap.asImageBitmap(), dto.barcode)
+//                        Text(text = dto.barcode, fontSize = 7.sp)
+//                    }
+//                }
+//            }
+//        }
+//    }
+//}

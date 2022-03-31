@@ -10,12 +10,12 @@ import tj.abad.duobtms.data.repository.RoadStatus
 @Dao
 interface RoadDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insert(roadEntities: List<RoadEntity>)
+    suspend fun insert(roadEntities: List<RoadEntity>)
 
     @Query("SELECT * FROM ${RoadEntity.TABLE_NAME} r WHERE r.status = :status AND r.deleted = 0 ORDER BY r.id")
-    fun getAll(status: RoadStatus = RoadStatus.ACTIVE): List<RoadEntity>
+    suspend fun getAll(status: RoadStatus = RoadStatus.ACTIVE): List<RoadEntity>
 
     @Query("SELECT * FROM ${RoadEntity.TABLE_NAME} r WHERE r.id = :roadId")
-    fun getById(roadId: Long): RoadEntity
+    suspend fun getById(roadId: Long): RoadEntity
 
 }

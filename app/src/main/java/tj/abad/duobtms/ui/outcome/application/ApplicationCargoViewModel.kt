@@ -1,11 +1,14 @@
 package tj.abad.duobtms.ui.outcome.application
 
 import android.view.KeyCharacterMap
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.asLiveData
+import androidx.lifecycle.viewModelScope
 import com.android.decode.BarcodeManager
 import com.android.decode.ReadListener
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.launch
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.remote.model.Application
 import tj.abad.duobtms.data.remote.model.CargoStorage
@@ -21,6 +24,8 @@ class ApplicationCargoViewModel @Inject constructor(
 ) : ViewModel() {
     private var barcodeManager: BarcodeManager? = null
     val warehouseId = dataStoreManager.warehouseId.asLiveData()
+    val cargoStorages = MutableLiveData<List<CargoStorage>>()
+    val client = MutableLiveData<Client>()
 
     init {
         if (KeyCharacterMap.deviceHasKey(BarcodeManager.KEYCODE_BARCODE)) {
@@ -40,8 +45,8 @@ class ApplicationCargoViewModel @Inject constructor(
         }
     }
 
-    fun getClientById(clientId: Long): Client? {
-        return applicationRepository.getClientById(clientId)
+    fun getClientById(clientId: Long) = viewModelScope.launch {
+        client.postValue(applicationRepository.getClientById(clientId))
     }
 
     fun getIncomeCargoByBarcode(barcode: String): IncomeCargo? {
@@ -79,12 +84,12 @@ class ApplicationCargoViewModel @Inject constructor(
         return applicationRepository.getApplicationCargos(applicationId)
     }
 
-    fun getAllCargoStorages(): List<CargoStorage> {
-        return applicationRepository.getAllCargoStorages()
+    fun getAllCargoStorages() = viewModelScope.launch {
+        cargoStorages.postValue(applicationRepository.getAllCargoStorages())
     }
 
-    fun changeApplicationStatus(applicationId: String) {
-        applicationRepository.changeApplicationStatus(applicationId)
+    fun changeApplicationStatus(applicationId: String, onSuccess: () -> Unit) = viewModelScope.launch {
+        applicationRepository.changeApplicationStatus(applicationId, onSuccess)
     }
 
     fun sendDraftApplication(
@@ -92,7 +97,7 @@ class ApplicationCargoViewModel @Inject constructor(
         cargoIds: List<String>,
         amount: Double,
         numberVehicle: String
-    ) {
+    ) = viewModelScope.launch{
         applicationRepository.sendDraftApplication(applicationId, cargoIds, amount, numberVehicle)
     }
 
@@ -101,7 +106,7 @@ class ApplicationCargoViewModel @Inject constructor(
         cargoIds: List<String>,
         amount: Double,
         numberVehicle: String?
-    ) {
+    ) = viewModelScope.launch {
         applicationRepository.changeDraftApplication(applicationId, cargoIds, amount, numberVehicle)
     }
 }

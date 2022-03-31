@@ -114,6 +114,10 @@ data class Cargo(
     }
 }
 
+data class Pages (
+    val pages: Int
+)
+
 enum class CargoStatus(val value: String, val description: String) {
     FORMALIZED("formalized", "Груз оформлен"),
     ONROAD("onroad", "Груз в пути"),

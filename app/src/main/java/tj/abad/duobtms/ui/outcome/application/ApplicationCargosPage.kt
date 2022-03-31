@@ -44,14 +44,14 @@ fun ApplicationCargosPage(
 ) {
     val context = LocalContext.current
     val warehouseId by applicationCargoViewModel.warehouseId.observeAsState()
-    val client = applicationCargoViewModel.getClientById(clientId)
-    val cargoStorages = applicationCargoViewModel.getAllCargoStorages()
+    val client by applicationCargoViewModel.client.observeAsState()
+    val cargoStorages by applicationCargoViewModel.cargoStorages.observeAsState(listOf())
     val application = when {
         applicationId != null -> {
             applicationCargoViewModel.getApplicationById(applicationId)
         }
         client != null -> {
-            applicationCargoViewModel.getApplicationByClientId(client.id!!)
+            applicationCargoViewModel.getApplicationByClientId(client!!.id!!)
         }
         else -> null
     }
@@ -121,6 +121,7 @@ fun ApplicationCargosPage(
         if (application == null || application.status == CargoStatus.DRAFT) {
             applicationCargoViewModel.addScanListener(barcodeReadListener)
         }
+        applicationCargoViewModel.getClientById(clientId)
 
     }
     Surface(modifier = Modifier.supportWideScreen()) {
@@ -295,9 +296,9 @@ fun ApplicationCargosPage(
                                         Button(
                                             onClick = {
                                                 applicationCargoViewModel.changeApplicationStatus(
-                                                    application.id
+                                                    application.id,
+                                                    onBackPressed
                                                 )
-                                                onBackPressed()
                                             },
                                             modifier = Modifier
                                                 .weight(1f)

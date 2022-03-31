@@ -18,7 +18,7 @@ open class ConstantRepository(
 ) {
 
     fun syncConstants() {
-        runBlocking {
+        runBlocking(Dispatchers.IO) {
             val lastPoint = dataStoreManager.constantsLastPoint.first()
             var newLastPoint = 0L
 
@@ -129,31 +129,31 @@ open class ConstantRepository(
     }
 
 
-    fun getClientList(code: String): List<Client> {
+    suspend fun getClientList(code: String): List<Client> {
         return db.clientDao().getAll(code).map { it.toDto() }
     }
 
-    fun getProviderList(code: String): List<Provider> {
+    suspend fun getProviderList(code: String): List<Provider> {
         return db.providerDao().getAll(code).map { it.toDto() }
     }
 
-    fun getCargoTypesList(): List<CargoType> {
+    suspend fun getCargoTypesList(): List<CargoType> {
         return db.cargoTypeDao().getAll().map { it.toDto() }
     }
 
-    fun getProductList(): List<Product> {
-        return db.productDao().getAll().map { it.toDto() }
+    suspend fun getProductList(title: String): List<Product> {
+        return db.productDao().getAll(title).map { it.toDto() }
     }
 
-    fun getTariffList(): List<Tariff> {
+    suspend fun getTariffList(): List<Tariff> {
         return db.tariffDao().getAll().map { it.toDto() }
     }
 
-    fun getCustomsCodeList(): List<CustomsCode> {
+    suspend fun getCustomsCodeList(): List<CustomsCode> {
         return db.customsCodeDao().getAll().map { it.toDto() }
     }
 
-    fun getWarehouseList(): List<Warehouse> {
+    suspend fun getWarehouseList(): List<Warehouse> {
         return db.warehouseDao().getAll().map { it.toDto() }
     }
 }

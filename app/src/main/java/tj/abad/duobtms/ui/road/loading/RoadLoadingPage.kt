@@ -6,24 +6,26 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.runtime.*
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color.Companion.Black
 import androidx.compose.ui.graphics.Color.Companion.Gray
-import androidx.compose.ui.graphics.Color.Companion.Green
-import androidx.compose.ui.graphics.Color.Companion.LightGray
 import androidx.compose.ui.graphics.Color.Companion.Red
 import androidx.compose.ui.graphics.Color.Companion.White
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.android.decode.ReadListener
@@ -33,6 +35,7 @@ import kotlinx.coroutines.launch
 import tj.abad.duobtms.R
 import tj.abad.duobtms.data.remote.model.IncomeCargo
 import tj.abad.duobtms.ui.InsetAwareTopAppBar
+import tj.abad.duobtms.ui.theme.primaryColor
 import tj.abad.duobtms.utils.supportWideScreen
 
 @Composable
@@ -44,47 +47,35 @@ fun RoadLoadingPage(
     val loaded = remember {
             mutableStateOf(false)
     }
-    val roadCargos = remember {
-        roadLoadingViewModel.getAllRoadCargos(roadId = roadId).toMutableStateList()
-    }
     val openCompleteDialog = remember { mutableStateOf(false) }
     val isSuccess = remember { mutableStateOf(true) }
     val scaffoldState = rememberScaffoldState()
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
-    val writer = MultiFormatWriter()
+    val focusMng = LocalFocusManager.current
+
+    val cargoListCount by roadLoadingViewModel.cargoListCount.observeAsState()
+    val cargoListWeight by roadLoadingViewModel.cargoListWeight.observeAsState()
+    val cargoListVolume by roadLoadingViewModel.cargoListVolume.observeAsState()
+    val manualCargoSearchText = remember {
+        mutableStateOf("")
+    }
+
+    val isEmptyIncomeCargo by roadLoadingViewModel.isEmptyIncomeCargo.observeAsState()
+    val isLoadingSuccess by roadLoadingViewModel.isLoadingSuccess.observeAsState()
+    val isRoadHasIncomeCargo by roadLoadingViewModel.isRoadHasIncomeCargo.observeAsState()
+
+
+
 
     // adding barcode scanner listener
     val barcodeReadListener = ReadListener { DecodeResult ->
-        val d = roadLoadingViewModel.getIncomeCargoByBarcode(DecodeResult.text.dropLast(1))
-        if (loaded.value) {
+        roadLoadingViewModel.getIncomeCargoByBarcode(DecodeResult.text.dropLast(1), roadId){
             scope.launch {
                 isSuccess.value = false
-                snackbarHostState.showSnackbar("Рейс уже загружен!")
-            }
-        } else if (d == null) {
-            scope.launch {
-                isSuccess.value = false
-                snackbarHostState.showSnackbar("Такого груза нет в базе!")
-            }
-        } else {
-            if (roadCargos.find { v -> v.cargoDtos[0].barcode == DecodeResult.text.dropLast(1) } == null) {
-                roadCargos.add(d)
-                roadLoadingViewModel.loadCargoIntoRoad(DecodeResult.text.dropLast(1), roadId)
-
-                scope.launch {
-                    isSuccess.value = true
-                    snackbarHostState.showSnackbar("Успешно загружено!")
-                }
-            } else {
-
-                scope.launch {
-                    isSuccess.value = false
-                    snackbarHostState.showSnackbar("Груз уже в рейсе!")
-                }
+                snackbarHostState.showSnackbar(it)
             }
         }
-
     }
 
     DisposableEffect(Unit) {
@@ -95,7 +86,7 @@ fun RoadLoadingPage(
 
     LaunchedEffect(Unit) {
         roadLoadingViewModel.addScanListener(barcodeReadListener)
-
+        roadLoadingViewModel.getAllRoadCargos(roadId)
     }
     Surface(modifier = Modifier.supportWideScreen()) {
         Scaffold(
@@ -116,7 +107,7 @@ fun RoadLoadingPage(
                         if (!loaded.value) {
                             IconButton(
                                 onClick = {
-                                    if (roadCargos.isEmpty()) {
+                                    if (cargoListCount == 0) {
                                         scope.launch {
                                             isSuccess.value = false
                                             snackbarHostState.showSnackbar("Рейс пустой!")
@@ -139,20 +130,99 @@ fun RoadLoadingPage(
                 )
             },
             content = {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(12.dp)
+                Column(modifier = Modifier
+                    .fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    itemsIndexed(roadCargos) { index, cargo ->
-                        LoadCargoCard(
-                            cargo = cargo,
-                            index = index,
-                            writer = writer,
-                            hasDelete = false
-                        )
+                    OutlinedTextField(
+                        value = manualCargoSearchText.value,
+                        onValueChange = {
+                            manualCargoSearchText.value = it
+                        },
+                        label = { Text(text = "Загрузка по Штрих-коду") },
+                        placeholder = { Text(text = "Введите код") },
+                        singleLine = true,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 10.dp, end = 10.dp, bottom = 48.dp),
+                        trailingIcon = {
+                            IconButton(onClick = {
+                                roadLoadingViewModel.getIncomeCargoByBarcode(manualCargoSearchText.value, roadId){
+                                    scope.launch {
+                                        isSuccess.value = false
+                                        snackbarHostState.showSnackbar(it)
+                                    }
+                                }
+                                focusMng.clearFocus()
+                            }) {
+                                Text(text = "OK", color = primaryColor)
+                                Spacer(modifier = Modifier.width(8.dp))
+                            }
+                        },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        keyboardActions = KeyboardActions(onAny = {
+                            roadLoadingViewModel.getIncomeCargoByBarcode(manualCargoSearchText.value, roadId){
+                                scope.launch {
+                                    isSuccess.value = false
+                                    snackbarHostState.showSnackbar(it)
+                                }
+                            }
+                            focusMng.clearFocus()
+                        })
+                    )
+                    Icon(
+                        imageVector = Icons.Outlined.QrCodeScanner,
+                        contentDescription = stringResource(id = R.string.income_cargo),
+                        tint = androidx.compose.ui.graphics.Color.Blue,
+                        modifier = Modifier.size(80.dp)
+                    )
+                    Text(text = "Сканируйте штрирх-код для",
+                        color = androidx.compose.ui.graphics.Color.Blue,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 0.dp))
+                    Text(text = "загрузки вручную!",
+                        color = androidx.compose.ui.graphics.Color.Blue,
+                        modifier = Modifier.padding(horizontal = 10.dp))
+                    Text(text = "Количество грузов в рейсе: $cargoListCount",
+                        modifier = Modifier.padding(top = 10.dp), fontWeight = FontWeight.Bold)
+                    Text(text = "Объём: $cargoListVolume м³",
+                        modifier = Modifier.padding(horizontal = 10.dp), fontWeight = FontWeight.Bold)
+                    Text(text = "Вес: $cargoListWeight кг",
+                        modifier = Modifier.padding(horizontal = 10.dp), fontWeight = FontWeight.Bold)
+
+
+                }
+
+                if (isEmptyIncomeCargo!!) {
+                    scope.launch {
+                        isSuccess.value = false
+                        snackbarHostState.showSnackbar("Такого груза нет в базе!")
+                    }
+                    roadLoadingViewModel.isEmptyIncomeCargo.postValue(false)
+                }
+
+                if (isLoadingSuccess!!) {
+                    scope.launch {
+                        isSuccess.value = true
+                        snackbarHostState.showSnackbar("Успешно загружено!")
+                    }
+                    roadLoadingViewModel.isLoadingSuccess.postValue(false)
+                    manualCargoSearchText.value = ""
+                }
+
+                if (isRoadHasIncomeCargo!!) {
+                    scope.launch {
+                        isSuccess.value = false
+                        snackbarHostState.showSnackbar("Груз уже в рейсе!")
+                    }
+                    roadLoadingViewModel.isRoadHasIncomeCargo.postValue(false)
+                }
+
+                if (loaded.value) {
+                    scope.launch {
+                        isSuccess.value = true
+                        snackbarHostState.showSnackbar("Рейс успешно загружен!")
                     }
                 }
+
                 SnackbarHost(hostState = snackbarHostState, snackbar = {
                     Snackbar(
                         it,

@@ -15,10 +15,10 @@ interface TariffDao {
     fun insertAll(entities: List<TariffEntity>): Void
 
     @Query("SELECT * FROM ${TariffEntity.TABLE_NAME} WHERE deleted = 0 ")
-    fun getAll(): List<TariffEntity>
+    suspend fun getAll(): List<TariffEntity>
 
     @Query("SELECT * FROM ${TariffEntity.TABLE_NAME} t WHERE t.id=:charId AND t.deleted = 0 ORDER BY t.name")
-    fun getTariffById(charId: Long): TariffEntity?
+    suspend fun getTariffById(charId: Long): TariffEntity?
 
     @Delete
     suspend fun delete(entity: TariffEntity): Int

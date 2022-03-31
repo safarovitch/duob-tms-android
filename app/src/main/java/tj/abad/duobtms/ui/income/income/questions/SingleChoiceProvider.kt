@@ -39,7 +39,8 @@ fun SingleChoiceProvider(
             value = searchTxt,
             onValueChange = {
                 onSearchTxtChanged(it)
-                onOptionsSearched(viewModel.getNewProviders(it))
+                viewModel.getNewProviders(it)
+//                onOptionsSearched(viewModel.getNewProviders(it))
             },
             leadingIcon = {
                 Icon(
@@ -54,7 +55,7 @@ fun SingleChoiceProvider(
                 .fillMaxWidth(),
 
         )
-        searchedOptions?.forEach { text ->
+        options?.forEach { text ->
             val onClickHandle = {
                 onOptionSelected(text)
 //                val index = options!!.indexOf(text)

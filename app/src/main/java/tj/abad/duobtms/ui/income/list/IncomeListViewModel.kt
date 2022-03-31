@@ -1,25 +1,29 @@
 package tj.abad.duobtms.ui.income.list
 
 import android.view.KeyCharacterMap
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.asLiveData
+import androidx.lifecycle.*
 import com.android.decode.BarcodeManager
 import com.android.decode.ReadListener
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import tj.abad.duobtms.data.local.store.DataStoreManager
+import tj.abad.duobtms.data.local.store.DataStoreManager.Companion.IS_LOADING
 import tj.abad.duobtms.data.remote.model.Cargo
 import tj.abad.duobtms.data.remote.model.CargoDimensionsModel
 import tj.abad.duobtms.data.remote.model.IncomeCargo
 import tj.abad.duobtms.data.repository.IncomeRepository
+import java.math.BigDecimal
 import javax.inject.Inject
 
 @HiltViewModel
 class IncomeListViewModel @Inject constructor(
     private val incomeRepository: IncomeRepository,
-    dataStoreManager: DataStoreManager
+    val dataStoreManager: DataStoreManager
 ) : ViewModel() {
+
     private var barcodeManager: BarcodeManager? = null
     var warehouseId: LiveData<Long> = dataStoreManager.warehouseId.asLiveData()
     private val _incomeCargoListCount = MutableLiveData(0)
@@ -34,11 +38,13 @@ class IncomeListViewModel @Inject constructor(
     val incomeCargoListVolume: LiveData<Double>
         get() = _incomeCargoListVolume
 
+    val icByBarcode = MutableLiveData<IncomeCargo>()
+
     init {
         if (KeyCharacterMap.deviceHasKey(BarcodeManager.KEYCODE_BARCODE)) {
             barcodeManager = BarcodeManager()
         }
-        getAllIncomeCargos()
+//        getAllIncomeCargos()
     }
 
     fun addScanListener(listener: ReadListener) {
@@ -53,18 +59,21 @@ class IncomeListViewModel @Inject constructor(
         }
     }
 
-    fun getAllIncomeCargos() {
-        val list = incomeRepository.getAllIncomeCargo()
-        var weight = 0.0
-        var volume = 0.0
-        list.forEach { c ->
-            weight += c.totalWeight
-            volume += c.totalVolume
+    fun getAllIncomeCargos() =
+        viewModelScope.launch {
+            dataStoreManager.storeValue(IS_LOADING, true)
+            val list = incomeRepository.getAllIncomeCargo()
+            var weight = 0.0
+            var volume = 0.0
+            list.forEach { c ->
+                weight += c.totalWeight
+                volume += c.totalVolume
+            }
+            _incomeCargoListCount.postValue(list.size)
+            _incomeCargoListWeight.postValue(weight.toBigDecimal().setScale(2, BigDecimal.ROUND_HALF_EVEN).toDouble())
+            _incomeCargoListVolume.postValue(volume.toBigDecimal().setScale(3, BigDecimal.ROUND_HALF_EVEN).toDouble())
+            dataStoreManager.storeValue(IS_LOADING, false)
         }
-        _incomeCargoListCount.postValue(list.size)
-        _incomeCargoListWeight.postValue(weight)
-        _incomeCargoListVolume.postValue(volume)
-    }
 
     fun getIncomeCargoByBarcode(barcode: String): IncomeCargo? {
         return incomeRepository.getCargoInformationByBarcode(barcode)
