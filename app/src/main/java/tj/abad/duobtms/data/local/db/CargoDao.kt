@@ -13,7 +13,7 @@ interface CargoDao {
     fun getAll(): Flow<List<CargoEntity>>
 
     @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} c WHERE c.id = :id AND c.deleted = 0")
-    fun getCargo(id: String): CargoEntity
+    suspend fun getCargo(id: String): CargoEntity
 
     @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} c WHERE c.barcode=:barcode AND c.deleted = 0 ORDER BY c.incomeCargoId DESC")
     suspend fun getCargoByBarcode(barcode: String): CargoEntity?

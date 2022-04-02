@@ -5,6 +5,7 @@ import androidx.lifecycle.*
 import com.android.decode.BarcodeManager
 import com.android.decode.ReadListener
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.reactivex.internal.operators.single.SingleDoOnSuccess
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -83,16 +84,16 @@ class IncomeListViewModel @Inject constructor(
         return incomeRepository.getCargoByBarcode(barcode)
     }
 
-    fun returnCargo(cargo: Cargo) = viewModelScope.launch {
-        incomeRepository.returnCargo(cargo)
+    fun returnCargo(cargo: Cargo, onSuccess: () -> Unit) = viewModelScope.launch {
+        incomeRepository.returnCargo(cargo, onSuccess)
     }
 
     fun editCargo(barcode: String, cargoDimensionsModel: CargoDimensionsModel) {
         incomeRepository.editCargo(barcode, cargoDimensionsModel)
     }
 
-    fun deleteCargo(cargo: Cargo) {
-        incomeRepository.deleteCargo(cargo = cargo)
+    fun deleteCargo(cargo: Cargo, onSuccess: () -> Unit) {
+        incomeRepository.deleteCargo(cargo = cargo, onSuccess)
     }
 
 }

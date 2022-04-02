@@ -202,20 +202,20 @@ fun CargoPage(
                         openDialog = openReturnDialog,
                         returnConfirmed = returnConfirmed
                     ) {
-                        onBackPressed()
+//                        onBackPressed()
                     }
 
                     CargoDeleteDialog(
                         openDialog = openDeleteDialog,
                         deleteConfirmed = deleteConfirmed
                     ) {
-                        onBackPressed()
+//                        onBackPressed()
                     }
                     if (returnConfirmed.value && cargo.value != null) {
-                        listViewModel.returnCargo(cargo = cargo.value!!)
+                        listViewModel.returnCargo(cargo = cargo.value!!, onBackPressed)
                     }
                     if (deleteConfirmed.value && cargo.value != null) {
-                        listViewModel.deleteCargo(cargo = cargo.value!!)
+                        listViewModel.deleteCargo(cargo = cargo.value!!, onBackPressed)
                     }
                     LazyColumn(modifier = Modifier.fillMaxSize()) {
 

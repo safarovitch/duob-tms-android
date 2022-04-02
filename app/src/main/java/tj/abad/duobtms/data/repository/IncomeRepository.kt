@@ -95,7 +95,7 @@ open class IncomeRepository(
         }
     }
 
-    suspend fun returnCargo(cargo: Cargo) {
+    suspend fun returnCargo(cargo: Cargo, onSuccess: () -> Unit) {
         val list = db.incomeCargoWithCargosDao().getCargoEntitiesByIncomeId(cargo.incomeCargoId)
         list.forEach { cargoEntity ->
             cargoEntity.status = CargoStatus.RETURNED
@@ -111,7 +111,7 @@ open class IncomeRepository(
                 .setConstraints(constraint).setInputData(cargoBarcodeData).build()
             WorkManager.getInstance(context).enqueue(workRequest)
         }
-
+        onSuccess()
     }
 
     fun editCargo(barcode: String, cargoDimensionsModel: CargoDimensionsModel) {
@@ -154,7 +154,7 @@ open class IncomeRepository(
         }
     }
 
-    fun deleteCargo(cargo: Cargo) {
+    fun deleteCargo(cargo: Cargo, onSuccess: () -> Unit) {
         runBlocking(Dispatchers.IO) {
             val updatedBy = dataStoreManager.userName.first()
             val incomeCargo =
@@ -187,6 +187,7 @@ open class IncomeRepository(
             val cargoWorkRequest = OneTimeWorkRequestBuilder<SyncCargoWorker>()
                 .setConstraints(constraint).setInputData(cargoBarcodeData).build()
             WorkManager.getInstance(context).enqueue(cargoWorkRequest)
+            onSuccess()
         }
     }
 

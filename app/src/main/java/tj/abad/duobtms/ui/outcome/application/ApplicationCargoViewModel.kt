@@ -96,9 +96,10 @@ class ApplicationCargoViewModel @Inject constructor(
         applicationId: String,
         cargoIds: List<String>,
         amount: Double,
-        numberVehicle: String
+        numberVehicle: String,
+        onSuccess: () -> Unit
     ) = viewModelScope.launch{
-        applicationRepository.sendDraftApplication(applicationId, cargoIds, amount, numberVehicle)
+        applicationRepository.sendDraftApplication(applicationId, cargoIds, amount, numberVehicle, onSuccess)
     }
 
     fun changeDraftApplication(

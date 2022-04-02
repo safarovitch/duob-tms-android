@@ -178,21 +178,21 @@ open class ApplicationRepository(
         amount: Double,
         numberVehicle: String?
     ) {
-            val application = db.applicationDao().getById(applicationId)
-            application.amount = amount
-            application.numberVehicle = numberVehicle
-            db.applicationDao().insert(listOf(application))
-            val applicationCargos = db.cargoDao().getAllCargosByApplicationId(applicationId)
-            val deleted = applicationCargos.filter { !cargoIds.contains(it.id) }
-            deleted.forEach {
-                it.applicationId = null
-            }
-            db.incomeCargoWithCargosDao().insertAllCargos(deleted)
-            cargoIds.forEach {
-                val cargo = db.cargoDao().getCargo(it)
-                cargo.applicationId = applicationId
-                db.cargoDao().insert(cargo)
-            }
+        val application = db.applicationDao().getById(applicationId)
+        application.amount = amount
+        application.numberVehicle = numberVehicle
+        db.applicationDao().insert(listOf(application))
+        val applicationCargos = db.cargoDao().getAllCargosByApplicationId(applicationId)
+        val deleted = applicationCargos.filter { !cargoIds.contains(it.id) }
+        deleted.forEach {
+            it.applicationId = null
+        }
+        db.incomeCargoWithCargosDao().insertAllCargos(deleted)
+        cargoIds.forEach {
+            val cargo = db.cargoDao().getCargo(it)
+            cargo.applicationId = applicationId
+            db.cargoDao().insert(cargo)
+        }
     }
 
     fun syncApplication(applicationId: String?, isUpdating: Boolean) {
@@ -252,37 +252,39 @@ open class ApplicationRepository(
         applicationId: String,
         cargoIds: List<String>,
         amount: Double,
-        numberVehicle: String
+        numberVehicle: String,
+        onSuccess: () -> Unit
     ) {
-            val application = db.applicationDao().getById(applicationId)
-            application.status = CargoStatus.WAITING
-            application.amount = amount
-            application.numberVehicle = numberVehicle
-            db.applicationDao().insert(listOf(application))
-            val constraint = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
-                .setRequiresBatteryNotLow(true).build()
-            val applicationData =
-                workDataOf("APPLICATION_ID" to applicationId, "IS_UPDATING" to false)
-            val workRequest = OneTimeWorkRequestBuilder<ApplicationSyncToServerWorker>()
-                .setConstraints(constraint).setInputData(applicationData).build()
-            val cargoWorkRequestList = mutableListOf<OneTimeWorkRequest>()
-            val applicationCargos = db.cargoDao().getAllCargosByApplicationId(applicationId)
-            val deleted = applicationCargos.filter { !cargoIds.contains(it.id) }
-            deleted.forEach {
-                it.applicationId = null
-            }
-            db.incomeCargoWithCargosDao().insertAllCargos(deleted)
-            cargoIds.forEach {
-                val cargo = db.cargoDao().getCargo(it)
-                cargo.applicationId
-                db.cargoDao().insert(cargo)
-                val cargoBarcodeData = workDataOf("CARGO_BARCODE" to cargo.barcode)
-                val cargoWorkRequest = OneTimeWorkRequestBuilder<SyncCargoWorker>()
-                    .setConstraints(constraint).setInputData(cargoBarcodeData).build()
-                cargoWorkRequestList.add(cargoWorkRequest)
-            }
-            WorkManager.getInstance(context).beginWith(workRequest).then(cargoWorkRequestList)
-                .enqueue()
+        val application = db.applicationDao().getById(applicationId)
+        application.status = CargoStatus.WAITING
+        application.amount = amount
+        application.numberVehicle = numberVehicle
+        db.applicationDao().insert(listOf(application))
+        val constraint = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
+            .setRequiresBatteryNotLow(true).build()
+        val applicationData =
+            workDataOf("APPLICATION_ID" to applicationId, "IS_UPDATING" to false)
+        val workRequest = OneTimeWorkRequestBuilder<ApplicationSyncToServerWorker>()
+            .setConstraints(constraint).setInputData(applicationData).build()
+        val cargoWorkRequestList = mutableListOf<OneTimeWorkRequest>()
+        val applicationCargos = db.cargoDao().getAllCargosByApplicationId(applicationId)
+        val deleted = applicationCargos.filter { !cargoIds.contains(it.id) }
+        deleted.forEach {
+            it.applicationId = null
+        }
+        db.incomeCargoWithCargosDao().insertAllCargos(deleted)
+        cargoIds.forEach {
+            val cargo = db.cargoDao().getCargo(it)
+            cargo.applicationId
+            db.cargoDao().insert(cargo)
+            val cargoBarcodeData = workDataOf("CARGO_BARCODE" to cargo.barcode)
+            val cargoWorkRequest = OneTimeWorkRequestBuilder<SyncCargoWorker>()
+                .setConstraints(constraint).setInputData(cargoBarcodeData).build()
+            cargoWorkRequestList.add(cargoWorkRequest)
+        }
+        WorkManager.getInstance(context).beginWith(workRequest).then(cargoWorkRequestList)
+            .enqueue()
+        onSuccess()
     }
 
 }

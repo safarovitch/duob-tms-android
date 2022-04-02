@@ -250,7 +250,7 @@ fun ApplicationCargosPage(
                                     CargoStatus.ISSUED -> Text(text = "Грузы выданы!")
                                     CargoStatus.WAITING -> Text(text = "В ожидании оплаты!")
                                     CargoStatus.DRAFT -> {
-                                        Button(
+                                        OutlinedButton(
                                             onClick = {
                                                 applicationCargoViewModel.changeDraftApplication(
                                                     application.id,
@@ -273,9 +273,9 @@ fun ApplicationCargosPage(
                                                     applicationCargoViewModel.sendDraftApplication(
                                                         application.id,
                                                         getCargosIds(applicationCargos),
-                                                        sum, truckNumber.value!!
+                                                        sum, truckNumber.value!!,
+                                                        onBackPressed
                                                     )
-                                                    onBackPressed()
                                                 } else {
                                                     Toast.makeText(
                                                         context,
