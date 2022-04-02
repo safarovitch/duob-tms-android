@@ -68,15 +68,4 @@ open class BaseViewModel @Inject constructor(
             .then(roadRequest)
             .enqueue()
     }
-
-    fun setupDeleteArchivedRows(cnt: Context) = viewModelScope.launch {
-        val constraints =
-            Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
-        val deleteArchivedDataRequest =
-            PeriodicWorkRequestBuilder<DeleteArchivedDataWorker>(
-                7,
-                TimeUnit.DAYS
-            ).setConstraints(constraints).build()
-        WorkManager.getInstance(cnt).enqueue(deleteArchivedDataRequest)
-    }
 }

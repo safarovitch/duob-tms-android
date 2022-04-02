@@ -56,11 +56,4 @@ object RepositoryModule {
         dsm: DataStoreManager,
         @ApplicationContext cnt: Context
     ): ApplicationRepository = ApplicationRepository(api, db, dsm, cnt)
-
-    @Provides
-    @Singleton
-    fun provideArchiveRepository(
-        db: AppDatabase,
-        dsm: DataStoreManager,
-    ): ArchiveRepository = ArchiveRepository(db, dsm)
 }

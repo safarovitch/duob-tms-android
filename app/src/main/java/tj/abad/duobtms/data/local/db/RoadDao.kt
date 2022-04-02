@@ -18,7 +18,4 @@ interface RoadDao {
     @Query("SELECT * FROM ${RoadEntity.TABLE_NAME} r WHERE r.id = :roadId")
     suspend fun getById(roadId: Long): RoadEntity
 
-    @Query("DELETE FROM ${RoadEntity.TABLE_NAME} WHERE archived = 1")
-    suspend fun deleteArchived()
-
 }

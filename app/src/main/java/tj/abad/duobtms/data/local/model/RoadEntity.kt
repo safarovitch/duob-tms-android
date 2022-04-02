@@ -19,8 +19,7 @@ data class RoadEntity(
     val arrivalDate: String,
     val departureDate: String,
     val road: String,
-    var status: RoadStatus,
-    var archived: Boolean? = false
+    var status: RoadStatus
 ) {
     companion object {
         const val TABLE_NAME = "roads"

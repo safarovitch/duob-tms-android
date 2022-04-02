@@ -10,8 +10,6 @@ interface IncomeCargoWithCargosDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insert(entity: IncomeCargoEntity): Long
 
-    @Query("DELETE FROM ${IncomeCargoEntity.TABLE_NAME} WHERE archived = 1")
-    suspend fun deleteArchived()
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAllIncomeCargos(entities: List<IncomeCargoEntity>): Void

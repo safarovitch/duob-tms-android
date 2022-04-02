@@ -40,8 +40,7 @@ data class IncomeCargoEntity (
     val tariffId: Long,
     val createdDate: LocalDateTime,
     var updatedDate: LocalDateTime,
-    var updatedBy: String? = null,
-    var archived: Boolean? = false
+    var updatedBy: String? = null
 
 ) {
     companion object {

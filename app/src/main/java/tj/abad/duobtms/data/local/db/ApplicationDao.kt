@@ -20,7 +20,4 @@ interface ApplicationDao {
         clientId: Long,
         cargoStatus: CargoStatus = CargoStatus.DRAFT
     ): ApplicationEntity?
-
-    @Query("DELETE FROM ${ApplicationEntity.TABLE_NAME} WHERE archived = 1")
-    suspend fun deleteArchived()
 }
