@@ -25,6 +25,7 @@ open class ApplicationRepository(
 
     fun getNewApplications() {
         runBlocking(Dispatchers.IO) {
+            dataStoreManager.storeValue(IS_LOADING, true)
             val lastPoint = dataStoreManager.applicationLastPoint.first()
             val applications = api.getApplications(lastPoint, dataStoreManager.warehouseId.first())
             db.applicationDao().insert(applications.map { it.toEntity() })
@@ -32,6 +33,7 @@ open class ApplicationRepository(
                 longPreferencesKey("application_last_point"),
                 if (applications.isNotEmpty()) applications.last().syncDate else lastPoint
             )
+            dataStoreManager.storeValue(IS_LOADING, false)
         }
     }
 

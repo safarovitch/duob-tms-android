@@ -33,5 +33,5 @@ interface IncomeApi {
     ): List<Cargo>
 
     @POST("sync/income-cargos")
-    suspend fun postIncomeCargo(@Body body: List<IncomeCargo>): Any
+    suspend fun postIncomeCargo(@Body body: IncomeCargo): Any
 }

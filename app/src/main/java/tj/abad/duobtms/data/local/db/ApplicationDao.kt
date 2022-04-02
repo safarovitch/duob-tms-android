@@ -1,9 +1,6 @@
 package tj.abad.duobtms.data.local.db
 
-import androidx.room.Dao
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
-import androidx.room.Query
+import androidx.room.*
 import tj.abad.duobtms.data.local.model.ApplicationEntity
 import tj.abad.duobtms.data.remote.model.CargoStatus
 
@@ -23,4 +20,7 @@ interface ApplicationDao {
         clientId: Long,
         cargoStatus: CargoStatus = CargoStatus.DRAFT
     ): ApplicationEntity?
+
+    @Query("DELETE FROM ${ApplicationEntity.TABLE_NAME} WHERE archived = 1")
+    suspend fun deleteArchived()
 }

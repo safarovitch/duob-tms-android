@@ -15,6 +15,7 @@ import tj.abad.duobtms.data.local.store.DataStoreManager.Companion.USER_NAME
 import tj.abad.duobtms.data.local.store.DataStoreManager.Companion.USER_WAREHOUSE_ID
 import tj.abad.duobtms.device.DeviceModel
 import tj.abad.duobtms.work.workers.*
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 @HiltViewModel
@@ -66,5 +67,16 @@ open class BaseViewModel @Inject constructor(
             .then(applicationRequest)
             .then(roadRequest)
             .enqueue()
+    }
+
+    fun setupDeleteArchivedRows(cnt: Context) = viewModelScope.launch {
+        val constraints =
+            Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+        val deleteArchivedDataRequest =
+            PeriodicWorkRequestBuilder<DeleteArchivedDataWorker>(
+                7,
+                TimeUnit.DAYS
+            ).setConstraints(constraints).build()
+        WorkManager.getInstance(cnt).enqueue(deleteArchivedDataRequest)
     }
 }

@@ -92,6 +92,7 @@ open class RoadRepository(
 
     fun getNewRoads() {
         runBlocking(Dispatchers.IO) {
+            dataStoreManager.storeValue(IS_LOADING, true)
             val lastPoint = dataStoreManager.roadLastPoint.first()
             val roads = api.getRoads(lastPoint)
             db.roadDao().insert(roads.map { it.toEntity() })

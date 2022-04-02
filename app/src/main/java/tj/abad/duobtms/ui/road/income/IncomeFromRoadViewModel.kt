@@ -80,8 +80,12 @@ class IncomeFromRoadViewModel @Inject constructor(
         val ic = getIncomeCargoFromRoadByBarcode(list.toList(), barcode)
         if (ic != null) {
             roadRepository.loadCargoIntoRoadOrWarehouse(warehouseId = warehouseId, cargoBarcode = barcode, onError = onError) {
-                val weight = cargoListWeight.value!! - ic.totalWeight
-                val volume = cargoListVolume.value!! - ic.totalVolume
+                var weight = cargoListWeight.value!!
+                var volume = cargoListVolume.value!!
+                if (list.find { v -> v.id == ic.id } == null) {
+                    weight-=ic.totalWeight
+                    volume-=ic.totalVolume
+                }
                 val count = cargoListCount.value!! - 1
                 _cargoListCount.postValue(count)
                 _cargoListWeight.postValue(weight.toBigDecimal().setScale(2, BigDecimal.ROUND_HALF_EVEN).toDouble())

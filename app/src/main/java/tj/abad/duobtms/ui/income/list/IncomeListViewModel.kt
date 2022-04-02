@@ -83,7 +83,7 @@ class IncomeListViewModel @Inject constructor(
         return incomeRepository.getCargoByBarcode(barcode)
     }
 
-    fun returnCargo(cargo: Cargo) {
+    fun returnCargo(cargo: Cargo) = viewModelScope.launch {
         incomeRepository.returnCargo(cargo)
     }
 

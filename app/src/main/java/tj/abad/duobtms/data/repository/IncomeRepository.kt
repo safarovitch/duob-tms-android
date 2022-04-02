@@ -69,7 +69,7 @@ open class IncomeRepository(
             val cargoDtos = income.cargo.map { it.toDto() }
             val incomeDto = income.incomeCargoEntity.toDto()
             incomeDto.cargoDtos = cargoDtos
-            api.postIncomeCargo(listOf(incomeDto))
+            api.postIncomeCargo(incomeDto)
         }
     }
 
@@ -95,12 +95,12 @@ open class IncomeRepository(
         }
     }
 
-    fun returnCargo(cargo: Cargo) {
-        val cargoEntity = cargo.toEntity()
-        cargoEntity.status = CargoStatus.RETURNED
-        cargoEntity.warehouseId = null
-        cargoEntity.dateOfReturn = LocalDateTime.now()
-        return runBlocking(Dispatchers.IO) {
+    suspend fun returnCargo(cargo: Cargo) {
+        val list = db.incomeCargoWithCargosDao().getCargoEntitiesByIncomeId(cargo.incomeCargoId)
+        list.forEach { cargoEntity ->
+            cargoEntity.status = CargoStatus.RETURNED
+            cargoEntity.warehouseId = null
+            cargoEntity.dateOfReturn = LocalDateTime.now()
             db.cargoDao().insert(cargoEntity)
 
             val cargoBarcodeData = workDataOf("CARGO_BARCODE" to cargo.barcode)
@@ -111,6 +111,7 @@ open class IncomeRepository(
                 .setConstraints(constraint).setInputData(cargoBarcodeData).build()
             WorkManager.getInstance(context).enqueue(workRequest)
         }
+
     }
 
     fun editCargo(barcode: String, cargoDimensionsModel: CargoDimensionsModel) {
@@ -206,11 +207,13 @@ open class IncomeRepository(
                     if (incomeEntity.isNotEmpty()) incomeEntity.last().syncDate else incomeCargoLastPoint
                 )
             }
+            dataStoreManager.storeValue(IS_LOADING, false)
         }
     }
 
     fun syncCargoFromServerToLocal() {
         runBlocking(Dispatchers.IO) {
+            dataStoreManager.storeValue(IS_LOADING, true)
             val cargoLastPoint = dataStoreManager.cargoLastPoint.first()
             val pages = api.getIncomesCargosPages(cargoLastPoint)
             var i = 0
@@ -223,6 +226,7 @@ open class IncomeRepository(
                     if (cargos.isNotEmpty()) cargos.last().syncDate else cargoLastPoint
                 )
             }
+            dataStoreManager.storeValue(IS_LOADING, false)
         }
     }
 

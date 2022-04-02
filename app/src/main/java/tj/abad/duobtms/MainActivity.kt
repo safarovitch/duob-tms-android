@@ -57,6 +57,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             MainContainer(viewModel = hiltViewModel(), setBluetooth = { setBluetooth() })
             baseViewModel.syncApp(this)
+            baseViewModel.setupDeleteArchivedRows(this)
         }
     }
 

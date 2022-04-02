@@ -10,8 +10,11 @@ interface IncomeCargoWithCargosDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insert(entity: IncomeCargoEntity): Long
 
+    @Query("DELETE FROM ${IncomeCargoEntity.TABLE_NAME} WHERE archived = 1")
+    suspend fun deleteArchived()
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insertAllIncomeCargos(entities: List<IncomeCargoEntity>): Void
+    suspend fun insertAllIncomeCargos(entities: List<IncomeCargoEntity>): Void
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertAllCargos(entities: List<CargoEntity>): Void
@@ -44,7 +47,7 @@ interface IncomeCargoWithCargosDao {
     fun getCargoEntityByBarcodeForSync(barcode: String): CargoEntity?
 
     @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} WHERE incomeCargoId = :incomeId AND deleted = 0")
-    fun getCargoEntitiesByIncomeId(incomeId: String): List<CargoEntity>
+    suspend fun getCargoEntitiesByIncomeId(incomeId: String): List<CargoEntity>
 
     @Transaction
     suspend fun getIncomeCargoById(incomeId: String): IncomeCargoWithCargos {

@@ -19,6 +19,7 @@ open class ConstantRepository(
 
     fun syncConstants() {
         runBlocking(Dispatchers.IO) {
+            dataStoreManager.storeValue(DataStoreManager.IS_LOADING, true)
             val lastPoint = dataStoreManager.constantsLastPoint.first()
             var newLastPoint = 0L
 
@@ -53,6 +54,7 @@ open class ConstantRepository(
                 longPreferencesKey("constants_last_point"),
                 newLastPoint
             )
+            dataStoreManager.storeValue(DataStoreManager.IS_LOADING, false)
         }
     }
 
