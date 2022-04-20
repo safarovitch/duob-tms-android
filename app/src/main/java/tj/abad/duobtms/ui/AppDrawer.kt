@@ -118,23 +118,24 @@ private fun UserAvatar(name: String, url: String) {
                 shape = CircleShape,
                 elevation = 2.dp
             ) {
+                R.drawable.person_filled
 
-                GlideImage(imageModel = BASE_URL + "employees/image/" + url,
-                    success = {
-                        Image(
-                            bitmap = it.drawable!!.toBitmap().asImageBitmap(),
-                            contentDescription = "",
-                        )
-                    },
-                    failure = {
+//                GlideImage(imageModel = BASE_URL + "employees/image/" + url,
+//                    success = {
 //                        Image(
-//                            painter = painterResource(R.drawable.person_filled),
+//                            bitmap = it.drawable!!.toBitmap().asImageBitmap(),
 //                            contentDescription = "",
-//                            colorFilter = ColorFilter.tint(color = MaterialTheme.colors.primary.copy(alpha = 0.2f))
 //                        )
-                        R.drawable.person_filled
-                    }
-                )
+//                    },
+//                    failure = {
+////                        Image(
+////                            painter = painterResource(R.drawable.person_filled),
+////                            contentDescription = "",
+////                            colorFilter = ColorFilter.tint(color = MaterialTheme.colors.primary.copy(alpha = 0.2f))
+////                        )
+//                        R.drawable.person_filled
+//                    }
+//                )
 
             }
 

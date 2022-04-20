@@ -62,7 +62,7 @@ fun CargoDeleteDialog(
                         openDialog.value = false
                     },
                     title = {
-                        Text(text = "Вы уверены что хотите удалить товар ?")
+                        Text(text = "Вы уверены что хотите удалить груз?")
                     },
                     confirmButton = {
                         Button(

@@ -57,7 +57,7 @@ class IncomeFromRoadViewModel @Inject constructor(
     }
 
     fun getAllRoadCargos(roadId: Long) = viewModelScope.launch{
-        val a = roadRepository.getAllCargosByRoadId(roadId)
+        val a = if (roadCargos.value!!.isEmpty()) roadRepository.getAllCargosByRoadId(roadId) else roadCargos.value!!
         roadCargos.postValue(a)
         var weight = 0.0
         var volume = 0.0

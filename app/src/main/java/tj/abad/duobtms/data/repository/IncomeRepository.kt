@@ -210,6 +210,10 @@ open class IncomeRepository(
             }
             dataStoreManager.storeValue(IS_LOADING, false)
         }
+        runBlocking(Dispatchers.IO) {
+            db.cargoDao().deleteArchived()
+            db.incomeCargoWithCargosDao().deleteArchived()
+        }
     }
 
     fun syncCargoFromServerToLocal() {

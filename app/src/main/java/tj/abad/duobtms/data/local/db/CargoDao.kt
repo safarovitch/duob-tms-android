@@ -24,6 +24,8 @@ interface CargoDao {
     @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} c WHERE c.applicationId = :applicationId AND c.deleted = 0 ORDER BY c.id DESC")
     suspend fun getAllCargosByApplicationId(applicationId: String): List<CargoEntity>
 
+    @Query("DELETE FROM ${CargoEntity.TABLE_NAME} WHERE archived = 1")
+    suspend fun deleteArchived()
 
     @Delete
     suspend fun delete(entity: CargoEntity): Int

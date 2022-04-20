@@ -5,8 +5,6 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import tj.abad.duobtms.data.local.model.CargoStorageEntity
-import tj.abad.duobtms.data.local.model.ClientEntity
-
 
 @Dao
 interface CargoStorageDao {
@@ -21,4 +19,7 @@ interface CargoStorageDao {
 
     @Query("SELECT * FROM ${CargoStorageEntity.TABLE_NAME} ORDER BY id DESC LIMIT 1")
     suspend fun getLast(): CargoStorageEntity?
+
+    @Query("DELETE FROM ${CargoStorageEntity.TABLE_NAME} WHERE archived = 1")
+    suspend fun deleteArchived()
 }

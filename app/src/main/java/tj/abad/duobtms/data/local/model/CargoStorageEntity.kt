@@ -13,7 +13,8 @@ class CargoStorageEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Long,
     val freeTime: Int,
-    val price: Double
+    val price: Double,
+    var archived: Boolean? = false
 ) {
     companion object {
         const val TABLE_NAME = "cargo_storages"

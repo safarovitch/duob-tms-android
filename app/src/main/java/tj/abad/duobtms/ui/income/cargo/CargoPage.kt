@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.android.decode.ReadListener
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.MultiFormatWriter
+import kotlinx.coroutines.launch
 import tj.abad.duobtms.R
 import tj.abad.duobtms.data.remote.model.CargoStatus
 import tj.abad.duobtms.ui.InsetAwareTopAppBar
@@ -54,6 +55,9 @@ fun CargoPage(
     val cargo = remember {
         mutableStateOf(listViewModel.getCargoByBarcode(barcode))
     }
+    val isSuccess = remember { mutableStateOf(true) }
+    val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
     val warehouseId by listViewModel.warehouseId.observeAsState()
     val printCount = remember { mutableStateOf(TextFieldValue()) }
     val printConfirmed = remember { mutableStateOf(false) }
@@ -66,8 +70,16 @@ fun CargoPage(
     val openDeleteDialog = remember { mutableStateOf(false) }
 
     val readListener = ReadListener { DecodeResult ->
-        incomeCargo.value = listViewModel.getIncomeCargoByBarcode(DecodeResult.text.dropLast(1))
-        cargo.value = listViewModel.getCargoByBarcode(DecodeResult.text.dropLast(1))
+        val ic = listViewModel.getIncomeCargoByBarcode(DecodeResult.text.dropLast(1))
+        if (ic != null) {
+            incomeCargo.value = ic
+            cargo.value = listViewModel.getCargoByBarcode(DecodeResult.text.dropLast(1))
+        } else {
+            scope.launch {
+                isSuccess.value = false
+                snackbarHostState.showSnackbar("Данного груза нет в базе, возможно удален или возвращен!")
+            }
+        }
     }
     DisposableEffect(Unit) {
         onDispose {
@@ -126,7 +138,8 @@ fun CargoPage(
                             if (cargo.value != null && incomeCargo.value != null &&
                                 cargo.value?.warehouseId == warehouseId &&
                                 incomeCargo.value?.warehouseId == warehouseId &&
-                                (cargo.value?.status == CargoStatus.FORMALIZED || cargo.value?.status == CargoStatus.ARRIVED)) {
+                                (cargo.value?.status == CargoStatus.FORMALIZED || cargo.value?.status == CargoStatus.ARRIVED)
+                            ) {
                                 Box(
                                     modifier = Modifier
                                         .wrapContentSize(Alignment.TopStart)
@@ -212,10 +225,14 @@ fun CargoPage(
 //                        onBackPressed()
                     }
                     if (returnConfirmed.value && cargo.value != null) {
-                        listViewModel.returnCargo(cargo = cargo.value!!, onBackPressed)
+                        listViewModel.returnCargo(cargo = cargo.value!!) {
+                            onBackPressed()
+                        }
                     }
                     if (deleteConfirmed.value && cargo.value != null) {
-                        listViewModel.deleteCargo(cargo = cargo.value!!, onBackPressed)
+                        listViewModel.deleteCargo(cargo = cargo.value!!) {
+                            onBackPressed()
+                        }
                     }
                     LazyColumn(modifier = Modifier.fillMaxSize()) {
 
@@ -277,6 +294,22 @@ fun CargoPage(
                                                     .padding(vertical = 4.dp, horizontal = 8.dp)
                                             )
                                         }
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .background(
+                                                    color = backgroundColor,
+                                                    shape = MaterialTheme.shapes.small
+                                                ),
+                                            horizontalArrangement = Arrangement.Center
+                                        ) {
+                                            Text(
+                                                text = "История: ${cargo.value!!.description}",
+                                                style = MaterialTheme.typography.subtitle2,
+                                                modifier = Modifier
+                                                    .padding(vertical = 4.dp, horizontal = 8.dp)
+                                            )
+                                        }
                                     }
                                     Spacer(modifier = Modifier.height(16.dp))
                                     Row(
@@ -287,7 +320,9 @@ fun CargoPage(
                                         Text(
                                             buildAnnotatedString {
                                                 withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
-                                                    append(incomeCargo.value?.clientDto?.code ?: "code")
+                                                    append(
+                                                        incomeCargo.value?.clientDto?.code ?: "code"
+                                                    )
                                                 }
                                             }
                                         )
@@ -301,7 +336,9 @@ fun CargoPage(
                                         Text(
                                             buildAnnotatedString {
                                                 withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
-                                                    append(incomeCargo.value?.tariffDto?.name ?: "name")
+                                                    append(
+                                                        incomeCargo.value?.tariffDto?.name ?: "name"
+                                                    )
                                                 }
                                             }
                                         )
@@ -316,7 +353,8 @@ fun CargoPage(
                                             buildAnnotatedString {
                                                 withStyle(style = SpanStyle(fontWeight = FontWeight.W900)) {
                                                     append(
-                                                        incomeCargo.value?.cargoTypeDto?.name ?: "name"
+                                                        incomeCargo.value?.cargoTypeDto?.name
+                                                            ?: "name"
                                                     )
                                                 }
                                             }
@@ -437,6 +475,13 @@ fun CargoPage(
                             }
                         }
                     }
+                    SnackbarHost(hostState = snackbarHostState, snackbar = {
+                        Snackbar(
+                            it,
+                            shape = MaterialTheme.shapes.large,
+                            backgroundColor = if (isSuccess.value) androidx.compose.ui.graphics.Color.Gray else androidx.compose.ui.graphics.Color.Red
+                        )
+                    })
                 }
             )
         }

@@ -56,6 +56,9 @@ open class ConstantRepository(
             )
             dataStoreManager.storeValue(DataStoreManager.IS_LOADING, false)
         }
+        runBlocking(Dispatchers.IO) {
+            db.cargoStorageDao().deleteArchived()
+        }
     }
 
     private fun getNewClients(lastPoint: Long): List<Client> {

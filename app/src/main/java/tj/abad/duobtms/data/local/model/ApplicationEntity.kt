@@ -18,7 +18,8 @@ data class ApplicationEntity(
     var amount: Double,
     var numberVehicle: String?,
     var status: CargoStatus,
-    val createdById: Long
+    val createdById: Long,
+    var archived: Boolean? = false
 ) {
     companion object {
         const val TABLE_NAME = "applications"

@@ -35,6 +35,9 @@ open class ApplicationRepository(
             )
             dataStoreManager.storeValue(IS_LOADING, false)
         }
+        runBlocking(Dispatchers.IO) {
+            db.applicationDao().deleteArchived()
+        }
     }
 
     suspend fun getApplications(): List<Application> {

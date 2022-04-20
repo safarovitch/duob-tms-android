@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.lifecycle.*
 import androidx.work.*
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.launch
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.local.store.DataStoreManager.Companion.IS_LOADING
@@ -15,7 +14,6 @@ import tj.abad.duobtms.data.local.store.DataStoreManager.Companion.USER_NAME
 import tj.abad.duobtms.data.local.store.DataStoreManager.Companion.USER_WAREHOUSE_ID
 import tj.abad.duobtms.device.DeviceModel
 import tj.abad.duobtms.work.workers.*
-import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 @HiltViewModel

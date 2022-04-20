@@ -102,6 +102,9 @@ open class RoadRepository(
             )
             dataStoreManager.storeValue(IS_LOADING, false)
         }
+        runBlocking(Dispatchers.IO) {
+            db.roadDao().deleteArchived()
+        }
     }
 
     suspend fun getRoads(isIncomeProcess: Boolean): List<Road> {
