@@ -53,7 +53,8 @@ data class CargoEntity(
             arrivalDate = arrivalDate?.format(dateFormatter),
             dateOfIssue = dateOfIssue?.format(dateFormatter),
             dateOfReturn = dateOfReturn?.format(dateFormatter),
-            cargoStorageId = cargoStorageId
+            cargoStorageId = cargoStorageId,
+            archived = archived
         )
     }
 }

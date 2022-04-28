@@ -20,6 +20,6 @@ class CargoStorageEntity(
         const val TABLE_NAME = "cargo_storages"
     }
     fun toDto(): CargoStorage {
-        return CargoStorage(id, freeTime, price)
+        return CargoStorage(id, freeTime, price, archived = archived)
     }
 }

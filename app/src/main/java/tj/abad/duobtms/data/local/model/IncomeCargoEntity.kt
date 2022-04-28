@@ -76,7 +76,8 @@ data class IncomeCargoEntity (
             priceOneVolume = priceOneVolume,
             createdDate = createdDate.format(dateFormatter),
             updatedDate = updatedDate.format(dateFormatter),
-            updatedBy = updatedBy
+            updatedBy = updatedBy,
+            archived = archived
         )
     }
 }

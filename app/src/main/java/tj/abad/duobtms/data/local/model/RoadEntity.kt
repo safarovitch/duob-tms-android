@@ -35,7 +35,8 @@ data class RoadEntity(
             arrivalDate = arrivalDate,
             departureDate = departureDate,
             road = road,
-            status = status
+            status = status,
+            archived = archived
         )
     }
 }

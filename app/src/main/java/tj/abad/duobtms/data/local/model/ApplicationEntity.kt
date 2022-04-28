@@ -33,7 +33,8 @@ data class ApplicationEntity(
             amount = amount,
             numberVehicle = numberVehicle,
             status = status,
-            createdById = createdById
+            createdById = createdById,
+            archived = archived
         )
     }
 }

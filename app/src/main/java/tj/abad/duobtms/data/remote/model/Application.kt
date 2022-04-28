@@ -11,7 +11,8 @@ data class Application(
     var numberVehicle: String?,
     val createdById: Long,
     var clientDto: Client? = null,
-    val syncDate: Long = 0L
+    val syncDate: Long = 0L,
+    val archived: Boolean? = false
 ) {
     fun toEntity(): ApplicationEntity {
         return ApplicationEntity(
@@ -21,7 +22,8 @@ data class Application(
             amount = amount,
             numberVehicle = numberVehicle,
             status = status,
-            createdById = createdById
+            createdById = createdById,
+            archived = archived
         )
     }
 }

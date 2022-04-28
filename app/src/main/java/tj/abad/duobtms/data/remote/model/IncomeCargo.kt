@@ -37,7 +37,8 @@ data class IncomeCargo(
     var createdDate: String? = null,
     var updatedDate: String? = null,
     var updatedBy: String? = null,
-    val syncDate: Long = 0L
+    val syncDate: Long = 0L,
+    val archived: Boolean? = false
 ) {
     fun toEntity(): IncomeCargoEntity {
         return IncomeCargoEntity(
@@ -70,7 +71,8 @@ data class IncomeCargo(
             updatedDate = if (updatedDate == null) LocalDateTime.now() else LocalDateTime.parse(
                 updatedDate
             ),
-            updatedBy = updatedBy
+            updatedBy = updatedBy,
+            archived = archived
         )
     }
 }
@@ -90,7 +92,8 @@ data class Cargo(
     val arrivalDate: String? = null,
     val dateOfIssue: String? = null,
     val dateOfReturn: String? = null,
-    var cargoStorageId: Long? = null
+    var cargoStorageId: Long? = null,
+    val archived: Boolean? = false
 ) {
     fun toEntity(): CargoEntity {
 
@@ -109,7 +112,8 @@ data class Cargo(
             arrivalDate = if(arrivalDate != null) LocalDateTime.parse(arrivalDate, DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")) else null,
             dateOfIssue = if(dateOfIssue != null) LocalDateTime.parse(dateOfIssue, DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")) else null,
             dateOfReturn = if(dateOfReturn != null) LocalDateTime.parse(dateOfReturn, DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")) else null,
-            cargoStorageId = cargoStorageId
+            cargoStorageId = cargoStorageId,
+            archived = archived
         )
     }
 }

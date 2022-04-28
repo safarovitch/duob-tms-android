@@ -6,9 +6,10 @@ class CargoStorage(
     val id: Long,
     val freeTime: Int,
     val price: Double,
-    val syncDate: Long = 0L
+    val syncDate: Long = 0L,
+    val archived: Boolean? = false
 ) {
     fun toEntity(): CargoStorageEntity {
-        return CargoStorageEntity(id,freeTime,price)
+        return CargoStorageEntity(id,freeTime,price, archived)
     }
 }
