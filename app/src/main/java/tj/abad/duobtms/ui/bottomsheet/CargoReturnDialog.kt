@@ -8,8 +8,7 @@ import androidx.compose.runtime.MutableState
 @Composable
 fun CargoReturnDialog(
     openDialog: MutableState<Boolean>,
-    returnConfirmed: MutableState<Boolean>,
-    onClick: () -> Unit
+    returnConfirmed: MutableState<Boolean>
 ) {
     MaterialTheme {
         Column {
@@ -27,7 +26,6 @@ fun CargoReturnDialog(
                             onClick = {
                                 openDialog.value = false
                                 returnConfirmed.value = true
-                                onClick()
                             }) {
                             Text("Да")
                         }
@@ -50,8 +48,7 @@ fun CargoReturnDialog(
 @Composable
 fun CargoDeleteDialog(
     openDialog: MutableState<Boolean>,
-    deleteConfirmed: MutableState<Boolean>,
-    onClick: () -> Unit
+    deleteConfirmed: MutableState<Boolean>
 ) {
     MaterialTheme {
         Column {
@@ -69,7 +66,46 @@ fun CargoDeleteDialog(
                             onClick = {
                                 openDialog.value = false
                                 deleteConfirmed.value = true
-                                onClick()
+                            }) {
+                            Text("Да")
+                        }
+                    },
+                    dismissButton = {
+                        OutlinedButton(
+                            onClick = {
+                                openDialog.value = false
+                            }) {
+                            Text("Отмена")
+                        }
+                    }
+                )
+            }
+        }
+
+    }
+}
+
+@Composable
+fun CargoMovementDialog(
+    openDialog: MutableState<Boolean>,
+    movementConfirmed: MutableState<Boolean>
+) {
+    MaterialTheme {
+        Column {
+            if (openDialog.value) {
+
+                AlertDialog(
+                    onDismissRequest = {
+                        openDialog.value = false
+                    },
+                    title = {
+                        Text(text = "Вы уверены что хотите переместить груз в ваш Склад?")
+                    },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                openDialog.value = false
+                                movementConfirmed.value = true
                             }) {
                             Text("Да")
                         }

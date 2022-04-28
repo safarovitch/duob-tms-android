@@ -31,10 +31,7 @@ import kotlinx.coroutines.launch
 import tj.abad.duobtms.R
 import tj.abad.duobtms.data.remote.model.CargoStatus
 import tj.abad.duobtms.ui.InsetAwareTopAppBar
-import tj.abad.duobtms.ui.bottomsheet.BarcodePrinterDialog
-import tj.abad.duobtms.ui.bottomsheet.BtPrinterViewModel
-import tj.abad.duobtms.ui.bottomsheet.CargoDeleteDialog
-import tj.abad.duobtms.ui.bottomsheet.CargoReturnDialog
+import tj.abad.duobtms.ui.bottomsheet.*
 import tj.abad.duobtms.ui.income.list.IncomeListViewModel
 import tj.abad.duobtms.utils.supportWideScreen
 
@@ -63,11 +60,13 @@ fun CargoPage(
     val printConfirmed = remember { mutableStateOf(false) }
     val returnConfirmed = remember { mutableStateOf(false) }
     val deleteConfirmed = remember { mutableStateOf(false) }
+    val movementConfirmed = remember { mutableStateOf(false) }
     val writer = MultiFormatWriter()
     val expandDropDown = remember { mutableStateOf(false) }
     val openPrinterDialog = remember { mutableStateOf(false) }
     val openReturnDialog = remember { mutableStateOf(false) }
     val openDeleteDialog = remember { mutableStateOf(false) }
+    val openMovementDialog = remember { mutableStateOf(false) }
 
     val readListener = ReadListener { DecodeResult ->
         val ic = listViewModel.getIncomeCargoByBarcode(DecodeResult.text.dropLast(1))
@@ -138,7 +137,7 @@ fun CargoPage(
                             if (cargo.value != null && incomeCargo.value != null &&
                                 cargo.value?.warehouseId == warehouseId &&
                                 incomeCargo.value?.warehouseId == warehouseId &&
-                                (cargo.value?.status == CargoStatus.FORMALIZED || cargo.value?.status == CargoStatus.ARRIVED)
+                                (cargo.value?.status == CargoStatus.FORMALIZED)
                             ) {
                                 Box(
                                     modifier = Modifier
@@ -190,6 +189,37 @@ fun CargoPage(
                                 }
                             }
 
+                            if (cargo.value != null && incomeCargo.value != null &&
+                                cargo.value?.warehouseId != warehouseId &&
+                                incomeCargo.value?.warehouseId != warehouseId &&
+                                (cargo.value?.status == CargoStatus.FORMALIZED || cargo.value?.status == CargoStatus.ONROAD)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .wrapContentSize(Alignment.TopStart)
+                                ) {
+                                    IconButton(onClick = { expandDropDown.value = true }) {
+                                        Icon(
+                                            modifier = Modifier,
+                                            imageVector = Icons.Filled.MoreVert,
+                                            contentDescription = "more options button",
+                                            tint = androidx.compose.ui.graphics.Color.White
+                                        )
+                                    }
+                                    DropdownMenu(
+                                        expanded = expandDropDown.value,
+                                        onDismissRequest = { expandDropDown.value = false },
+                                    ) {
+                                        DropdownMenuItem(onClick = {
+                                            openMovementDialog.value = true
+                                            expandDropDown.value = false
+                                        }) {
+                                            Text(text = "Переместить")
+                                        }
+                                    }
+                                }
+                            }
+
                         }
                     )
                 },
@@ -214,16 +244,18 @@ fun CargoPage(
                     CargoReturnDialog(
                         openDialog = openReturnDialog,
                         returnConfirmed = returnConfirmed
-                    ) {
-//                        onBackPressed()
-                    }
+                    )
 
                     CargoDeleteDialog(
                         openDialog = openDeleteDialog,
                         deleteConfirmed = deleteConfirmed
-                    ) {
-//                        onBackPressed()
-                    }
+                    )
+
+                    CargoMovementDialog(
+                        openDialog = openMovementDialog,
+                        movementConfirmed = movementConfirmed
+                    )
+
                     if (returnConfirmed.value && cargo.value != null) {
                         listViewModel.returnCargo(cargo = cargo.value!!) {
                             onBackPressed()
@@ -233,6 +265,20 @@ fun CargoPage(
                         listViewModel.deleteCargo(cargo = cargo.value!!) {
                             onBackPressed()
                         }
+                    }
+
+                    if (movementConfirmed.value && cargo.value != null) {
+                        listViewModel.loadCargoFromOtherWarehouse(
+                            barcode = cargo.value!!.barcode,
+                            warehouseId = warehouseId!!,
+                            onSuccess = {
+                                onBackPressed()
+                                Toast.makeText(context, "Успешно!", Toast.LENGTH_SHORT).show()
+                            },
+                            onError = {
+                                Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+                            }
+                        )
                     }
                     LazyColumn(modifier = Modifier.fillMaxSize()) {
 

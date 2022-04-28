@@ -16,12 +16,14 @@ import tj.abad.duobtms.data.remote.model.Cargo
 import tj.abad.duobtms.data.remote.model.CargoDimensionsModel
 import tj.abad.duobtms.data.remote.model.IncomeCargo
 import tj.abad.duobtms.data.repository.IncomeRepository
+import tj.abad.duobtms.data.repository.RoadRepository
 import java.math.BigDecimal
 import javax.inject.Inject
 
 @HiltViewModel
 class IncomeListViewModel @Inject constructor(
     private val incomeRepository: IncomeRepository,
+    private val roadRepository: RoadRepository,
     val dataStoreManager: DataStoreManager
 ) : ViewModel() {
 
@@ -88,11 +90,15 @@ class IncomeListViewModel @Inject constructor(
         incomeRepository.returnCargo(cargo, onSuccess)
     }
 
+    fun loadCargoFromOtherWarehouse(barcode: String, warehouseId: Long,  onSuccess: () -> Unit, onError: (String) -> Unit) = viewModelScope.launch {
+        roadRepository.loadCargoIntoRoadOrWarehouse(warehouseId = warehouseId, cargoBarcode = barcode, onError = onError, onSuccess = onSuccess)
+    }
+
     fun editCargo(barcode: String, cargoDimensionsModel: CargoDimensionsModel) {
         incomeRepository.editCargo(barcode, cargoDimensionsModel)
     }
 
-    fun deleteCargo(cargo: Cargo, onSuccess: () -> Unit) {
+    fun deleteCargo(cargo: Cargo, onSuccess: () -> Unit) = viewModelScope.launch {
         incomeRepository.deleteCargo(cargo = cargo, onSuccess)
     }
 

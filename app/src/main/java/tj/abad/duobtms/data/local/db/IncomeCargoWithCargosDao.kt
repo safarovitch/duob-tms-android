@@ -8,7 +8,7 @@ import tj.abad.duobtms.data.local.model.IncomeCargoWithCargos
 @Dao
 interface IncomeCargoWithCargosDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insert(entity: IncomeCargoEntity): Long
+    suspend fun insert(entity: IncomeCargoEntity): Long
 
     @Query("DELETE FROM ${IncomeCargoEntity.TABLE_NAME} WHERE archived = 1")
     suspend fun deleteArchived()

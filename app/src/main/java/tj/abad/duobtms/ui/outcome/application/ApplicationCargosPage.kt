@@ -201,14 +201,12 @@ fun ApplicationCargosPage(
                                     modifier = Modifier
                                         .padding(10.dp)
                                         .weight(1f)
-//                                        .height(40.dp)
                                 )
                                 Text(
                                     text = application.numberVehicle!!,
                                     modifier = Modifier
                                         .padding(10.dp)
                                         .weight(1f)
-//                                        .height(40.dp)
                                 )
                             }
                         }
@@ -257,8 +255,9 @@ fun ApplicationCargosPage(
                                                     getCargosIds(applicationCargos),
                                                     sum,
                                                     truckNumber.value
-                                                )
+                                                ) {
                                                 onBackPressed()
+                                                }
 
                                             },
                                             modifier = Modifier
@@ -273,9 +272,10 @@ fun ApplicationCargosPage(
                                                     applicationCargoViewModel.sendDraftApplication(
                                                         application.id,
                                                         getCargosIds(applicationCargos),
-                                                        sum, truckNumber.value!!,
-                                                        onBackPressed
-                                                    )
+                                                        sum, truckNumber.value!!
+                                                    ) {
+                                                        onBackPressed()
+                                                    }
                                                 } else {
                                                     Toast.makeText(
                                                         context,

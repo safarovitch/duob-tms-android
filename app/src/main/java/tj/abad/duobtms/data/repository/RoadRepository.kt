@@ -42,10 +42,7 @@ open class RoadRepository(
         }
         val cargo = db.incomeCargoWithCargosDao().getCargoEntityByBarcode(cargoBarcode)!!
         if (cargo.status == CargoStatus.ONROAD || cargo.status == CargoStatus.FORMALIZED) {
-            val userName = dataStoreManager.userName
-            cargo.description += "Пользователь - ${userName.first()}, " + if (cargo.roadId != null) "Рейс - №${cargo.roadId};" else "Склад - ${
-                db.warehouseDao().getWarehouseById(cargo.warehouseId ?: 1L).name
-            }; \n"
+            val userName = dataStoreManager.userName.first()
             val warehouse =
                 if (warehouseId != null) db.warehouseDao().getWarehouseById(warehouseId) else null
             cargo.warehouseId = warehouseId
@@ -54,8 +51,14 @@ open class RoadRepository(
                 cargo.status = CargoStatus.ARRIVED
                 cargo.arrivalDate = LocalDateTime.now()
                 cargo.cargoStorageId = cargoStorage?.id
+                cargo.description += "Пользователь - ${userName}, " + if (cargo.roadId != null) "Рейс - №${cargo.roadId};" else "Склад - ${
+                    db.warehouseDao().getWarehouseById(cargo.warehouseId ?: 1L).name
+                }; \n"
             } else {
                 cargo.status = CargoStatus.ONROAD
+                cargo.description += "Пользователь - ${userName}, " + if (cargo.roadId != null) "Рейс - №${cargo.roadId};" else "Склад - ${
+                    db.warehouseDao().getWarehouseById(cargo.warehouseId ?: 1L).name
+                }; \n"
             }
             db.cargoDao().insert(cargo)
 
@@ -67,6 +70,7 @@ open class RoadRepository(
             WorkManager.getInstance(context).enqueue(workRequest)
             onSuccess()
         } else {
+            onError("AAA HELP!!!")
             onError("Такого груза нет!")
         }
         dataStoreManager.storeValue(IS_LOADING, false)
@@ -114,13 +118,13 @@ open class RoadRepository(
     }
 
     suspend fun getAllCargosByRoadId(roadId: Long): List<IncomeCargo> {
-        dataStoreManager.storeValue(IS_LOADING, true)
+//        dataStoreManager.storeValue(IS_LOADING, true)
         val incList = mutableListOf<IncomeCargo>()
         val cargos = db.cargoDao().getAllCargosByRoadId(roadId)
         cargos.forEach { c ->
             incList.add(getCargoInformationByBarcode(c.barcode, listOf(c.toDto()))!!)
         }
-        dataStoreManager.storeValue(IS_LOADING, false)
+//        dataStoreManager.storeValue(IS_LOADING, false)
         return incList
     }
 

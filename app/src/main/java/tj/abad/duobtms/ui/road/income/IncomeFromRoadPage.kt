@@ -145,20 +145,20 @@ fun IncomeFromRoadPage(
                         color = Color.Blue,
                         modifier = Modifier.padding(horizontal = 10.dp)
                     )
-                    Text(
-                        text = "Количество грузов в рейсе: $cargoListCount",
-                        modifier = Modifier.padding(top = 10.dp), fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = "Объём: $cargoListVolume м³",
-                        modifier = Modifier.padding(horizontal = 10.dp),
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = "Вес: $cargoListWeight кг",
-                        modifier = Modifier.padding(horizontal = 10.dp),
-                        fontWeight = FontWeight.Bold
-                    )
+//                    Text(
+//                        text = "Количество грузов в рейсе: $cargoListCount",
+//                        modifier = Modifier.padding(top = 10.dp), fontWeight = FontWeight.Bold
+//                    )
+//                    Text(
+//                        text = "Объём: $cargoListVolume м³",
+//                        modifier = Modifier.padding(horizontal = 10.dp),
+//                        fontWeight = FontWeight.Bold
+//                    )
+//                    Text(
+//                        text = "Вес: $cargoListWeight кг",
+//                        modifier = Modifier.padding(horizontal = 10.dp),
+//                        fontWeight = FontWeight.Bold
+//                    )
 
 
                 }

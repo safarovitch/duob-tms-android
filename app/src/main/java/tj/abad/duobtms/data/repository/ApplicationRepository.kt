@@ -179,7 +179,8 @@ open class ApplicationRepository(
         applicationId: String,
         cargoIds: List<String>,
         amount: Double,
-        numberVehicle: String?
+        numberVehicle: String?,
+        onSuccess: () -> Unit
     ) {
         val application = db.applicationDao().getById(applicationId)
         application.amount = amount
@@ -196,6 +197,7 @@ open class ApplicationRepository(
             cargo.applicationId = applicationId
             db.cargoDao().insert(cargo)
         }
+        onSuccess()
     }
 
     fun syncApplication(applicationId: String?, isUpdating: Boolean) {
@@ -225,10 +227,10 @@ open class ApplicationRepository(
             db.cargoDao().getAllCargosByApplicationId(applicationId).forEach { cargo ->
                 cargo.status = CargoStatus.ISSUED
                 val userName = dataStoreManager.userName.first()
-                cargo.description =
-                    "Пользователь - ${userName.first()}, " + if (cargo.roadId != null) "Рейс - №${cargo.roadId};" else "Склад - ${
+                cargo.description +=
+                    "Пользователь - ${userName.first()}, " + "Склад - ${
                         db.warehouseDao().getWarehouseById(cargo.warehouseId ?: 1L).name
-                    }; \n"
+                    }; Груз выдан! \n"
                 cargo.roadId = null
                 cargo.warehouseId = null
                 cargo.dateOfIssue = LocalDateTime.now()

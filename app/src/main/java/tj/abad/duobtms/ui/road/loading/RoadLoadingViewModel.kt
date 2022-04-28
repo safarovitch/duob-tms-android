@@ -60,15 +60,15 @@ class RoadLoadingViewModel @Inject constructor(
     fun getAllRoadCargos(roadId: Long) = viewModelScope.launch {
         val a = if (roadCargos.value!!.isEmpty()) roadRepository.getAllCargosByRoadId(roadId) else roadCargos.value!!
         roadCargos.postValue(a)
-        var weight = 0.0
-        var volume = 0.0
-        a.forEach { c ->
-            weight += c.totalWeight
-            volume += c.totalVolume
-        }
+//        var weight = 0.0
+//        var volume = 0.0
+//        a.forEach { c ->
+//            weight += c.totalWeight
+//            volume += c.totalVolume
+//        }
         _cargoListCount.postValue(a.size)
-        _cargoListWeight.postValue(weight.toBigDecimal().setScale(2, BigDecimal.ROUND_HALF_EVEN).toDouble())
-        _cargoListVolume.postValue(volume.toBigDecimal().setScale(3, BigDecimal.ROUND_HALF_EVEN).toDouble())
+//        _cargoListWeight.postValue(weight.toBigDecimal().setScale(2, BigDecimal.ROUND_HALF_EVEN).toDouble())
+//        _cargoListVolume.postValue(volume.toBigDecimal().setScale(3, BigDecimal.ROUND_HALF_EVEN).toDouble())
     }
 
     fun getIncomeCargoByBarcode(barcode: String, roadId: Long, onError: (msg: String) -> Unit) = viewModelScope.launch {
@@ -81,16 +81,16 @@ class RoadLoadingViewModel @Inject constructor(
             loadCargoIntoRoad(barcode, roadId, onError) {
                 isLoadingSuccess.postValue(true)
                 val list = roadCargos.value!!.toMutableList()
-                var weight = cargoListWeight.value!!
-                var volume = cargoListVolume.value!!
-                if (list.find { v -> v.id == ic.id } == null) {
-                    weight+=ic.totalWeight
-                    volume+=ic.totalVolume
-                }
-                val count = cargoListCount.value!! + 1
-                _cargoListCount.postValue(count)
-                _cargoListWeight.postValue(weight.toBigDecimal().setScale(2, BigDecimal.ROUND_HALF_EVEN).toDouble())
-                _cargoListVolume.postValue(volume.toBigDecimal().setScale(3, BigDecimal.ROUND_HALF_EVEN).toDouble())
+//                var weight = cargoListWeight.value!!
+//                var volume = cargoListVolume.value!!
+//                if (list.find { v -> v.id == ic.id } == null) {
+//                    weight+=ic.totalWeight
+//                    volume+=ic.totalVolume
+//                }
+//                val count = cargoListCount.value!! + 1
+//                _cargoListCount.postValue(count)
+//                _cargoListWeight.postValue(weight.toBigDecimal().setScale(2, BigDecimal.ROUND_HALF_EVEN).toDouble())
+//                _cargoListVolume.postValue(volume.toBigDecimal().setScale(3, BigDecimal.ROUND_HALF_EVEN).toDouble())
                 list.add(ic)
                 roadCargos.postValue(list)
                 isEmptyIncomeCargo.postValue(false)

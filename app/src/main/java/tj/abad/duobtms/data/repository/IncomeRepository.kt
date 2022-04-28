@@ -46,8 +46,16 @@ open class IncomeRepository(
 
     suspend fun postIncomeCargo(result: List<Answer<*>>): List<IncomeCargo> {
         val incomesCargos = getIncomeCargo(result)
+        val userName = dataStoreManager.userName.first()
         incomesCargos.forEach { incomeCargo ->
+            incomeCargo.cargoDtos.forEach {
+            }
             val cargosEntity = incomeCargo.cargoDtos.map { it.toEntity() }
+            cargosEntity.forEach { cargo ->
+                cargo.description += "Пользователь - ${userName}, " + if (cargo.roadId != null) "Рейс - №${cargo.roadId};" else "Склад - ${
+                    db.warehouseDao().getWarehouseById(cargo.warehouseId ?: 1L).name
+                }; \n"
+            }
             val incomeCargoEntity = incomeCargo.toEntity()
 
             val incomeId = db.incomeCargoWithCargosDao()
@@ -154,8 +162,7 @@ open class IncomeRepository(
         }
     }
 
-    fun deleteCargo(cargo: Cargo, onSuccess: () -> Unit) {
-        runBlocking(Dispatchers.IO) {
+    suspend fun deleteCargo(cargo: Cargo, onSuccess: () -> Unit) {
             val updatedBy = dataStoreManager.userName.first()
             val incomeCargo =
                 db.incomeCargoWithCargosDao().getCargoInformationByBarcode(cargo.barcode)
@@ -188,7 +195,6 @@ open class IncomeRepository(
                 .setConstraints(constraint).setInputData(cargoBarcodeData).build()
             WorkManager.getInstance(context).enqueue(cargoWorkRequest)
             onSuccess()
-        }
     }
 
 
@@ -211,7 +217,6 @@ open class IncomeRepository(
             dataStoreManager.storeValue(IS_LOADING, false)
         }
         runBlocking(Dispatchers.IO) {
-            db.cargoDao().deleteArchived()
             db.incomeCargoWithCargosDao().deleteArchived()
         }
     }
@@ -232,6 +237,9 @@ open class IncomeRepository(
                 )
             }
             dataStoreManager.storeValue(IS_LOADING, false)
+        }
+        runBlocking(Dispatchers.IO) {
+            db.cargoDao().deleteArchived()
         }
     }
 
