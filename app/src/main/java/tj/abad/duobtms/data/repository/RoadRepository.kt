@@ -70,13 +70,12 @@ open class RoadRepository(
             WorkManager.getInstance(context).enqueue(workRequest)
             onSuccess()
         } else {
-            onError("AAA HELP!!!")
             onError("Такого груза нет!")
         }
         dataStoreManager.storeValue(IS_LOADING, false)
     }
 
-    suspend fun loadRoad(roadId: Long) {
+    suspend fun loadRoad(roadId: Long, onSuccess: () -> Unit) {
         val road = db.roadDao().getById(roadId)
         road.status = RoadStatus.LOADED
         db.roadDao().insert(listOf(road))
@@ -86,6 +85,7 @@ open class RoadRepository(
         val workRequest = OneTimeWorkRequestBuilder<SyncRoadToServerWorker>()
             .setConstraints(constraint).setInputData(synRoadId).build()
         WorkManager.getInstance(context).enqueue(workRequest)
+        onSuccess()
     }
 
     fun syncRoadToServer(roadId: Long) {
@@ -118,13 +118,13 @@ open class RoadRepository(
     }
 
     suspend fun getAllCargosByRoadId(roadId: Long): List<IncomeCargo> {
-//        dataStoreManager.storeValue(IS_LOADING, true)
+        dataStoreManager.storeValue(IS_LOADING, true)
         val incList = mutableListOf<IncomeCargo>()
         val cargos = db.cargoDao().getAllCargosByRoadId(roadId)
         cargos.forEach { c ->
             incList.add(getCargoInformationByBarcode(c.barcode, listOf(c.toDto()))!!)
         }
-//        dataStoreManager.storeValue(IS_LOADING, false)
+        dataStoreManager.storeValue(IS_LOADING, false)
         return incList
     }
 
@@ -135,9 +135,6 @@ open class RoadRepository(
         val icOrNull = db.incomeCargoWithCargosDao().getCargoInformationByBarcode(barcode)
         return if (icOrNull != null) {
             val ic = icOrNull.toDto()
-//            ic.clientDto = db.clientDao().getClient(ic.clientId)?.toDto()
-//            ic.tariffDto = db.tariffDao().getTariffById(ic.tariffId)?.toDto()
-//            ic.cargoTypeDto = db.cargoTypeDao().getCargoTypeById(ic.cargoTypeId)?.toDto()
             ic.cargoDtos = cargoDtos ?: listOf(db.cargoDao().getCargoByBarcode(barcode)!!.toDto())
             ic
         } else null

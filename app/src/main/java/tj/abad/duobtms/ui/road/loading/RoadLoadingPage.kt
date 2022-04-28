@@ -24,7 +24,6 @@ import androidx.compose.ui.graphics.Color.Companion.White
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -45,7 +44,7 @@ fun RoadLoadingPage(
     onBackPressed: () -> Unit
 ) {
     val loaded = remember {
-            mutableStateOf(false)
+        mutableStateOf(false)
     }
     val openCompleteDialog = remember { mutableStateOf(false) }
     val isSuccess = remember { mutableStateOf(true) }
@@ -53,10 +52,6 @@ fun RoadLoadingPage(
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     val focusMng = LocalFocusManager.current
-
-    val cargoListCount by roadLoadingViewModel.cargoListCount.observeAsState()
-    val cargoListWeight by roadLoadingViewModel.cargoListWeight.observeAsState()
-    val cargoListVolume by roadLoadingViewModel.cargoListVolume.observeAsState()
     val manualCargoSearchText = remember {
         mutableStateOf("")
     }
@@ -66,11 +61,9 @@ fun RoadLoadingPage(
     val isRoadHasIncomeCargo by roadLoadingViewModel.isRoadHasIncomeCargo.observeAsState()
 
 
-
-
     // adding barcode scanner listener
     val barcodeReadListener = ReadListener { DecodeResult ->
-        roadLoadingViewModel.getIncomeCargoByBarcode(DecodeResult.text.dropLast(1), roadId){
+        roadLoadingViewModel.getIncomeCargoByBarcode(DecodeResult.text.dropLast(1), roadId) {
             scope.launch {
                 isSuccess.value = false
                 snackbarHostState.showSnackbar(it)
@@ -86,7 +79,6 @@ fun RoadLoadingPage(
 
     LaunchedEffect(Unit) {
         roadLoadingViewModel.addScanListener(barcodeReadListener)
-        roadLoadingViewModel.getAllRoadCargos(roadId)
     }
     Surface(modifier = Modifier.supportWideScreen()) {
         Scaffold(
@@ -107,22 +99,30 @@ fun RoadLoadingPage(
                         if (!loaded.value) {
                             IconButton(
                                 onClick = {
-                                    if (cargoListCount == 0) {
-                                        scope.launch {
-                                            isSuccess.value = false
-                                            snackbarHostState.showSnackbar("Рейс пустой!")
-                                        }
-                                    } else {
-                                        openCompleteDialog.value = true
-                                    }
+                                    openCompleteDialog.value = true
                                 }
                             ) {
-                                Icon(imageVector = Icons.Filled.Upload, contentDescription = "Load",tint = White)
+                                Icon(
+                                    imageVector = Icons.Filled.Upload,
+                                    contentDescription = "Load",
+                                    tint = White
+                                )
                                 CompleteLoadingDialog(
                                     openDialog = openCompleteDialog,
                                     completeConfirmed = loaded
                                 ) {
-                                    roadLoadingViewModel.loadRoad(roadId)
+                                    roadLoadingViewModel.loadRoad(
+                                        roadId = roadId,
+                                        onError = {
+                                            scope.launch {
+                                                isSuccess.value = false
+                                                snackbarHostState.showSnackbar(it)
+                                            }
+                                        },
+                                        onSuccess = {
+                                            loaded.value = true
+                                        }
+                                    )
                                 }
                             }
                         }
@@ -130,8 +130,9 @@ fun RoadLoadingPage(
                 )
             },
             content = {
-                Column(modifier = Modifier
-                    .fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     OutlinedTextField(
                         value = manualCargoSearchText.value,
@@ -146,7 +147,10 @@ fun RoadLoadingPage(
                             .padding(start = 10.dp, end = 10.dp, bottom = 48.dp),
                         trailingIcon = {
                             IconButton(onClick = {
-                                roadLoadingViewModel.getIncomeCargoByBarcode(manualCargoSearchText.value, roadId){
+                                roadLoadingViewModel.getIncomeCargoByBarcode(
+                                    manualCargoSearchText.value,
+                                    roadId
+                                ) {
                                     scope.launch {
                                         isSuccess.value = false
                                         snackbarHostState.showSnackbar(it)
@@ -160,7 +164,10 @@ fun RoadLoadingPage(
                         },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         keyboardActions = KeyboardActions(onAny = {
-                            roadLoadingViewModel.getIncomeCargoByBarcode(manualCargoSearchText.value, roadId){
+                            roadLoadingViewModel.getIncomeCargoByBarcode(
+                                manualCargoSearchText.value,
+                                roadId
+                            ) {
                                 scope.launch {
                                     isSuccess.value = false
                                     snackbarHostState.showSnackbar(it)
@@ -175,12 +182,16 @@ fun RoadLoadingPage(
                         tint = androidx.compose.ui.graphics.Color.Blue,
                         modifier = Modifier.size(80.dp)
                     )
-                    Text(text = "Сканируйте штрирх-код для",
+                    Text(
+                        text = "Сканируйте штрирх-код для",
                         color = androidx.compose.ui.graphics.Color.Blue,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 0.dp))
-                    Text(text = "загрузки вручную!",
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 0.dp)
+                    )
+                    Text(
+                        text = "загрузки вручную!",
                         color = androidx.compose.ui.graphics.Color.Blue,
-                        modifier = Modifier.padding(horizontal = 10.dp))
+                        modifier = Modifier.padding(horizontal = 10.dp)
+                    )
 //                    Text(text = "Количество грузов в рейсе: $cargoListCount",
 //                        modifier = Modifier.padding(top = 10.dp), fontWeight = FontWeight.Bold)
 //                    Text(text = "Объём: $cargoListVolume м³",
@@ -220,6 +231,7 @@ fun RoadLoadingPage(
                     scope.launch {
                         isSuccess.value = true
                         snackbarHostState.showSnackbar("Рейс успешно загружен!")
+                        onBackPressed()
                     }
                 }
 
@@ -321,7 +333,7 @@ fun CompleteLoadingDialog(
                         Button(
                             onClick = {
                                 openDialog.value = false
-                                completeConfirmed.value = true
+                                completeConfirmed.value = false
                                 onClick()
                             }) {
                             Text("Да")

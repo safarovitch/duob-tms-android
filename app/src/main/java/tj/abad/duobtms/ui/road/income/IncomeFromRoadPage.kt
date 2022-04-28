@@ -14,11 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.android.decode.ReadListener
-import com.google.zxing.MultiFormatWriter
 import kotlinx.coroutines.launch
 import tj.abad.duobtms.R
 import tj.abad.duobtms.ui.InsetAwareTopAppBar
@@ -38,9 +36,6 @@ fun IncomeFromRoadPage(
 
     val focusMng = LocalFocusManager.current
 
-    val cargoListCount by incomeFromRoadViewModel.cargoListCount.observeAsState()
-    val cargoListWeight by incomeFromRoadViewModel.cargoListWeight.observeAsState()
-    val cargoListVolume by incomeFromRoadViewModel.cargoListVolume.observeAsState()
     val manualCargoSearchText = remember {
         mutableStateOf("")
     }
@@ -50,7 +45,7 @@ fun IncomeFromRoadPage(
 
     // adding barcode scanner listener
     val barcodeReadListener = ReadListener { DecodeResult ->
-        incomeFromRoadViewModel.loadCargoIntoWarehouse(DecodeResult.text.dropLast(1)) {
+        incomeFromRoadViewModel.loadCargoIntoWarehouse(DecodeResult.text.dropLast(1), roadId) {
             scope.launch {
                 isSuccess.value = false
                 snackbarHostState.showSnackbar(it)
@@ -66,7 +61,6 @@ fun IncomeFromRoadPage(
 
     LaunchedEffect(Unit) {
         incomeFromRoadViewModel.addScanListener(barcodeReadListener)
-        incomeFromRoadViewModel.getAllRoadCargos(roadId)
     }
     Surface(modifier = Modifier.supportWideScreen()) {
         Scaffold(
@@ -103,7 +97,8 @@ fun IncomeFromRoadPage(
                         trailingIcon = {
                             IconButton(onClick = {
                                 incomeFromRoadViewModel.loadCargoIntoWarehouse(
-                                    manualCargoSearchText.value
+                                    manualCargoSearchText.value,
+                                    roadId
                                 ) {
                                     scope.launch {
                                         isSuccess.value = false
@@ -119,7 +114,8 @@ fun IncomeFromRoadPage(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         keyboardActions = KeyboardActions(onAny = {
                             incomeFromRoadViewModel.loadCargoIntoWarehouse(
-                                manualCargoSearchText.value
+                                manualCargoSearchText.value,
+                                roadId
                             ) {
                                 scope.launch {
                                     isSuccess.value = false
@@ -145,31 +141,9 @@ fun IncomeFromRoadPage(
                         color = Color.Blue,
                         modifier = Modifier.padding(horizontal = 10.dp)
                     )
-//                    Text(
-//                        text = "Количество грузов в рейсе: $cargoListCount",
-//                        modifier = Modifier.padding(top = 10.dp), fontWeight = FontWeight.Bold
-//                    )
-//                    Text(
-//                        text = "Объём: $cargoListVolume м³",
-//                        modifier = Modifier.padding(horizontal = 10.dp),
-//                        fontWeight = FontWeight.Bold
-//                    )
-//                    Text(
-//                        text = "Вес: $cargoListWeight кг",
-//                        modifier = Modifier.padding(horizontal = 10.dp),
-//                        fontWeight = FontWeight.Bold
-//                    )
 
 
                 }
-
-//                if (isEmptyIncomeCargo!!) {
-//                    scope.launch {
-//                        isSuccess.value = false
-//                        snackbarHostState.showSnackbar("Такого груза нет в рейсе!")
-//                    }
-//                    incomeFromRoadViewModel.isEmptyIncomeCargo.postValue(false)
-//                }
 
                 if (isLoadingSuccess!!) {
                     scope.launch {
