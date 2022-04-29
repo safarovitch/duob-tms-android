@@ -4,7 +4,7 @@ import android.icu.math.BigDecimal
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.android.decode.ReadListener
@@ -28,6 +29,7 @@ import tj.abad.duobtms.data.remote.model.CargoStorage
 import tj.abad.duobtms.data.remote.model.IncomeCargo
 import tj.abad.duobtms.ui.InsetAwareTopAppBar
 import tj.abad.duobtms.ui.road.loading.LoadCargoCard
+import tj.abad.duobtms.utils.clearFocusOnKeyboardDismiss
 import tj.abad.duobtms.utils.supportWideScreen
 import java.time.Clock
 import java.time.LocalDateTime
@@ -43,6 +45,7 @@ fun ApplicationCargosPage(
     onBackPressed: () -> Unit
 ) {
     val context = LocalContext.current
+    val focusMng = LocalFocusManager.current
     val warehouseId by applicationCargoViewModel.warehouseId.observeAsState()
     val client by applicationCargoViewModel.client.observeAsState()
     val cargoStorages by applicationCargoViewModel.cargoStorages.observeAsState(listOf())
@@ -72,6 +75,7 @@ fun ApplicationCargosPage(
 
     // adding barcode scanner listener
     val barcodeReadListener = ReadListener { DecodeResult ->
+        focusMng.clearFocus()
         val barcode = DecodeResult.text.dropLast(1)
         val cargo = applicationCargoViewModel.getIncomeCargoByBarcode(barcode)
         if (cargo == null) {
@@ -149,10 +153,10 @@ fun ApplicationCargosPage(
                     if (application != null) {
                         sum = getAmountOfChosenCargos(applicationCargos, cargoStorages)
                     }
-                    itemsIndexed(applicationCargos) { index, cargo ->
+                    items(applicationCargos) { cargo ->
                         LoadCargoCard(
                             cargo = cargo,
-                            index = index,
+                            index = applicationCargos.indexOf(cargo),
                             writer = writer,
                             hasDelete = application == null || (application.status == CargoStatus.DRAFT)
                         ) {
@@ -193,6 +197,7 @@ fun ApplicationCargosPage(
                                     .fillMaxWidth()
                                     .height(85.dp)
                                     .padding(10.dp)
+                                    .clearFocusOnKeyboardDismiss()
                             )
                         } else {
                             Row {
@@ -296,9 +301,10 @@ fun ApplicationCargosPage(
                                         Button(
                                             onClick = {
                                                 applicationCargoViewModel.changeApplicationStatus(
-                                                    application.id,
-                                                    onBackPressed
-                                                )
+                                                    application.id
+                                                ) {
+                                                    onBackPressed()
+                                                }
                                             },
                                             modifier = Modifier
                                                 .weight(1f)
@@ -332,7 +338,7 @@ fun ApplicationCargosPage(
                                     }
                                 }
                             } else {
-                                Button(
+                                OutlinedButton(
                                     onClick = {
                                         applicationCargoViewModel.createDraftApplicationWithCargos(
                                             getCargosIds(applicationCargos),
