@@ -393,29 +393,37 @@ fun ApplicationCargosPage(
 }
 
 fun getAmountOfChosenCargos(icList: List<IncomeCargo>, cargoStorages: List<CargoStorage>): Double {
-    var sum = 0.0
-    val mp = mutableMapOf<String, Int>()
-    icList.forEach { ic ->
-        if (mp[ic.id!!] != 1 && ic.cargoDtos[0].status != CargoStatus.PAID) {
+    if (icList.isEmpty()) return 0.0
+    
+    // Create a map for faster cargo storage lookups
+    val cargoStorageMap = cargoStorages.associateBy { it.id }
+    val processedIds = mutableSetOf<String>()
+    
+    return icList.sumOf { ic ->
+        val icId = ic.id!!
+        if (processedIds.contains(icId)) return@sumOf 0.0
+        processedIds.add(icId)
+        
+        var sum = 0.0
+        
+        // Add base amount if not paid
+        if (ic.cargoDtos[0].status != CargoStatus.PAID) {
             sum += ic.amount
         }
-        val cargoStorage = cargoStorages.find { it.id == ic.cargoDtos[0].cargoStorageId }
-        val hours = if (cargoStorage != null)
-            getHoursAfterExpiringFreeDays(ic.cargoDtos[0], cargoStorage.freeTime) else 0L
-        sum += (hours * if (cargoStorage != null) cargoStorage.price / 24 else 0 * ic.totalVolume / ic.qtyInGroup)
-        mp[ic.id!!] = 1
+        
+        // Add storage costs
+        val cargoStorage = cargoStorageMap[ic.cargoDtos[0].cargoStorageId]
+        if (cargoStorage != null) {
+            val hours = getHoursAfterExpiringFreeDays(ic.cargoDtos[0], cargoStorage.freeTime)
+            sum += hours * cargoStorage.price / 24 * ic.totalVolume / ic.qtyInGroup
+        }
+        
+        sum
     }
-    return sum
 }
 
 fun getCargosIds(icList: List<IncomeCargo>): List<String> {
-    val list = mutableListOf<String>()
-    icList.forEach { ic ->
-        ic.cargoDtos.forEach { c ->
-            list.add(c.id)
-        }
-    }
-    return list
+    return icList.flatMap { ic -> ic.cargoDtos.map { c -> c.id } }
 }
 
 fun getHoursAfterExpiringFreeDays(cargo: Cargo, freeTime: Int): Long {

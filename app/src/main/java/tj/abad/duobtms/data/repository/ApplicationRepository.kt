@@ -106,6 +106,9 @@ open class ApplicationRepository(
             createdById = userId,
             numberVehicle = numberVehicle
         ).toEntity()
+        
+        // Use batch update for better performance
+        db.cargoDao().updateCargosForApplication(cargoIds, application.id, CargoStatus.WAITING)
         db.applicationDao().insert(listOf(application))
 
         val constraint = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)

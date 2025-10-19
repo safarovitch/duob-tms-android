@@ -125,6 +125,10 @@ open class RoadRepository(
         return incomesCargos
     }
 
+    suspend fun updateCargosForRoad(cargoIds: List<String>, roadId: Long, status: CargoStatus) {
+        db.cargoDao().updateCargosForRoad(cargoIds, roadId, status)
+    }
+
     suspend fun getCargoInformationByBarcode(
         barcode: String,
         cargoDtos: List<Cargo>? = null

@@ -3,6 +3,7 @@ package tj.abad.duobtms.data.local.db
 import androidx.room.*
 import kotlinx.coroutines.flow.Flow
 import tj.abad.duobtms.data.local.model.CargoEntity
+import tj.abad.duobtms.data.remote.model.CargoStatus
 
 @Dao
 interface CargoDao {
@@ -29,4 +30,16 @@ interface CargoDao {
 
     @Delete
     suspend fun delete(entity: CargoEntity): Int
+
+    @Update
+    suspend fun update(entity: CargoEntity): Int
+
+    @Update
+    suspend fun updateAll(entities: List<CargoEntity>): Int
+
+    @Query("UPDATE ${CargoEntity.TABLE_NAME} SET applicationId = :applicationId, status = :status WHERE id IN (:cargoIds)")
+    suspend fun updateCargosForApplication(cargoIds: List<String>, applicationId: String, status: CargoStatus): Int
+
+    @Query("UPDATE ${CargoEntity.TABLE_NAME} SET roadId = :roadId, status = :status WHERE id IN (:cargoIds)")
+    suspend fun updateCargosForRoad(cargoIds: List<String>, roadId: Long, status: CargoStatus): Int
 }
