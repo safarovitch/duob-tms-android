@@ -119,13 +119,10 @@ open class RoadRepository(
 
     suspend fun getAllCargosByRoadId(roadId: Long): List<IncomeCargo> {
         dataStoreManager.storeValue(IS_LOADING, true)
-        val incList = mutableListOf<IncomeCargo>()
-        val cargos = db.cargoDao().getAllCargosByRoadId(roadId)
-        cargos.forEach { c ->
-            incList.add(getCargoInformationByBarcode(c.barcode, listOf(c.toDto()))!!)
-        }
+        val incomesCargos = db.incomeCargoWithCargosDao().getCargosByRoadIdWithIncomeCargoAndClient(roadId)
+            .map { it.toIncomeCargo() }
         dataStoreManager.storeValue(IS_LOADING, false)
-        return incList
+        return incomesCargos
     }
 
     suspend fun getCargoInformationByBarcode(

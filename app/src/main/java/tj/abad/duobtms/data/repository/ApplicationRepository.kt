@@ -38,11 +38,9 @@ open class ApplicationRepository(
 
     suspend fun getApplications(): List<Application> {
         dataStoreManager.storeValue(IS_LOADING, true)
-        return db.applicationDao().getAll(CargoStatus.ISSUED).map { it.toDto() }
-            .map { v ->
-                v.clientDto = db.clientDao().getClient(v.clientId)?.toDto()
-                v
-            }
+        val applications = db.applicationDao().getAllWithClients(CargoStatus.ISSUED).map { it.toDto() }
+        dataStoreManager.storeValue(IS_LOADING, false)
+        return applications
     }
 
     suspend fun getApplicationById(applicationId: String): Application {
@@ -59,11 +57,8 @@ open class ApplicationRepository(
 
     suspend fun getApplicationCargos(applicationId: String): List<IncomeCargo> {
         dataStoreManager.storeValue(IS_LOADING, true)
-        val incomesCargos = mutableListOf<IncomeCargo>()
-        val cargos = db.cargoDao().getAllCargosByApplicationId(applicationId)
-        cargos.forEach { c ->
-            incomesCargos.add(getCargoInformationByBarcode(c.barcode, listOf(c.toDto()))!!)
-        }
+        val incomesCargos = db.incomeCargoWithCargosDao().getCargosWithIncomeCargoAndClient(applicationId)
+            .map { it.toIncomeCargo() }
         dataStoreManager.storeValue(IS_LOADING, false)
         return incomesCargos
     }

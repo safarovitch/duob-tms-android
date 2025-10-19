@@ -2,6 +2,7 @@ package tj.abad.duobtms.data.local.db
 
 import androidx.room.*
 import tj.abad.duobtms.data.local.model.CargoEntity
+import tj.abad.duobtms.data.local.model.CargoWithIncomeCargoAndClient
 import tj.abad.duobtms.data.local.model.IncomeCargoEntity
 import tj.abad.duobtms.data.local.model.IncomeCargoWithCargos
 
@@ -59,8 +60,47 @@ interface IncomeCargoWithCargosDao {
     suspend fun getCargoInformationByBarcode(barcode: String): IncomeCargoEntity? {
         val cargo = getCargoEntityByBarcode(barcode)
         return if (cargo != null) getIncomeCargoEntityByUUID(cargo.incomeCargoId) else null
-
     }
+
+    @Query("""
+        SELECT c.id, c.deleted, c.barcode, c.incomeCargoId, c.roadId, c.warehouseId, c.applicationId, 
+               c.description, c.status, c.createdDate as cargoCreatedDate, c.arrivalDate, c.dateOfIssue, 
+               c.dateOfReturn, c.cargoStorageId, c.archived as cargoArchived,
+               ic.UUID, ic.cWeight, ic.cLength, ic.cWidth, ic.cHeight, ic.groupCargo, ic.qtyInGroup, 
+               ic.typeCalculation, ic.priceOne, ic.totalWeight, ic.discount, ic.amount, ic.priceOneVolume, 
+               ic.totalVolume, ic.createdBy, ic.productId, ic.customCodeId, ic.clientId as incomeClientId, 
+               ic.providerId, ic.cargoTypeId, ic.tariffId, ic.createdDate as incomeCreatedDate, 
+               ic.updatedDate, ic.updatedBy, ic.archived,
+               cl.name as clientName, cl.username as clientUsername, cl.code as clientCode,
+               cl.phoneNumber as clientPhoneNumber, cl.address as clientAddress,
+               cl.amount as clientAmount, cl.balance as clientBalance
+        FROM ${CargoEntity.TABLE_NAME} c
+        JOIN ${IncomeCargoEntity.TABLE_NAME} ic ON c.incomeCargoId = ic.UUID
+        LEFT JOIN ${tj.abad.duobtms.data.local.model.ClientEntity.TABLE_NAME} cl ON ic.clientId = cl.id
+        WHERE c.applicationId = :applicationId AND c.deleted = 0 AND ic.deleted = 0
+        ORDER BY c.id DESC
+    """)
+    suspend fun getCargosWithIncomeCargoAndClient(applicationId: String): List<CargoWithIncomeCargoAndClient>
+
+    @Query("""
+        SELECT c.id, c.deleted, c.barcode, c.incomeCargoId, c.roadId, c.warehouseId, c.applicationId, 
+               c.description, c.status, c.createdDate as cargoCreatedDate, c.arrivalDate, c.dateOfIssue, 
+               c.dateOfReturn, c.cargoStorageId, c.archived as cargoArchived,
+               ic.UUID, ic.cWeight, ic.cLength, ic.cWidth, ic.cHeight, ic.groupCargo, ic.qtyInGroup, 
+               ic.typeCalculation, ic.priceOne, ic.totalWeight, ic.discount, ic.amount, ic.priceOneVolume, 
+               ic.totalVolume, ic.createdBy, ic.productId, ic.customCodeId, ic.clientId as incomeClientId, 
+               ic.providerId, ic.cargoTypeId, ic.tariffId, ic.createdDate as incomeCreatedDate, 
+               ic.updatedDate, ic.updatedBy, ic.archived,
+               cl.name as clientName, cl.username as clientUsername, cl.code as clientCode,
+               cl.phoneNumber as clientPhoneNumber, cl.address as clientAddress,
+               cl.amount as clientAmount, cl.balance as clientBalance
+        FROM ${CargoEntity.TABLE_NAME} c
+        JOIN ${IncomeCargoEntity.TABLE_NAME} ic ON c.incomeCargoId = ic.UUID
+        LEFT JOIN ${tj.abad.duobtms.data.local.model.ClientEntity.TABLE_NAME} cl ON ic.clientId = cl.id
+        WHERE c.roadId = :roadId AND c.deleted = 0 AND ic.deleted = 0
+        ORDER BY c.id DESC
+    """)
+    suspend fun getCargosByRoadIdWithIncomeCargoAndClient(roadId: Long): List<CargoWithIncomeCargoAndClient>
 //    @Transaction
 //    @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} WHERE incomeCargoId = :incomeId")
 //    fun getCargosByIncomeCargoId(incomeId: Long): List<CargoEntity>
