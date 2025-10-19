@@ -8,7 +8,15 @@ import tj.abad.duobtms.data.local.model.TariffEntity.Companion.TABLE_NAME
 import tj.abad.duobtms.data.remote.model.Tariff
 
 @Immutable
-@Entity(tableName = TABLE_NAME, indices = [(Index(value = ["id"], unique = true))])
+@Entity(
+    tableName = TABLE_NAME, 
+    indices = [
+        Index(value = ["id"], unique = true),
+        Index(value = ["warehouseId"]),
+        Index(value = ["deleted"]),
+        Index(value = ["warehouseId", "deleted"])
+    ]
+)
 data class TariffEntity(
     @PrimaryKey
     val id: Long? = null,

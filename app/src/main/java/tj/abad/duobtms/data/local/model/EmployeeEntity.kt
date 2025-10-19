@@ -8,7 +8,15 @@ import tj.abad.duobtms.data.local.model.EmployeeEntity.Companion.TABLE_NAME
 import java.util.*
 
 @Immutable
-@Entity(tableName = TABLE_NAME, indices = [(Index(value = ["id"], unique = true))])
+@Entity(
+    tableName = TABLE_NAME, 
+    indices = [
+        Index(value = ["id"], unique = true),
+        Index(value = ["warehouseId"]),
+        Index(value = ["deleted"]),
+        Index(value = ["warehouseId", "deleted"])
+    ]
+)
 data class EmployeeEntity(
     @PrimaryKey
     val id: Long?,

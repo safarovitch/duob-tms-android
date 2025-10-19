@@ -11,7 +11,16 @@ import java.time.format.DateTimeFormatter
 @Immutable
 @Entity(
     tableName = IncomeCargoEntity.TABLE_NAME,
-    indices = [(Index(value = ["UUID"], unique = true))]
+    indices = [
+        Index(value = ["UUID"], unique = true),
+        Index(value = ["warehouseId"]),
+        Index(value = ["clientId"]),
+        Index(value = ["deleted"]),
+        Index(value = ["archived"]),
+        Index(value = ["warehouseId", "deleted"]),
+        Index(value = ["clientId", "deleted"]),
+        Index(value = ["deleted", "archived"])
+    ]
 )
 data class IncomeCargoEntity (
     @PrimaryKey

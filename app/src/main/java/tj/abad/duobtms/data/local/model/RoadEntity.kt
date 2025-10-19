@@ -9,7 +9,16 @@ import tj.abad.duobtms.data.remote.model.Road
 import tj.abad.duobtms.data.repository.RoadStatus
 
 @Immutable
-@Entity(tableName = TABLE_NAME, indices = [(Index(value = ["id"], unique = true))])
+@Entity(
+    tableName = TABLE_NAME, 
+    indices = [
+        Index(value = ["id"], unique = true),
+        Index(value = ["status"]),
+        Index(value = ["deleted"]),
+        Index(value = ["archived"]),
+        Index(value = ["status", "deleted"])
+    ]
+)
 data class RoadEntity(
     @PrimaryKey
     val id: Long,

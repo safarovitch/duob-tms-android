@@ -9,7 +9,15 @@ import tj.abad.duobtms.data.remote.model.CustomsCode
 import java.util.*
 
 @Immutable
-@Entity(tableName = TABLE_NAME, indices = [(Index(value = ["id"], unique = true))])
+@Entity(
+    tableName = TABLE_NAME, 
+    indices = [
+        Index(value = ["id"], unique = true),
+        Index(value = ["productId"]),
+        Index(value = ["deleted"]),
+        Index(value = ["productId", "deleted"])
+    ]
+)
 data class CustomsCodeEntity(
     @PrimaryKey
     val id: Long? = null,

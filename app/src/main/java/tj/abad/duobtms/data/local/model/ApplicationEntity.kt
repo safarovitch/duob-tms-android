@@ -9,7 +9,18 @@ import tj.abad.duobtms.data.remote.model.Application
 import tj.abad.duobtms.data.remote.model.CargoStatus
 
 @Immutable
-@Entity(tableName = TABLE_NAME, indices = [(Index(value = ["id"], unique = true))])
+@Entity(
+    tableName = TABLE_NAME, 
+    indices = [
+        Index(value = ["id"], unique = true),
+        Index(value = ["clientId"]),
+        Index(value = ["status"]),
+        Index(value = ["deleted"]),
+        Index(value = ["archived"]),
+        Index(value = ["clientId", "status", "deleted"]),
+        Index(value = ["status", "deleted"])
+    ]
+)
 data class ApplicationEntity(
     @PrimaryKey
     val id: String,

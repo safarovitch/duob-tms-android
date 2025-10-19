@@ -9,7 +9,17 @@ import tj.abad.duobtms.data.remote.model.Provider
 import java.util.*
 
 @Immutable
-@Entity(tableName = TABLE_NAME, indices = [(Index(value = ["id"], unique = true))])
+@Entity(
+    tableName = TABLE_NAME, 
+    indices = [
+        Index(value = ["id"], unique = true),
+        Index(value = ["code"]),
+        Index(value = ["name"]),
+        Index(value = ["deleted"]),
+        Index(value = ["code", "deleted"]),
+        Index(value = ["name", "deleted"])
+    ]
+)
 data class ProviderEntity(
     @PrimaryKey
     val id: Long? = null,

@@ -10,7 +10,15 @@ import java.time.LocalDateTime
 import java.util.*
 
 @Immutable
-@Entity(tableName = TABLE_NAME, indices = [(Index(value = ["id"], unique = true))])
+@Entity(
+    tableName = TABLE_NAME, 
+    indices = [
+        Index(value = ["id"], unique = true),
+        Index(value = ["code"]),
+        Index(value = ["deleted"]),
+        Index(value = ["code", "deleted"])
+    ]
+)
 data class ClientEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Long? = null,

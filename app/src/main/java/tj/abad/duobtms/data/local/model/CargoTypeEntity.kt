@@ -9,7 +9,13 @@ import java.time.LocalDateTime
 import java.util.*
 
 @Immutable
-@Entity(tableName = CargoTypeEntity.TABLE_NAME, indices = [(Index(value = ["id"], unique = true))])
+@Entity(
+    tableName = CargoTypeEntity.TABLE_NAME, 
+    indices = [
+        Index(value = ["id"], unique = true),
+        Index(value = ["deleted"])
+    ]
+)
 data class CargoTypeEntity(
     @PrimaryKey
     val id: Long? = null,

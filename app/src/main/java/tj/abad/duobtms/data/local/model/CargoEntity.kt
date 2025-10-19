@@ -13,7 +13,22 @@ import java.time.format.DateTimeFormatter
 import java.util.*
 
 @Immutable
-@Entity(tableName = TABLE_NAME, indices = [(Index(value = ["id"], unique = true))])
+@Entity(
+    tableName = TABLE_NAME, 
+    indices = [
+        Index(value = ["id"], unique = true),
+        Index(value = ["barcode"]),
+        Index(value = ["incomeCargoId"]),
+        Index(value = ["roadId"]),
+        Index(value = ["applicationId"]),
+        Index(value = ["warehouseId"]),
+        Index(value = ["deleted"]),
+        Index(value = ["barcode", "deleted"]),
+        Index(value = ["incomeCargoId", "deleted"]),
+        Index(value = ["roadId", "deleted"]),
+        Index(value = ["applicationId", "deleted"])
+    ]
+)
 data class CargoEntity(
     @PrimaryKey
     val id: String,
