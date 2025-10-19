@@ -49,7 +49,7 @@ class ApplicationCargoViewModel @Inject constructor(
         client.postValue(applicationRepository.getClientById(clientId))
     }
 
-    fun getIncomeCargoByBarcode(barcode: String): IncomeCargo? {
+    suspend fun getIncomeCargoByBarcode(barcode: String): IncomeCargo? {
         val cargo = applicationRepository.getCargoByBarcode(barcode)
         return applicationRepository.getCargoInformationByBarcode(barcode, if(cargo != null) listOf(cargo) else null)
     }
@@ -59,7 +59,7 @@ class ApplicationCargoViewModel @Inject constructor(
         clientId: Long,
         amount: Double,
         numberVehicle: String
-    ) {
+    ) = viewModelScope.launch {
         applicationRepository.createApplication(cargos, clientId, amount, numberVehicle)
     }
 
@@ -68,19 +68,19 @@ class ApplicationCargoViewModel @Inject constructor(
         clientId: Long,
         amount: Double,
         numberVehicle: String?
-    ) {
+    ) = viewModelScope.launch {
         applicationRepository.createDraftApplication(cargos, clientId, amount, numberVehicle)
     }
 
-    fun getApplicationById(applicationId: String?): Application? {
+    suspend fun getApplicationById(applicationId: String?): Application? {
         return if (applicationId != null) applicationRepository.getApplicationById(applicationId) else null
     }
 
-    fun getApplicationByClientId(clientId: Long): Application? {
+    suspend fun getApplicationByClientId(clientId: Long): Application? {
         return applicationRepository.getApplicationByClientId(clientId)
     }
 
-    fun getAllApplicationCargos(applicationId: String): List<IncomeCargo> {
+    suspend fun getAllApplicationCargos(applicationId: String): List<IncomeCargo> {
         return applicationRepository.getApplicationCargos(applicationId)
     }
 

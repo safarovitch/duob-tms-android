@@ -64,11 +64,19 @@ fun ClientPage(
     ) {
         LazyColumn(modifier = Modifier.padding(top = 16.dp, start = 16.dp, end = 16.dp, bottom = 0.dp)) {
             item {
+                LaunchedEffect(searchTxt) {
+                    if (searchTxt.isNotEmpty()) {
+                        val results = viewModel.returnNewClients(searchTxt)
+                        onOptionsSearched(results)
+                    } else {
+                        onOptionsSearched(options)
+                    }
+                }
+                
                 OutlinedTextField(
                 value = searchTxt,
                 onValueChange = {
                     onSearchTxtChanged(it)
-                    onOptionsSearched(viewModel.returnNewClients(it))
                 },
                 leadingIcon = {
                     Icon(

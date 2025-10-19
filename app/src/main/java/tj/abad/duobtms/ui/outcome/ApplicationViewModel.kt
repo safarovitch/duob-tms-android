@@ -23,7 +23,7 @@ class ApplicationViewModel @Inject constructor(
         dataStoreManager.storeValue(IS_LOADING, false)
     }
 
-    fun updateApplications() {
+    fun updateApplications() = viewModelScope.launch {
         applicationRepository.getNewApplications()
         getAllApplications()
     }

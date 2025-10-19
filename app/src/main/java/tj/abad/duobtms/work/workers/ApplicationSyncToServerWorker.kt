@@ -2,7 +2,7 @@ package tj.abad.duobtms.work.workers
 
 import android.content.Context
 import androidx.hilt.work.HiltWorker
-import androidx.work.Worker
+import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
@@ -13,16 +13,16 @@ class ApplicationSyncToServerWorker @AssistedInject constructor(
     @Assisted val context: Context,
     @Assisted workerParameters: WorkerParameters,
     private val applicationRepository: ApplicationRepository
-) : Worker(context, workerParameters) {
+) : CoroutineWorker(context, workerParameters) {
 
-    override fun doWork(): Result {
-        try {
+    override suspend fun doWork(): Result {
+        return try {
             val applicationId = inputData.getString("APPLICATION_ID")
             val isUpdating = inputData.getBoolean("IS_UPDATING", false)
             applicationRepository.syncApplication(applicationId, isUpdating)
+            Result.success()
         } catch (e: Exception) {
-            return Result.retry()
+            Result.retry()
         }
-        return Result.success()
     }
 }

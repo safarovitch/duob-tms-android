@@ -2,9 +2,11 @@ package tj.abad.duobtms.ui.outcome.application
 
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import tj.abad.duobtms.data.remote.model.Client
 import tj.abad.duobtms.data.repository.ApplicationRepository
 import javax.inject.Inject
@@ -20,13 +22,17 @@ class ClientViewModel @Inject constructor(
     }
 
     fun getAllClients(search: String) {
-        clients.postValue(applicationRepository.getClients(search))
-
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                applicationRepository.getClients(search)
+            }
+            clients.postValue(result)
+        }
     }
 
-    fun returnNewClients(search: String): List<Client> {
-         return runBlocking(Dispatchers.IO) {
-             applicationRepository.getClients(search)
-         }
+    suspend fun returnNewClients(search: String): List<Client> {
+        return withContext(Dispatchers.IO) {
+            applicationRepository.getClients(search)
+        }
     }
 }
