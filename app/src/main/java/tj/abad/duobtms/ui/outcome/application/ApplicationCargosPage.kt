@@ -23,6 +23,7 @@ import com.android.decode.ReadListener
 import com.google.zxing.MultiFormatWriter
 import kotlinx.coroutines.launch
 import tj.abad.duobtms.R
+import tj.abad.duobtms.data.remote.model.Application
 import tj.abad.duobtms.data.remote.model.Cargo
 import tj.abad.duobtms.data.remote.model.CargoStatus
 import tj.abad.duobtms.data.remote.model.CargoStorage
@@ -49,19 +50,27 @@ fun ApplicationCargosPage(
     val warehouseId by applicationCargoViewModel.warehouseId.observeAsState()
     val client by applicationCargoViewModel.client.observeAsState()
     val cargoStorages by applicationCargoViewModel.cargoStorages.observeAsState(listOf())
-    val application = when {
-        applicationId != null -> {
-            applicationCargoViewModel.getApplicationById(applicationId)
+    var application by remember { mutableStateOf<Application?>(null) }
+    val applicationCargos = remember { mutableStateListOf<IncomeCargo>() }
+    
+    LaunchedEffect(applicationId, client) {
+        application = when {
+            applicationId != null -> {
+                applicationCargoViewModel.getApplicationById(applicationId)
+            }
+            client != null -> {
+                applicationCargoViewModel.getApplicationByClientId(client!!.id!!)
+            }
+            else -> null
         }
-        client != null -> {
-            applicationCargoViewModel.getApplicationByClientId(client!!.id!!)
-        }
-        else -> null
     }
-    val applicationCargos = remember {
+    
+    LaunchedEffect(application) {
         if (application != null) {
-            applicationCargoViewModel.getAllApplicationCargos(application.id).toMutableStateList()
-        } else mutableStateListOf()
+            val cargos = applicationCargoViewModel.getAllApplicationCargos(application!!.id)
+            applicationCargos.clear()
+            applicationCargos.addAll(cargos)
+        }
     }
     var sum by remember {
         mutableStateOf(0.0)
@@ -77,42 +86,33 @@ fun ApplicationCargosPage(
     val barcodeReadListener = ReadListener { DecodeResult ->
         focusMng.clearFocus()
         val barcode = DecodeResult.text.dropLast(1)
-        val cargo = applicationCargoViewModel.getIncomeCargoByBarcode(barcode)
-        if (cargo == null) {
-            scope.launch {
+        scope.launch {
+            val cargo = applicationCargoViewModel.getIncomeCargoByBarcode(barcode)
+            if (cargo == null) {
                 isSuccess.value = false
                 snackbarHostState.showSnackbar("Такого груза нет в базе!")
+                return@launch
             }
-        } else {
             if (cargo.clientId != clientId) {
-                scope.launch {
-                    isSuccess.value = false
-                    snackbarHostState.showSnackbar("Это груз другого клиента!")
-                }
-                return@ReadListener
+                isSuccess.value = false
+                snackbarHostState.showSnackbar("Это груз другого клиента!")
+                return@launch
             }
             if (cargo.cargoDtos[0].warehouseId != warehouseId) {
-                scope.launch {
-                    isSuccess.value = false
-                    snackbarHostState.showSnackbar("Этот груз не в складе!")
-                }
-                return@ReadListener
+                isSuccess.value = false
+                snackbarHostState.showSnackbar("Этот груз не в складе!")
+                return@launch
             }
             if (applicationCargos.find { v -> v.cargoDtos[0].barcode == barcode } == null) {
                 applicationCargos.add(cargo)
                 sum = getAmountOfChosenCargos(applicationCargos, cargoStorages)
-                scope.launch {
-                    isSuccess.value = true
-                    snackbarHostState.showSnackbar("Успешно загружено!")
-                }
+                isSuccess.value = true
+                snackbarHostState.showSnackbar("Успешно загружено!")
             } else {
-                scope.launch {
-                    isSuccess.value = false
-                    snackbarHostState.showSnackbar("Груз уже в заявке!")
-                }
+                isSuccess.value = false
+                snackbarHostState.showSnackbar("Груз уже в заявке!")
             }
         }
-
     }
 
     DisposableEffect(Unit) {
@@ -122,7 +122,8 @@ fun ApplicationCargosPage(
     }
 
     LaunchedEffect(Unit) {
-        if (application == null || application.status == CargoStatus.DRAFT) {
+        val currentApplication = application
+        if (currentApplication == null || currentApplication.status == CargoStatus.DRAFT) {
             applicationCargoViewModel.addScanListener(barcodeReadListener)
         }
         applicationCargoViewModel.getClientById(clientId)
@@ -154,11 +155,12 @@ fun ApplicationCargosPage(
                         sum = getAmountOfChosenCargos(applicationCargos, cargoStorages)
                     }
                     items(applicationCargos) { cargo ->
+                        val currentApplication = application
                         LoadCargoCard(
                             cargo = cargo,
                             index = applicationCargos.indexOf(cargo),
                             writer = writer,
-                            hasDelete = application == null || (application.status == CargoStatus.DRAFT)
+                            hasDelete = currentApplication == null || (currentApplication.status == CargoStatus.DRAFT)
                         ) {
                             applicationCargos.remove(it)
                             sum = getAmountOfChosenCargos(applicationCargos, cargoStorages)
@@ -184,7 +186,8 @@ fun ApplicationCargosPage(
                             .fillMaxWidth()
                             .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
                     ) {
-                        if (application == null || application.status == CargoStatus.DRAFT) {
+                        val currentApplication = application
+                        if (currentApplication == null || currentApplication.status == CargoStatus.DRAFT) {
                             OutlinedTextField(
                                 value = truckNumber.value ?: "",
                                 onValueChange = {
@@ -208,7 +211,7 @@ fun ApplicationCargosPage(
                                         .weight(1f)
                                 )
                                 Text(
-                                    text = application.numberVehicle!!,
+                                    text = currentApplication.numberVehicle!!,
                                     modifier = Modifier
                                         .padding(10.dp)
                                         .weight(1f)
@@ -248,15 +251,16 @@ fun ApplicationCargosPage(
                         }
 
                         Row {
-                            if (application != null) {
-                                when (application.status) {
+                            val currentApplication = application
+                            if (currentApplication != null) {
+                                when (currentApplication.status) {
                                     CargoStatus.ISSUED -> Text(text = "Грузы выданы!")
                                     CargoStatus.WAITING -> Text(text = "В ожидании оплаты!")
                                     CargoStatus.DRAFT -> {
                                         OutlinedButton(
                                             onClick = {
                                                 applicationCargoViewModel.changeDraftApplication(
-                                                    application.id,
+                                                    currentApplication.id,
                                                     getCargosIds(applicationCargos),
                                                     sum,
                                                     truckNumber.value
@@ -275,7 +279,7 @@ fun ApplicationCargosPage(
                                             onClick = {
                                                 if (truckNumber.value != null) {
                                                     applicationCargoViewModel.sendDraftApplication(
-                                                        application.id,
+                                                        currentApplication.id,
                                                         getCargosIds(applicationCargos),
                                                         sum, truckNumber.value!!
                                                     ) {
@@ -301,7 +305,7 @@ fun ApplicationCargosPage(
                                         Button(
                                             onClick = {
                                                 applicationCargoViewModel.changeApplicationStatus(
-                                                    application.id
+                                                    currentApplication.id
                                                 ) {
                                                     onBackPressed()
                                                 }
