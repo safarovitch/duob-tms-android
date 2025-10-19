@@ -14,10 +14,10 @@ interface IncomeCargoWithCargosDao {
     suspend fun deleteArchived()
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertAllIncomeCargos(entities: List<IncomeCargoEntity>): Void
+    suspend fun insertAllIncomeCargos(entities: List<IncomeCargoEntity>): List<Long>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertAllCargos(entities: List<CargoEntity>): Void
+    suspend fun insertAllCargos(entities: List<CargoEntity>): List<Long>
 
     @Transaction
     suspend fun insert(incomeCargoEntity: IncomeCargoEntity, cargoEntities: List<CargoEntity>): String {

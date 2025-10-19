@@ -11,7 +11,7 @@ interface CustomsCodeDao {
     fun insert(entity: CustomsCodeEntity): Long
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insertAll(entities: List<CustomsCodeEntity>): Void
+    suspend fun insertAll(entities: List<CustomsCodeEntity>): List<Long>
 
     @Query("SELECT * FROM ${CustomsCodeEntity.TABLE_NAME} WHERE deleted = 0")
     suspend fun getAll(): List<CustomsCodeEntity>

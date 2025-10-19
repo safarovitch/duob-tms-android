@@ -10,8 +10,8 @@ import tj.abad.duobtms.data.remote.model.Product
 @Immutable
 @Entity(tableName = TABLE_NAME, indices = [(Index(value = ["id"], unique = true))])
 data class ProductEntity(
-    @PrimaryKey
-    val id: Long? = null,
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
     val deleted: Boolean,
     val name: String,
     val defaultValue: Boolean

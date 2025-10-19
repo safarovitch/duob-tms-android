@@ -12,7 +12,7 @@ interface EmployeeDao {
     fun insert(entity: EmployeeEntity): Long
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insertAll(entities: List<EmployeeEntity>): Void
+    suspend fun insertAll(entities: List<EmployeeEntity>): List<Long>
 
     @Query("SELECT * FROM ${EmployeeEntity.TABLE_NAME} WHERE deleted = 0")
     fun getAll(): Flow<List<EmployeeEntity>>

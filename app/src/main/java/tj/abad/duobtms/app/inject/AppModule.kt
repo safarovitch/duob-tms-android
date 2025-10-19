@@ -24,7 +24,9 @@ object AppModule {
             appContext,
             AppDatabase::class.java,
             AppDatabase.NAME
-        ).build()
+        )
+        .fallbackToDestructiveMigration()
+        .build()
     }
 
     @[Provides Singleton]

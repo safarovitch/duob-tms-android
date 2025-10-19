@@ -11,9 +11,9 @@ interface ProviderDao {
     fun insert(entity: ProviderEntity): Long
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insertAll(entities: List<ProviderEntity>): Void
+    suspend fun insertAll(entities: List<ProviderEntity>): List<Long>
 
-    @Query("SELECT * FROM ${ProviderEntity.TABLE_NAME} WHERE deleted = 0 AND (code like :code OR name like :code) ORDER BY id LIMIT 30")
+    @Query("SELECT * FROM ${ProviderEntity.TABLE_NAME} WHERE deleted = 0 AND (code LIKE '%' || :code || '%' OR name LIKE '%' || :code || '%') ORDER BY id LIMIT 30")
     suspend fun getAll(code: String): List<ProviderEntity>
 
     @Query("SELECT * FROM ${ProviderEntity.TABLE_NAME} t WHERE t.id=:charId AND t.deleted = 0 ORDER BY t.name")

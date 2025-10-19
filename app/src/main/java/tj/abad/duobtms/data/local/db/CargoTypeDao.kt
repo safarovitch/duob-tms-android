@@ -11,7 +11,7 @@ interface CargoTypeDao {
     fun insert(entity: CargoTypeEntity): Long
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insertAll(entities: List<CargoTypeEntity>): Void
+    suspend fun insertAll(entities: List<CargoTypeEntity>): List<Long>
 
     @Query("SELECT * FROM ${CargoTypeEntity.TABLE_NAME} WHERE deleted = 0")
     suspend fun getAll(): List<CargoTypeEntity>

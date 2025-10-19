@@ -12,7 +12,7 @@ interface TariffDao {
     fun insert(entity: TariffEntity): Long
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insertAll(entities: List<TariffEntity>): Void
+    suspend fun insertAll(entities: List<TariffEntity>): List<Long>
 
     @Query("SELECT * FROM ${TariffEntity.TABLE_NAME} WHERE deleted = 0 ")
     suspend fun getAll(): List<TariffEntity>

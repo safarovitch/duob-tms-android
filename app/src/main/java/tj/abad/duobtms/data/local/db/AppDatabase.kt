@@ -28,7 +28,7 @@ import tj.abad.duobtms.data.local.model.*
 @TypeConverters(DateTypeConverter::class)
 abstract class AppDatabase : RoomDatabase() {
     companion object {
-        const val DB_VERSION = 1
+        const val DB_VERSION = 2
         const val NAME = "duobtms.db"
     }
 

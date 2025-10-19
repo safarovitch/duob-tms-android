@@ -11,7 +11,7 @@ class Product(
 ) {
     fun toEntity(): ProductEntity {
         return ProductEntity(
-            id = id,
+            id = id ?: 0L,
             deleted = deleted,
             name = name,
             defaultValue = defaultValue

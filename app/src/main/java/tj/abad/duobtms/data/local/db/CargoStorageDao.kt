@@ -12,7 +12,7 @@ interface CargoStorageDao {
     fun insert(entity: CargoStorageEntity): Long
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insertAll(entities: List<CargoStorageEntity>): Void
+    suspend fun insertAll(entities: List<CargoStorageEntity>): List<Long>
 
     @Query("SELECT * FROM ${CargoStorageEntity.TABLE_NAME}")
     suspend fun getAll(): List<CargoStorageEntity>
