@@ -8,6 +8,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import tj.abad.duobtms.data.cache.CacheManager
 import tj.abad.duobtms.data.local.db.*
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.device.PrinterBtBinder
@@ -27,6 +28,12 @@ object AppModule {
         )
         .fallbackToDestructiveMigration()
         .build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideCacheManager(): CacheManager {
+        return CacheManager()
     }
 
     @[Provides Singleton]

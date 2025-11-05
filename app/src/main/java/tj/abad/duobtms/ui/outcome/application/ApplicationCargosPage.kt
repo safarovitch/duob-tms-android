@@ -29,6 +29,7 @@ import tj.abad.duobtms.data.remote.model.CargoStatus
 import tj.abad.duobtms.data.remote.model.CargoStorage
 import tj.abad.duobtms.data.remote.model.IncomeCargo
 import tj.abad.duobtms.ui.InsetAwareTopAppBar
+import tj.abad.duobtms.ui.components.ShimmerCargoCard
 import tj.abad.duobtms.ui.road.loading.LoadCargoCard
 import tj.abad.duobtms.utils.clearFocusOnKeyboardDismiss
 import tj.abad.duobtms.utils.supportWideScreen
@@ -50,6 +51,7 @@ fun ApplicationCargosPage(
     val warehouseId by applicationCargoViewModel.warehouseId.observeAsState()
     val client by applicationCargoViewModel.client.observeAsState()
     val cargoStorages by applicationCargoViewModel.cargoStorages.observeAsState(listOf())
+    val isLoading by applicationCargoViewModel.isLoading.observeAsState(false)
     var application by remember { mutableStateOf<Application?>(null) }
     val applicationCargos = remember { mutableStateListOf<IncomeCargo>() }
     
@@ -154,17 +156,23 @@ fun ApplicationCargosPage(
                     if (application != null) {
                         sum = getAmountOfChosenCargos(applicationCargos, cargoStorages)
                     }
-                    items(applicationCargos) { cargo ->
-                        val currentApplication = application
-                        LoadCargoCard(
-                            cargo = cargo,
-                            index = applicationCargos.indexOf(cargo),
-                            writer = writer,
-                            hasDelete = currentApplication == null || (currentApplication.status == CargoStatus.DRAFT)
-                        ) {
-                            applicationCargos.remove(it)
-                            sum = getAmountOfChosenCargos(applicationCargos, cargoStorages)
-                            Toast.makeText(context, "Успешно удалено!", Toast.LENGTH_SHORT).show()
+                    if (isLoading) {
+                        items(5) { // Show 5 shimmer cards while loading
+                            ShimmerCargoCard()
+                        }
+                    } else {
+                        items(applicationCargos) { cargo ->
+                            val currentApplication = application
+                            LoadCargoCard(
+                                cargo = cargo,
+                                index = applicationCargos.indexOf(cargo),
+                                writer = writer,
+                                hasDelete = currentApplication == null || (currentApplication.status == CargoStatus.DRAFT)
+                            ) {
+                                applicationCargos.remove(it)
+                                sum = getAmountOfChosenCargos(applicationCargos, cargoStorages)
+                                Toast.makeText(context, "Успешно удалено!", Toast.LENGTH_SHORT).show()
+                            }
                         }
                     }
                 }

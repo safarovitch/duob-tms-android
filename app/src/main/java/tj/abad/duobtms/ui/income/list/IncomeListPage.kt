@@ -11,6 +11,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.runtime.*
@@ -44,7 +45,7 @@ fun IncomeListPage(
     addNewIncome: () -> Unit,
     navigateToCargo: (String) -> Unit,
     listViewModel: IncomeListViewModel,
-    openDrawer: () -> Unit,
+    onBackPressed: () -> Unit,
     scaffoldState: ScaffoldState = rememberScaffoldState()
 ) {
     val readListener = ReadListener { DecodeResult ->
@@ -79,10 +80,10 @@ fun IncomeListPage(
                 InsetAwareTopAppBar(
                     title = { Text(stringResource(id = R.string.income_cargo_list)) },
                     navigationIcon = {
-                        IconButton(onClick = openDrawer) {
+                        IconButton(onClick = onBackPressed) {
                             Icon(
-                                imageVector = Icons.Filled.Menu,
-                                contentDescription = stringResource(id = R.string.close)
+                                imageVector = Icons.Filled.ArrowBack,
+                                contentDescription = "Back"
                             )
                         }
                     }

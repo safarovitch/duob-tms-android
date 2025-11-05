@@ -68,26 +68,6 @@ fun MainContainer(viewModel: BaseViewModel, setBluetooth: () -> Unit) {
                 }
                 BottomSheetScaffold(
                     scaffoldState = bScaffoldState,
-                    drawerContent = {
-                        AppDrawer(
-                            currentRoute = currentRoute,
-                            navigateToHome = { navController.navigate(MainDestinations.HOME_ROUTE) },
-                            navigateToLoadingIntoRoad = {
-                                navController.navigate(MainDestinations.ROAD_ROUTE + "/false")
-                            },
-                            navigateToIncomeFromRoad = {
-                                navController.navigate(MainDestinations.ROAD_ROUTE + "/true")
-                            },
-                            navigateToApplications = {
-                                navController.navigate(MainDestinations.APPLICATIONS)
-                            },
-                            closeDrawer = { coroutineScope.launch { bScaffoldState.drawerState.close() } },
-                            logoutUser = { viewModel.logOutUser() },
-                            syncApp = { viewModel.syncApp(context) },
-                            userName = userName ?: "",
-                            userImageUrl = userImageUrl ?: ""
-                        )
-                    },
                     sheetContent = {
                         SheetContent {
                             SheetExpanded {

@@ -6,6 +6,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import tj.abad.duobtms.data.cache.CacheManager
 import tj.abad.duobtms.data.local.db.AppDatabase
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.remote.api.*
@@ -45,8 +46,9 @@ object RepositoryModule {
         api: RoadApi,
         db: AppDatabase,
         dsm: DataStoreManager,
-        @ApplicationContext cnt: Context
-    ): RoadRepository = RoadRepository(api, db, dsm, cnt)
+        @ApplicationContext cnt: Context,
+        cacheManager: CacheManager
+    ): RoadRepository = RoadRepository(api, db, dsm, cnt, cacheManager)
 
     @Provides
     @Singleton
@@ -54,6 +56,7 @@ object RepositoryModule {
         api: ApplicationApi,
         db: AppDatabase,
         dsm: DataStoreManager,
-        @ApplicationContext cnt: Context
-    ): ApplicationRepository = ApplicationRepository(api, db, dsm, cnt)
+        @ApplicationContext cnt: Context,
+        cacheManager: CacheManager
+    ): ApplicationRepository = ApplicationRepository(api, db, dsm, cnt, cacheManager)
 }

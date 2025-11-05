@@ -6,6 +6,7 @@ import androidx.work.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import tj.abad.duobtms.data.cache.CacheManager
 import tj.abad.duobtms.data.local.db.AppDatabase
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.local.store.DataStoreManager.Companion.IS_LOADING
@@ -22,7 +23,8 @@ open class RoadRepository(
     private val api: RoadApi,
     private val db: AppDatabase,
     private val dataStoreManager: DataStoreManager,
-    private val context: Context
+    private val context: Context,
+    private val cacheManager: CacheManager
 ) {
 
 
@@ -119,8 +121,22 @@ open class RoadRepository(
 
     suspend fun getAllCargosByRoadId(roadId: Long): List<IncomeCargo> {
         dataStoreManager.storeValue(IS_LOADING, true)
+        
+        // Check cache first
+        val cacheKey = "cargos_road_$roadId"
+        val cachedCargos = cacheManager.listCache[cacheKey] as? List<IncomeCargo>
+        if (cachedCargos != null) {
+            dataStoreManager.storeValue(IS_LOADING, false)
+            return cachedCargos
+        }
+        
+        // If not in cache, fetch from database
         val incomesCargos = db.incomeCargoWithCargosDao().getCargosByRoadIdWithIncomeCargoAndClient(roadId)
             .map { it.toIncomeCargo() }
+        
+        // Cache the results
+        cacheManager.listCache[cacheKey] = incomesCargos
+        
         dataStoreManager.storeValue(IS_LOADING, false)
         return incomesCargos
     }

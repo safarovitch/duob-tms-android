@@ -6,6 +6,7 @@ import androidx.work.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import tj.abad.duobtms.data.cache.CacheManager
 import tj.abad.duobtms.data.local.db.AppDatabase
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.local.store.DataStoreManager.Companion.IS_LOADING
@@ -20,7 +21,8 @@ open class ApplicationRepository(
     private val api: ApplicationApi,
     private val db: AppDatabase,
     private val dataStoreManager: DataStoreManager,
-    private val context: Context
+    private val context: Context,
+    private val cacheManager: CacheManager
 ) {
 
     suspend fun getNewApplications() {
@@ -48,7 +50,19 @@ open class ApplicationRepository(
     }
 
     suspend fun getAllCargoStorages(): List<CargoStorage> {
-        return db.cargoStorageDao().getAll().map { it.toDto() }
+        // Check cache first
+        val cachedCargoStorages = cacheManager.getCargoStorages()
+        if (cachedCargoStorages != null) {
+            return cachedCargoStorages
+        }
+        
+        // If not in cache, fetch from database
+        val cargoStorages = db.cargoStorageDao().getAll().map { it.toDto() }
+        
+        // Cache the results
+        cacheManager.putCargoStorages(cargoStorages)
+        
+        return cargoStorages
     }
 
     suspend fun getApplicationByClientId(clientId: Long): Application? {
@@ -64,11 +78,37 @@ open class ApplicationRepository(
     }
 
     suspend fun getClients(search: String): List<Client> {
-        return db.clientDao().getAll("%$search%").map { it.toDto() }
+        // Check cache first
+        val cachedClients = cacheManager.getClients(search)
+        if (cachedClients != null) {
+            return cachedClients
+        }
+        
+        // If not in cache, fetch from database
+        val clients = db.clientDao().getAll("%$search%").map { it.toDto() }
+        
+        // Cache the results
+        cacheManager.putClients(search, clients)
+        
+        return clients
     }
 
     suspend fun getClientById(clientId: Long): Client? {
-        return db.clientDao().getClient(clientId)?.toDto()
+        // Check cache first
+        val cachedClient = cacheManager.getClient(clientId)
+        if (cachedClient != null) {
+            return cachedClient
+        }
+        
+        // If not in cache, fetch from database
+        val client = db.clientDao().getClient(clientId)?.toDto()
+        
+        // Cache the result if found
+        if (client != null) {
+            cacheManager.putClient(client)
+        }
+        
+        return client
     }
 
     suspend fun getCargoByBarcode(barcode: String): Cargo? {
@@ -110,6 +150,9 @@ open class ApplicationRepository(
         // Use batch update for better performance
         db.cargoDao().updateCargosForApplication(cargoIds, application.id, CargoStatus.WAITING)
         db.applicationDao().insert(listOf(application))
+        
+        // Clear relevant caches
+        cacheManager.clearClientCache()
 
         val constraint = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
             .setRequiresBatteryNotLow(true).build()

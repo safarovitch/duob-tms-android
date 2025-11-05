@@ -30,8 +30,9 @@ open class BaseViewModel @Inject constructor(
     val _btList = MutableLiveData<List<DeviceModel>>(arrayListOf())
 
     init {
+        // Ensure loading state starts as false
         viewModelScope.launch {
-            dataStoreManager.storeValue(IS_LOADING, true)
+            dataStoreManager.storeValue(IS_LOADING, false)
         }
     }
 

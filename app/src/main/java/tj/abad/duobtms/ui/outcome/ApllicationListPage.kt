@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -20,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import tj.abad.duobtms.R
 import tj.abad.duobtms.data.remote.model.Application
 import tj.abad.duobtms.ui.InsetAwareTopAppBar
+import tj.abad.duobtms.ui.components.ShimmerApplicationCard
 import tj.abad.duobtms.utils.supportWideScreen
 
 @Composable
@@ -27,11 +29,12 @@ fun ApplicationListPage(
     addNewApplication: () -> Unit,
     navigateToApplicationDetail: (Long?, String?) -> Unit,
     listViewModel: ApplicationViewModel,
-    openDrawer: () -> Unit,
+    onBackPressed: () -> Unit,
     scaffoldState: ScaffoldState = rememberScaffoldState()
 ) {
 
     val applicationList by listViewModel.applicationList.observeAsState()
+    val isLoading by listViewModel.isLoading.observeAsState(false)
 
     LaunchedEffect(Unit) {
         listViewModel.getAllApplications()
@@ -44,10 +47,10 @@ fun ApplicationListPage(
                 InsetAwareTopAppBar(
                     title = { Text(stringResource(id = R.string.applications)) },
                     navigationIcon = {
-                        IconButton(onClick = openDrawer) {
+                        IconButton(onClick = onBackPressed) {
                             Icon(
-                                imageVector = Icons.Filled.Menu,
-                                contentDescription = stringResource(id = R.string.close)
+                                imageVector = Icons.Filled.ArrowBack,
+                                contentDescription = "Back"
                             )
                         }
                     }
@@ -59,9 +62,15 @@ fun ApplicationListPage(
                         .fillMaxSize()
                         .padding(12.dp)
                 ) {
-                    items(applicationList!!) { application ->
-                        ApplicationCard(application = application) {
-                            navigateToApplicationDetail(it.clientId, it.id)
+                    if (isLoading) {
+                        items(5) { // Show 5 shimmer cards while loading
+                            ShimmerApplicationCard()
+                        }
+                    } else {
+                        items(applicationList!!) { application ->
+                            ApplicationCard(application = application) {
+                                navigateToApplicationDetail(it.clientId, it.id)
+                            }
                         }
                     }
                 }

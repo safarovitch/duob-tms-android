@@ -1,5 +1,6 @@
 package tj.abad.duobtms.ui.outcome
 
+import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -17,9 +18,13 @@ class ApplicationViewModel @Inject constructor(
     val dataStoreManager: DataStoreManager
 ) : ViewModel() {
     val applicationList = MutableLiveData<List<Application>>(listOf())
+    private val _isLoading = MutableLiveData<Boolean>(false)
+    val isLoading: LiveData<Boolean> = _isLoading
 
     fun getAllApplications() = viewModelScope.launch {
+        _isLoading.postValue(true)
         applicationList.postValue(applicationRepository.getApplications())
+        _isLoading.postValue(false)
         dataStoreManager.storeValue(IS_LOADING, false)
     }
 

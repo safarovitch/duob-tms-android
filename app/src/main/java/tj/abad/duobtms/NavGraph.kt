@@ -4,9 +4,11 @@ import androidx.compose.material.BottomSheetScaffoldState
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -14,7 +16,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.navigation.compose.rememberNavController
+import androidx.compose.runtime.livedata.observeAsState
 import kotlinx.coroutines.launch
+import tj.abad.duobtms.ui.home.HomeScreen
 import tj.abad.duobtms.ui.income.cargo.CargoEditPage
 import tj.abad.duobtms.ui.income.cargo.CargoPage
 import tj.abad.duobtms.ui.income.income.IncomePage
@@ -37,23 +41,29 @@ fun NavGraph(
     openSheet: () -> Unit
 ) {
     val actions = remember(navController) { MainActions(navController) }
-    val coroutineScope = rememberCoroutineScope()
-    val openDrawer: () -> Unit = {
-        coroutineScope.launch {
-            scaffoldState.drawerState.open()
-        }
-    }
+    val context = LocalContext.current
 
     NavHost(
         navController = navController,
         startDestination = startDestination
     ) {
         composable(MainDestinations.HOME_ROUTE) {
-            IncomeListPage(
-                listViewModel = hiltViewModel(),
-                openDrawer = openDrawer,
-                addNewIncome = actions.navigateToIncomeCargo,
-                navigateToCargo = actions.navigateToCargo
+            val homeViewModel = hiltViewModel<BaseViewModel>()
+            val userName by homeViewModel.userName.observeAsState()
+            HomeScreen(
+                onNavigateToIncomeCargo = actions.navigateToIncomeCargo,
+                onNavigateToApplications = actions.navigateToApplications,
+                onNavigateToRoadLoading = actions.navigateToRoadLoading,
+                onNavigateToIncomeFromRoad = actions.navigateToIncomeFromRoad,
+                onNavigateToSync = { 
+                    android.util.Log.d("NavGraph", "Sync button clicked")
+                    homeViewModel.syncApp(context) 
+                },
+                onNavigateToLogout = { 
+                    android.util.Log.d("NavGraph", "Logout button clicked")
+                    homeViewModel.logOutUser() 
+                },
+                userName = userName ?: ""
             )
         }
 
@@ -65,10 +75,19 @@ fun NavGraph(
             )
         }
 
+        composable(MainDestinations.INCOME_LIST_ROUTE) {
+            IncomeListPage(
+                listViewModel = hiltViewModel(),
+                onBackPressed = actions.upPress,
+                addNewIncome = actions.navigateToIncomeCargo,
+                navigateToCargo = actions.navigateToCargo
+            )
+        }
+
         composable(MainDestinations.APPLICATIONS) {
             ApplicationListPage(
                 listViewModel = hiltViewModel(),
-                openDrawer = openDrawer,
+                onBackPressed = actions.upPress,
                 addNewApplication = actions.navigateToCreateApplication,
                 navigateToApplicationDetail = actions.navigateToApplicationCargosPage
             )
@@ -196,8 +215,26 @@ class MainActions(navController: NavHostController) {
     }
 
     val navigateToIncomeCargo: () -> Unit = {
-        navController.navigate(MainDestinations.INCOME_ROUTE)
+        android.util.Log.d("NavGraph", "navigateToIncomeCargo called")
+        navController.navigate(MainDestinations.INCOME_LIST_ROUTE)
     }
+    
+    val navigateToApplications: () -> Unit = {
+        android.util.Log.d("NavGraph", "navigateToApplications called")
+        navController.navigate(MainDestinations.APPLICATIONS)
+    }
+    
+    val navigateToRoadLoading: () -> Unit = {
+        android.util.Log.d("NavGraph", "navigateToRoadLoading called")
+        navController.navigate(MainDestinations.ROAD_ROUTE + "/false")
+    }
+    
+    val navigateToIncomeFromRoad: () -> Unit = {
+        android.util.Log.d("NavGraph", "navigateToIncomeFromRoad called")
+        navController.navigate(MainDestinations.ROAD_ROUTE + "/true")
+    }
+    
+    
     val upPress: () -> Unit = {
         navController.navigateUp()
     }

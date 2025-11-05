@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import tj.abad.duobtms.R
 import tj.abad.duobtms.data.remote.model.Client
 import tj.abad.duobtms.ui.InsetAwareTopAppBar
+import tj.abad.duobtms.ui.components.ShimmerClientCard
 import tj.abad.duobtms.ui.income.income.Answer
 import tj.abad.duobtms.ui.income.income.IncomeViewModel
 
@@ -36,6 +37,7 @@ fun ClientPage(
     viewModel: ClientViewModel
 ) {
     val options by viewModel.clients.observeAsState()
+    val isLoading by viewModel.isLoading.observeAsState(false)
     val focusMng = LocalFocusManager.current
 
     val (selectedOption, onOptionSelected) = remember { mutableStateOf<Client?>(null) }
@@ -96,15 +98,16 @@ fun ClientPage(
                 })
 
             ) }
-            items(searchedOptions!!) {
-//                Column(modifier = Modifier.padding(it)) {
-
+            if (isLoading) {
+                items(5) { // Show 5 shimmer cards while loading
+                    ShimmerClientCard()
+                }
+            } else {
+                items(searchedOptions!!) {
                     text ->
                         val onClickHandle = {
                             onOptionSelected(text)
                             navigateToApplicationCargo(text.id!!, null)
-//                val index = options!!.indexOf(text)
-//                onAnswerSelected(options!![index])
                             Unit
                         }
                         val optionSelected = text == selectedOption
@@ -151,7 +154,7 @@ fun ClientPage(
                                     )
                                 )
                             }
-//                        }
+                        }
                 }
             }
         }

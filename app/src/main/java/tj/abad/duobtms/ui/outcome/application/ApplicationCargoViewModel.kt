@@ -1,6 +1,7 @@
 package tj.abad.duobtms.ui.outcome.application
 
 import android.view.KeyCharacterMap
+import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.asLiveData
@@ -26,6 +27,8 @@ class ApplicationCargoViewModel @Inject constructor(
     val warehouseId = dataStoreManager.warehouseId.asLiveData()
     val cargoStorages = MutableLiveData<List<CargoStorage>>()
     val client = MutableLiveData<Client>()
+    private val _isLoading = MutableLiveData<Boolean>(false)
+    val isLoading: LiveData<Boolean> = _isLoading
 
     init {
         if (KeyCharacterMap.deviceHasKey(BarcodeManager.KEYCODE_BARCODE)) {
@@ -81,7 +84,10 @@ class ApplicationCargoViewModel @Inject constructor(
     }
 
     suspend fun getAllApplicationCargos(applicationId: String): List<IncomeCargo> {
-        return applicationRepository.getApplicationCargos(applicationId)
+        _isLoading.postValue(true)
+        val result = applicationRepository.getApplicationCargos(applicationId)
+        _isLoading.postValue(false)
+        return result
     }
 
     fun getAllCargoStorages() = viewModelScope.launch {

@@ -81,7 +81,7 @@ class DataStoreManager(private val context: Context) {
     }
 
     val isLoading: Flow<Boolean> = context.datastore.data.map { preferences ->
-        preferences[IS_LOADING] ?: true
+        preferences[IS_LOADING] ?: false
     }
 
     val userName: Flow<String> = context.datastore.data.map { preferences ->

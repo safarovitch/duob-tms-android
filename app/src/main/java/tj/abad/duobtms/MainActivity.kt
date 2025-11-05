@@ -56,7 +56,7 @@ class MainActivity : ComponentActivity() {
         })
         setContent {
             MainContainer(viewModel = hiltViewModel(), setBluetooth = { setBluetooth() })
-            baseViewModel.syncApp(this)
+            // Removed automatic sync on app launch - user can sync manually from home screen
         }
     }
 
