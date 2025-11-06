@@ -38,6 +38,9 @@ object NetworkModule {
                         .apply { level = HttpLoggingInterceptor.Level.BODY }
                 )
             }
+            .connectTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
+            .readTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
+            .writeTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
             .cache(Cache(context.cacheDir, 5L * 1024 * 1024))
             .addInterceptor { forceCache(it, getT(dataStoreManager), dataStoreManager) }
             .build()

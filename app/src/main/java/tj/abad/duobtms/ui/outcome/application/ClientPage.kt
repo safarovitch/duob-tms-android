@@ -17,11 +17,13 @@ import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import android.widget.Toast
 import tj.abad.duobtms.R
 import tj.abad.duobtms.data.remote.model.Client
 import tj.abad.duobtms.ui.InsetAwareTopAppBar
@@ -39,13 +41,18 @@ fun ClientPage(
     val options by viewModel.clients.observeAsState()
     val isLoading by viewModel.isLoading.observeAsState(false)
     val focusMng = LocalFocusManager.current
+    val context = LocalContext.current
 
     val (selectedOption, onOptionSelected) = remember { mutableStateOf<Client?>(null) }
     val (searchTxt, onSearchTxtChanged) = remember { mutableStateOf("") }
-    val (searchedOptions, onOptionsSearched) = remember { mutableStateOf(options) }
+    val (searchedOptions, onOptionsSearched) = remember { mutableStateOf<List<Client>?>(null) }
 
-    LaunchedEffect(Unit) {
-        onOptionsSearched(options)
+    LaunchedEffect(options) {
+        if (options != null) {
+            if (searchTxt.isEmpty()) {
+                onOptionsSearched(options)
+            }
+        }
     }
 
     Scaffold(
@@ -71,7 +78,7 @@ fun ClientPage(
                         val results = viewModel.returnNewClients(searchTxt)
                         onOptionsSearched(results)
                     } else {
-                        onOptionsSearched(options)
+                        onOptionsSearched(options ?: emptyList())
                     }
                 }
                 
@@ -93,7 +100,8 @@ fun ClientPage(
                     .fillMaxWidth(),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = {
-                    onOptionsSearched(options?.filter { v -> v.code.contains(searchTxt, true) })
+                    val filtered = options?.filter { v -> v.code.contains(searchTxt, true) } ?: emptyList()
+                    onOptionsSearched(filtered)
                     focusMng.clearFocus()
                 })
 
@@ -103,11 +111,16 @@ fun ClientPage(
                     ShimmerClientCard()
                 }
             } else {
-                items(searchedOptions!!) {
+                val displayOptions = searchedOptions ?: options ?: emptyList()
+                items(displayOptions) {
                     text ->
                         val onClickHandle = {
                             onOptionSelected(text)
-                            navigateToApplicationCargo(text.id!!, null)
+                            if (text.id != null) {
+                                navigateToApplicationCargo(text.id, null)
+                            } else {
+                                Toast.makeText(context, "Ошибка: у клиента отсутствует ID", Toast.LENGTH_SHORT).show()
+                            }
                             Unit
                         }
                         val optionSelected = text == selectedOption

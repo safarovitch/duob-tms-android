@@ -17,8 +17,10 @@ import tj.abad.duobtms.data.remote.model.CargoStatus
         Index(value = ["status"]),
         Index(value = ["deleted"]),
         Index(value = ["archived"]),
+        Index(value = ["syncStatus"]),
         Index(value = ["clientId", "status", "deleted"]),
-        Index(value = ["status", "deleted"])
+        Index(value = ["status", "deleted"]),
+        Index(value = ["syncStatus", "deleted"])
     ]
 )
 data class ApplicationEntity(
@@ -30,7 +32,9 @@ data class ApplicationEntity(
     var numberVehicle: String?,
     var status: CargoStatus,
     val createdById: Long,
-    var archived: Boolean? = false
+    var archived: Boolean? = false,
+    var syncStatus: SyncStatus = SyncStatus.NOT_SYNCED,
+    var lastSyncAttempt: Long? = null
 ) {
     companion object {
         const val TABLE_NAME = "applications"

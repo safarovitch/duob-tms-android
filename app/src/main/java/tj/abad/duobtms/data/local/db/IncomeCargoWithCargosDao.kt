@@ -5,6 +5,7 @@ import tj.abad.duobtms.data.local.model.CargoEntity
 import tj.abad.duobtms.data.local.model.CargoWithIncomeCargoAndClient
 import tj.abad.duobtms.data.local.model.IncomeCargoEntity
 import tj.abad.duobtms.data.local.model.IncomeCargoWithCargos
+import tj.abad.duobtms.data.local.model.SyncStatus
 
 @Dao
 interface IncomeCargoWithCargosDao {
@@ -101,6 +102,9 @@ interface IncomeCargoWithCargosDao {
         ORDER BY c.id DESC
     """)
     suspend fun getCargosByRoadIdWithIncomeCargoAndClient(roadId: Long): List<CargoWithIncomeCargoAndClient>
+
+    @Query("SELECT * FROM ${IncomeCargoEntity.TABLE_NAME} WHERE deleted = 0 AND (syncStatus != :syncedStatus OR syncStatus IS NULL)")
+    suspend fun getUnsyncedIncomeCargos(syncedStatus: SyncStatus = SyncStatus.SYNCED): List<IncomeCargoEntity>
 //    @Transaction
 //    @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} WHERE incomeCargoId = :incomeId")
 //    fun getCargosByIncomeCargoId(incomeId: Long): List<CargoEntity>

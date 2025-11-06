@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import tj.abad.duobtms.data.cache.CacheManager
 import tj.abad.duobtms.data.local.db.AppDatabase
+import tj.abad.duobtms.data.local.model.SyncStatus
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.local.store.DataStoreManager.Companion.IS_LOADING
 import tj.abad.duobtms.data.remote.api.ApplicationApi
@@ -159,7 +160,10 @@ open class ApplicationRepository(
         val applicationId =
             workDataOf("APPLICATION_ID" to application.id, "IS_UPDATING" to false)
         val workRequest = OneTimeWorkRequestBuilder<ApplicationSyncToServerWorker>()
-            .setConstraints(constraint).setInputData(applicationId).build()
+            .setConstraints(constraint)
+            .setInputData(applicationId)
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, java.util.concurrent.TimeUnit.SECONDS)
+            .build()
         val cargoWorkRequestList = mutableListOf<OneTimeWorkRequest>()
 
         cargoIds.forEach {
@@ -168,7 +172,10 @@ open class ApplicationRepository(
             db.cargoDao().insert(cargo)
             val cargoBarcodeData = workDataOf("CARGO_BARCODE" to cargo.barcode)
             val cargoWorkRequest = OneTimeWorkRequestBuilder<SyncCargoWorker>()
-                .setConstraints(constraint).setInputData(cargoBarcodeData).build()
+                .setConstraints(constraint)
+                .setInputData(cargoBarcodeData)
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, java.util.concurrent.TimeUnit.SECONDS)
+                .build()
             cargoWorkRequestList.add(cargoWorkRequest)
         }
         WorkManager.getInstance(context).beginWith(workRequest).then(cargoWorkRequestList)
@@ -225,16 +232,40 @@ open class ApplicationRepository(
         onSuccess()
     }
 
+    suspend fun getUnsyncedApplications(): List<tj.abad.duobtms.data.local.model.ApplicationEntity> {
+        return db.applicationDao().getUnsyncedApplications()
+    }
+
     suspend fun syncApplication(applicationId: String?, isUpdating: Boolean) {
         if (applicationId != null) {
-            val application = db.applicationDao().getById(applicationId = applicationId).toDto()
-            if (isUpdating) {
-                api.updateApplication(application)
-            } else {
-                api.postApplication(application)
+            val applicationEntity = db.applicationDao().getById(applicationId = applicationId)
+            val application = applicationEntity.toDto()
+            
+            // Mark as syncing
+            applicationEntity.syncStatus = SyncStatus.SYNCING
+            applicationEntity.lastSyncAttempt = System.currentTimeMillis()
+            db.applicationDao().insert(listOf(applicationEntity))
+            
+            try {
+                if (isUpdating) {
+                    api.updateApplication(application)
+                } else {
+                    api.postApplication(application)
+                }
+                
+                // Mark as synced on success
+                applicationEntity.syncStatus = SyncStatus.SYNCED
+                applicationEntity.lastSyncAttempt = System.currentTimeMillis()
+                db.applicationDao().insert(listOf(applicationEntity))
+            } catch (e: Exception) {
+                // Mark as failed on error
+                applicationEntity.syncStatus = SyncStatus.FAILED
+                applicationEntity.lastSyncAttempt = System.currentTimeMillis()
+                db.applicationDao().insert(listOf(applicationEntity))
+                throw e
             }
         } else {
-            throw Exception()
+            throw Exception("Application ID is null")
         }
     }
 
@@ -269,7 +300,10 @@ open class ApplicationRepository(
         val applicationIdData =
             workDataOf("APPLICATION_ID" to application.id, "IS_UPDATING" to true)
         val workRequest = OneTimeWorkRequestBuilder<ApplicationSyncToServerWorker>()
-            .setConstraints(constraint).setInputData(applicationIdData).build()
+            .setConstraints(constraint)
+            .setInputData(applicationIdData)
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, java.util.concurrent.TimeUnit.SECONDS)
+            .build()
         WorkManager.getInstance(context).beginWith(workRequest).then(cargoWorkRequestList)
             .enqueue()
         dataStoreManager.storeValue(IS_LOADING, false)
@@ -293,7 +327,10 @@ open class ApplicationRepository(
         val applicationData =
             workDataOf("APPLICATION_ID" to applicationId, "IS_UPDATING" to false)
         val workRequest = OneTimeWorkRequestBuilder<ApplicationSyncToServerWorker>()
-            .setConstraints(constraint).setInputData(applicationData).build()
+            .setConstraints(constraint)
+            .setInputData(applicationData)
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, java.util.concurrent.TimeUnit.SECONDS)
+            .build()
         val cargoWorkRequestList = mutableListOf<OneTimeWorkRequest>()
         val applicationCargos = db.cargoDao().getAllCargosByApplicationId(applicationId)
         val deleted = applicationCargos.filter { !cargoIds.contains(it.id) }
@@ -307,7 +344,10 @@ open class ApplicationRepository(
             db.cargoDao().insert(cargo)
             val cargoBarcodeData = workDataOf("CARGO_BARCODE" to cargo.barcode)
             val cargoWorkRequest = OneTimeWorkRequestBuilder<SyncCargoWorker>()
-                .setConstraints(constraint).setInputData(cargoBarcodeData).build()
+                .setConstraints(constraint)
+                .setInputData(cargoBarcodeData)
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, java.util.concurrent.TimeUnit.SECONDS)
+                .build()
             cargoWorkRequestList.add(cargoWorkRequest)
         }
         WorkManager.getInstance(context).beginWith(workRequest).then(cargoWorkRequestList)

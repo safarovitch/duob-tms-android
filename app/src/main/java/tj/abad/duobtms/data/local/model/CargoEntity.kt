@@ -23,10 +23,12 @@ import java.util.*
         Index(value = ["applicationId"]),
         Index(value = ["warehouseId"]),
         Index(value = ["deleted"]),
+        Index(value = ["syncStatus"]),
         Index(value = ["barcode", "deleted"]),
         Index(value = ["incomeCargoId", "deleted"]),
         Index(value = ["roadId", "deleted"]),
-        Index(value = ["applicationId", "deleted"])
+        Index(value = ["applicationId", "deleted"]),
+        Index(value = ["syncStatus", "deleted"])
     ]
 )
 data class CargoEntity(
@@ -45,7 +47,9 @@ data class CargoEntity(
     var dateOfIssue: LocalDateTime? = null,
     var dateOfReturn: LocalDateTime? = null,
     var cargoStorageId: Long? = null,
-    var archived: Boolean? = false
+    var archived: Boolean? = false,
+    var syncStatus: SyncStatus = SyncStatus.NOT_SYNCED,
+    var lastSyncAttempt: Long? = null
 ) {
     companion object {
         const val TABLE_NAME = "cargos"

@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import tj.abad.duobtms.data.cache.CacheManager
 import tj.abad.duobtms.data.local.db.AppDatabase
+import tj.abad.duobtms.data.local.model.SyncStatus
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.local.store.DataStoreManager.Companion.IS_LOADING
 import tj.abad.duobtms.data.remote.api.RoadApi
@@ -68,7 +69,10 @@ open class RoadRepository(
                 .setRequiresBatteryNotLow(true).build()
             val cargoBarcodeData = workDataOf("CARGO_BARCODE" to cargoBarcode)
             val workRequest = OneTimeWorkRequestBuilder<SyncCargoWorker>()
-                .setConstraints(constraint).setInputData(cargoBarcodeData).build()
+                .setConstraints(constraint)
+                .setInputData(cargoBarcodeData)
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, java.util.concurrent.TimeUnit.SECONDS)
+                .build()
             WorkManager.getInstance(context).enqueue(workRequest)
             onSuccess()
         } else {
@@ -85,7 +89,10 @@ open class RoadRepository(
             .setRequiresBatteryNotLow(true).build()
         val synRoadId = workDataOf("id" to roadId)
         val workRequest = OneTimeWorkRequestBuilder<SyncRoadToServerWorker>()
-            .setConstraints(constraint).setInputData(synRoadId).build()
+            .setConstraints(constraint)
+            .setInputData(synRoadId)
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, java.util.concurrent.TimeUnit.SECONDS)
+            .build()
         WorkManager.getInstance(context).enqueue(workRequest)
         onSuccess()
     }
@@ -160,25 +167,75 @@ open class RoadRepository(
     fun syncCargo(barcode: String?) {
         if (barcode != null) {
             runBlocking(Dispatchers.IO) {
-                val cargo =
-                    db.incomeCargoWithCargosDao().getCargoEntityByBarcodeForSync(barcode)!!.toDto()
-                api.updateCargo(cargo)
+                val cargoEntity = db.incomeCargoWithCargosDao().getCargoEntityByBarcodeForSync(barcode)
+                if (cargoEntity != null) {
+                    val cargo = cargoEntity.toDto()
+                    
+                    // Mark as syncing
+                    cargoEntity.syncStatus = SyncStatus.SYNCING
+                    cargoEntity.lastSyncAttempt = System.currentTimeMillis()
+                    db.cargoDao().insert(cargoEntity)
+                    
+                    try {
+                        api.updateCargo(cargo)
+                        
+                        // Mark as synced on success
+                        cargoEntity.syncStatus = SyncStatus.SYNCED
+                        cargoEntity.lastSyncAttempt = System.currentTimeMillis()
+                        db.cargoDao().insert(cargoEntity)
+                    } catch (e: Exception) {
+                        // Mark as failed on error
+                        cargoEntity.syncStatus = SyncStatus.FAILED
+                        cargoEntity.lastSyncAttempt = System.currentTimeMillis()
+                        db.cargoDao().insert(cargoEntity)
+                        throw e
+                    }
+                } else {
+                    throw Exception("Cargo not found for barcode: $barcode")
+                }
             }
         } else {
-            throw Exception()
+            throw Exception("Cargo barcode is null")
         }
+    }
+
+    suspend fun getUnsyncedCargos(): List<tj.abad.duobtms.data.local.model.CargoEntity> {
+        return db.cargoDao().getUnsyncedCargos()
     }
 
     fun syncIncomeCargo(incomeCargoId: String?) {
         if (incomeCargoId != null) {
             runBlocking(Dispatchers.IO) {
-                val incomeCargo =
+                val incomeCargoEntity =
                     db.incomeCargoWithCargosDao().getIncomeCargoEntityByUUIDForSync(incomeCargoId)
-                        .toDto()
-                api.updateIncomeCargo(incomeCargo)
+                if (incomeCargoEntity != null) {
+                    val incomeCargo = incomeCargoEntity.toDto()
+                    
+                    // Mark as syncing
+                    incomeCargoEntity.syncStatus = SyncStatus.SYNCING
+                    incomeCargoEntity.lastSyncAttempt = System.currentTimeMillis()
+                    db.incomeCargoWithCargosDao().insert(incomeCargoEntity)
+                    
+                    try {
+                        api.updateIncomeCargo(incomeCargo)
+                        
+                        // Mark as synced on success
+                        incomeCargoEntity.syncStatus = SyncStatus.SYNCED
+                        incomeCargoEntity.lastSyncAttempt = System.currentTimeMillis()
+                        db.incomeCargoWithCargosDao().insert(incomeCargoEntity)
+                    } catch (e: Exception) {
+                        // Mark as failed on error
+                        incomeCargoEntity.syncStatus = SyncStatus.FAILED
+                        incomeCargoEntity.lastSyncAttempt = System.currentTimeMillis()
+                        db.incomeCargoWithCargosDao().insert(incomeCargoEntity)
+                        throw e
+                    }
+                } else {
+                    throw Exception("Income cargo not found for UUID: $incomeCargoId")
+                }
             }
         } else {
-            throw Exception()
+            throw Exception("Income cargo ID is null")
         }
     }
 }

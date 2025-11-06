@@ -79,7 +79,7 @@ fun NavGraph(
             IncomeListPage(
                 listViewModel = hiltViewModel(),
                 onBackPressed = actions.upPress,
-                addNewIncome = actions.navigateToIncomeCargo,
+                addNewIncome = actions.navigateToIncomeCreation,
                 navigateToCargo = actions.navigateToCargo
             )
         }
@@ -102,22 +102,45 @@ fun NavGraph(
         }
 
         composable(
+            MainDestinations.APPLICATION_CLIENT + "/{clientId}",
+            arguments = listOf(
+                navArgument("clientId") { type = NavType.LongType },
+                navArgument("applicationId") { 
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
+            )
+        ) {
+            val applicationId = it.arguments?.getString("applicationId")
+            val clientId = it.arguments?.getLong("clientId")
+            if (clientId != null) {
+                ApplicationCargosPage(
+                    applicationCargoViewModel = hiltViewModel(),
+                    onBackPressed = actions.upPress,
+                    clientId = clientId,
+                    applicationId = applicationId
+                )
+            }
+        }
+        
+        composable(
             MainDestinations.APPLICATION_CLIENT + "/{clientId}/{applicationId}",
             arguments = listOf(
                 navArgument("clientId") { type = NavType.LongType },
                 navArgument("applicationId") { type = NavType.StringType }
             )
         ) {
-            val applicationId =
-                if (it.arguments?.getString("applicationId") == "null") null else it.arguments?.getString(
-                    "applicationId"
+            val applicationId = it.arguments?.getString("applicationId")
+            val clientId = it.arguments?.getLong("clientId")
+            if (clientId != null) {
+                ApplicationCargosPage(
+                    applicationCargoViewModel = hiltViewModel(),
+                    onBackPressed = actions.upPress,
+                    clientId = clientId,
+                    applicationId = applicationId
                 )
-            ApplicationCargosPage(
-                applicationCargoViewModel = hiltViewModel(),
-                onBackPressed = actions.upPress,
-                clientId = it.arguments?.getLong("clientId")!!,
-                applicationId = applicationId
-            )
+            }
         }
 
         composable(
@@ -193,8 +216,15 @@ class MainActions(navController: NavHostController) {
     }
 
     val navigateToApplicationCargosPage: (Long?, String?) -> Unit = { clientId, applicationId ->
-        navController.navigate("${MainDestinations.APPLICATION_CLIENT}/${clientId}/${applicationId}") {
-            popUpTo(MainDestinations.APPLICATIONS)
+        if (clientId != null) {
+            val route = if (applicationId != null) {
+                "${MainDestinations.APPLICATION_CLIENT}/${clientId}/${applicationId}"
+            } else {
+                "${MainDestinations.APPLICATION_CLIENT}/${clientId}"
+            }
+            navController.navigate(route) {
+                popUpTo(MainDestinations.APPLICATIONS)
+            }
         }
     }
 
@@ -217,6 +247,11 @@ class MainActions(navController: NavHostController) {
     val navigateToIncomeCargo: () -> Unit = {
         android.util.Log.d("NavGraph", "navigateToIncomeCargo called")
         navController.navigate(MainDestinations.INCOME_LIST_ROUTE)
+    }
+    
+    val navigateToIncomeCreation: () -> Unit = {
+        android.util.Log.d("NavGraph", "navigateToIncomeCreation called")
+        navController.navigate(MainDestinations.INCOME_ROUTE)
     }
     
     val navigateToApplications: () -> Unit = {

@@ -48,19 +48,58 @@ open class BaseViewModel @Inject constructor(
 
     fun syncApp(cnt: Context) = viewModelScope.launch {
         val constraints =
-            Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+            Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .build()
+        
+        // First, sync pending local data TO server
+        val pendingApplicationsRequest = OneTimeWorkRequestBuilder<SyncPendingApplicationsToServerWorker>()
+            .setConstraints(constraints)
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, java.util.concurrent.TimeUnit.SECONDS)
+            .build()
+        
+        val pendingCargosRequest = OneTimeWorkRequestBuilder<SyncPendingCargosToServerWorker>()
+            .setConstraints(constraints)
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, java.util.concurrent.TimeUnit.SECONDS)
+            .build()
+        
+        val pendingIncomeCargosRequest = OneTimeWorkRequestBuilder<SyncPendingIncomeCargosToServerWorker>()
+            .setConstraints(constraints)
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, java.util.concurrent.TimeUnit.SECONDS)
+            .build()
+        
+        // Then, sync FROM server TO local
         val applicationRequest =
-            OneTimeWorkRequestBuilder<ApplicationSyncFromServerWorker>().setConstraints(constraints).build()
-        val constraintWorkRequest = OneTimeWorkRequestBuilder<SyncConstantsWorker>().setConstraints(constraints).build()
+            OneTimeWorkRequestBuilder<ApplicationSyncFromServerWorker>()
+                .setConstraints(constraints)
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, java.util.concurrent.TimeUnit.SECONDS)
+                .build()
+        val constraintWorkRequest = OneTimeWorkRequestBuilder<SyncConstantsWorker>()
+            .setConstraints(constraints)
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, java.util.concurrent.TimeUnit.SECONDS)
+            .build()
         val fromServerToLocalRequest =
-            OneTimeWorkRequestBuilder<SyncIncomeCargoFromServerToLocalWorker>().setConstraints(constraints).build()
+            OneTimeWorkRequestBuilder<SyncIncomeCargoFromServerToLocalWorker>()
+                .setConstraints(constraints)
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, java.util.concurrent.TimeUnit.SECONDS)
+                .build()
         val cargoFromServerToLocalRequest =
-            OneTimeWorkRequestBuilder<SyncCargoFromServerToLocalWorker>().setConstraints(constraints).build()
+            OneTimeWorkRequestBuilder<SyncCargoFromServerToLocalWorker>()
+                .setConstraints(constraints)
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, java.util.concurrent.TimeUnit.SECONDS)
+                .build()
         val roadRequest =
-            OneTimeWorkRequestBuilder<SyncRoadFromServerWorker>().setConstraints(constraints).build()
+            OneTimeWorkRequestBuilder<SyncRoadFromServerWorker>()
+                .setConstraints(constraints)
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, java.util.concurrent.TimeUnit.SECONDS)
+                .build()
 
+        // Chain: sync pending local data first, then sync from server
         WorkManager.getInstance(cnt)
-            .beginWith(fromServerToLocalRequest)
+            .beginWith(pendingApplicationsRequest)
+            .then(pendingCargosRequest)
+            .then(pendingIncomeCargosRequest)
+            .then(fromServerToLocalRequest)
             .then(cargoFromServerToLocalRequest)
             .then(constraintWorkRequest)
             .then(applicationRequest)

@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import tj.abad.duobtms.data.local.db.AppDatabase
+import tj.abad.duobtms.data.local.model.SyncStatus
 import tj.abad.duobtms.data.local.store.DataStoreManager
 import tj.abad.duobtms.data.local.store.DataStoreManager.Companion.IS_LOADING
 import tj.abad.duobtms.data.remote.api.IncomeApi
@@ -65,19 +66,46 @@ open class IncomeRepository(
                 .setRequiresBatteryNotLow(true).build()
             val inputIncomeId = workDataOf("INCOME_ID" to incomeId)
             val workRequest = OneTimeWorkRequestBuilder<SyncIncomeFromLocalToServerWorker>()
-                .setConstraints(constraint).setInputData(inputIncomeId).build()
+                .setConstraints(constraint)
+                .setInputData(inputIncomeId)
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, java.util.concurrent.TimeUnit.SECONDS)
+                .build()
             WorkManager.getInstance(context).enqueue(workRequest)
         }
         return incomesCargos
     }
 
+    suspend fun getUnsyncedIncomeCargos(): List<tj.abad.duobtms.data.local.model.IncomeCargoEntity> {
+        return db.incomeCargoWithCargosDao().getUnsyncedIncomeCargos()
+    }
+
     fun syncIncomeFromLocalToServer(incomeId: String) {
         runBlocking(Dispatchers.IO) {
             val income = db.incomeCargoWithCargosDao().getIncomeCargoById(incomeId)
+            val incomeCargoEntity = income.incomeCargoEntity
             val cargoDtos = income.cargo.map { it.toDto() }
-            val incomeDto = income.incomeCargoEntity.toDto()
+            val incomeDto = incomeCargoEntity.toDto()
             incomeDto.cargoDtos = cargoDtos
-            api.postIncomeCargo(incomeDto)
+            
+            // Mark as syncing
+            incomeCargoEntity.syncStatus = SyncStatus.SYNCING
+            incomeCargoEntity.lastSyncAttempt = System.currentTimeMillis()
+            db.incomeCargoWithCargosDao().insert(incomeCargoEntity)
+            
+            try {
+                api.postIncomeCargo(incomeDto)
+                
+                // Mark as synced on success
+                incomeCargoEntity.syncStatus = SyncStatus.SYNCED
+                incomeCargoEntity.lastSyncAttempt = System.currentTimeMillis()
+                db.incomeCargoWithCargosDao().insert(incomeCargoEntity)
+            } catch (e: Exception) {
+                // Mark as failed on error
+                incomeCargoEntity.syncStatus = SyncStatus.FAILED
+                incomeCargoEntity.lastSyncAttempt = System.currentTimeMillis()
+                db.incomeCargoWithCargosDao().insert(incomeCargoEntity)
+                throw e
+            }
         }
     }
 
@@ -116,7 +144,10 @@ open class IncomeRepository(
                 Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
                     .setRequiresBatteryNotLow(true).build()
             val workRequest = OneTimeWorkRequestBuilder<SyncCargoWorker>()
-                .setConstraints(constraint).setInputData(cargoBarcodeData).build()
+                .setConstraints(constraint)
+                .setInputData(cargoBarcodeData)
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, java.util.concurrent.TimeUnit.SECONDS)
+                .build()
             WorkManager.getInstance(context).enqueue(workRequest)
         }
         onSuccess()
@@ -157,7 +188,10 @@ open class IncomeRepository(
                     .setRequiresBatteryNotLow(true).build()
 
             val incomeWorkRequest = OneTimeWorkRequestBuilder<SyncIncomeCargoWorker>()
-                .setConstraints(constraint).setInputData(incomeCargoData).build()
+                .setConstraints(constraint)
+                .setInputData(incomeCargoData)
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, java.util.concurrent.TimeUnit.SECONDS)
+                .build()
             WorkManager.getInstance(context).enqueue(incomeWorkRequest)
         }
     }
@@ -186,7 +220,10 @@ open class IncomeRepository(
                     .setRequiresBatteryNotLow(true).build()
 
             val incomeWorkRequest = OneTimeWorkRequestBuilder<SyncIncomeCargoWorker>()
-                .setConstraints(constraint).setInputData(incomeCargoData).build()
+                .setConstraints(constraint)
+                .setInputData(incomeCargoData)
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, java.util.concurrent.TimeUnit.SECONDS)
+                .build()
             WorkManager.getInstance(context).enqueue(incomeWorkRequest)
 
             cargo.deleted = true

@@ -3,6 +3,7 @@ package tj.abad.duobtms.data.local.db
 import androidx.room.*
 import tj.abad.duobtms.data.local.model.ApplicationEntity
 import tj.abad.duobtms.data.local.model.ApplicationWithClient
+import tj.abad.duobtms.data.local.model.SyncStatus
 import tj.abad.duobtms.data.remote.model.CargoStatus
 
 @Dao
@@ -17,7 +18,7 @@ interface ApplicationDao {
     suspend fun getById(applicationId: String): ApplicationEntity
 
     @Query("SELECT * FROM ${ApplicationEntity.TABLE_NAME} WHERE clientId = :clientId AND status == :cargoStatus AND deleted = 0")
-    fun getByClientId(
+    suspend fun getByClientId(
         clientId: Long,
         cargoStatus: CargoStatus = CargoStatus.DRAFT
     ): ApplicationEntity?
@@ -34,4 +35,7 @@ interface ApplicationDao {
         WHERE a.deleted = 0 AND a.status != :status
     """)
     suspend fun getAllWithClients(status: CargoStatus): List<ApplicationWithClient>
+
+    @Query("SELECT * FROM ${ApplicationEntity.TABLE_NAME} WHERE deleted = 0 AND (syncStatus != :syncedStatus OR syncStatus IS NULL)")
+    suspend fun getUnsyncedApplications(syncedStatus: SyncStatus = SyncStatus.SYNCED): List<ApplicationEntity>
 }

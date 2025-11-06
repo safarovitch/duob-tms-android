@@ -17,9 +17,11 @@ import java.time.format.DateTimeFormatter
         Index(value = ["clientId"]),
         Index(value = ["deleted"]),
         Index(value = ["archived"]),
+        Index(value = ["syncStatus"]),
         Index(value = ["warehouseId", "deleted"]),
         Index(value = ["clientId", "deleted"]),
-        Index(value = ["deleted", "archived"])
+        Index(value = ["deleted", "archived"]),
+        Index(value = ["syncStatus", "deleted"])
     ]
 )
 data class IncomeCargoEntity (
@@ -50,7 +52,9 @@ data class IncomeCargoEntity (
     val createdDate: LocalDateTime,
     var updatedDate: LocalDateTime,
     var updatedBy: String? = null,
-    var archived: Boolean? = false
+    var archived: Boolean? = false,
+    var syncStatus: SyncStatus = SyncStatus.NOT_SYNCED,
+    var lastSyncAttempt: Long? = null
 
 ) {
     companion object {

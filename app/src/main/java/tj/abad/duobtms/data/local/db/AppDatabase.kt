@@ -25,10 +25,10 @@ import tj.abad.duobtms.data.local.model.*
     version = DB_VERSION,
     exportSchema = false
 )
-@TypeConverters(DateTypeConverter::class)
+@TypeConverters(DateTypeConverter::class, SyncStatusTypeConverter::class)
 abstract class AppDatabase : RoomDatabase() {
     companion object {
-        const val DB_VERSION = 3
+        const val DB_VERSION = 4
         const val NAME = "duobtms.db"
     }
 

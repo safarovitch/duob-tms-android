@@ -6,6 +6,7 @@ import androidx.work.Worker
 import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import timber.log.Timber
 import tj.abad.duobtms.data.repository.RoadRepository
 
 @HiltWorker
@@ -15,18 +16,34 @@ class SyncRoadToServerWorker @AssistedInject constructor(
     private val roadRepository: RoadRepository
 ) : Worker(context, workerParameters) {
 
-    override fun doWork(): Result {
-        try {
-            val id = inputData.getLong("id", 0L)
-            roadRepository.syncRoadToServer(id)
-        } catch (e: Exception) {
-            return Result.retry()
-        }
-        return Result.success()
-    }
-
     companion object {
         internal const val IDENTIFIER = "sites-worker"
+        private const val MAX_RETRY_ATTEMPTS = 5
     }
 
+    override fun doWork(): Result {
+        return try {
+            val id = inputData.getLong("id", 0L)
+            
+            if (id == 0L) {
+                Timber.e("SyncRoadToServerWorker: road id is 0")
+                return Result.failure()
+            }
+            
+            Timber.d("SyncRoadToServerWorker: Syncing road $id")
+            roadRepository.syncRoadToServer(id)
+            Timber.d("SyncRoadToServerWorker: Successfully synced road $id")
+            Result.success()
+        } catch (e: Exception) {
+            val runAttemptCount = runAttemptCount
+            Timber.e(e, "SyncRoadToServerWorker: Failed to sync road (attempt $runAttemptCount)")
+            
+            if (runAttemptCount >= MAX_RETRY_ATTEMPTS) {
+                Timber.e("SyncRoadToServerWorker: Max retry attempts reached, failing permanently")
+                return Result.failure()
+            }
+            
+            Result.retry()
+        }
+    }
 }

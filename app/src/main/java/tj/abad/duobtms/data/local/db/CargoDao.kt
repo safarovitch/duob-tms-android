@@ -3,6 +3,7 @@ package tj.abad.duobtms.data.local.db
 import androidx.room.*
 import kotlinx.coroutines.flow.Flow
 import tj.abad.duobtms.data.local.model.CargoEntity
+import tj.abad.duobtms.data.local.model.SyncStatus
 import tj.abad.duobtms.data.remote.model.CargoStatus
 
 @Dao
@@ -42,4 +43,7 @@ interface CargoDao {
 
     @Query("UPDATE ${CargoEntity.TABLE_NAME} SET roadId = :roadId, status = :status WHERE id IN (:cargoIds)")
     suspend fun updateCargosForRoad(cargoIds: List<String>, roadId: Long, status: CargoStatus): Int
+
+    @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} WHERE deleted = 0 AND (syncStatus != :syncedStatus OR syncStatus IS NULL)")
+    suspend fun getUnsyncedCargos(syncedStatus: SyncStatus = SyncStatus.SYNCED): List<CargoEntity>
 }

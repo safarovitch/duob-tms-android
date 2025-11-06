@@ -7,7 +7,6 @@ import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import timber.log.Timber
-import tj.abad.duobtms.data.repository.IncomeRepository
 import tj.abad.duobtms.data.repository.RoadRepository
 
 @HiltWorker
@@ -17,18 +16,34 @@ class SyncCargoWorker @AssistedInject constructor(
     private val roadRepository: RoadRepository
 ) : Worker(context, workerParameters) {
 
-    override fun doWork(): Result {
-        try {
-            val cargoBarcode = inputData.getString("CARGO_BARCODE")
-            roadRepository.syncCargo(cargoBarcode)
-        } catch (e: Exception) {
-            return Result.retry()
-        }
-        return Result.success()
-    }
-
     companion object {
         internal const val IDENTIFIER = "sites-worker"
+        private const val MAX_RETRY_ATTEMPTS = 5
     }
 
+    override fun doWork(): Result {
+        return try {
+            val cargoBarcode = inputData.getString("CARGO_BARCODE")
+            
+            if (cargoBarcode == null) {
+                Timber.e("SyncCargoWorker: cargoBarcode is null")
+                return Result.failure()
+            }
+            
+            Timber.d("SyncCargoWorker: Syncing cargo with barcode $cargoBarcode")
+            roadRepository.syncCargo(cargoBarcode)
+            Timber.d("SyncCargoWorker: Successfully synced cargo $cargoBarcode")
+            Result.success()
+        } catch (e: Exception) {
+            val runAttemptCount = runAttemptCount
+            Timber.e(e, "SyncCargoWorker: Failed to sync cargo (attempt $runAttemptCount)")
+            
+            if (runAttemptCount >= MAX_RETRY_ATTEMPTS) {
+                Timber.e("SyncCargoWorker: Max retry attempts reached, failing permanently")
+                return Result.failure()
+            }
+            
+            Result.retry()
+        }
+    }
 }
