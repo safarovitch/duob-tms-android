@@ -78,11 +78,11 @@ class IncomeListViewModel @Inject constructor(
             dataStoreManager.storeValue(IS_LOADING, false)
         }
 
-    fun getIncomeCargoByBarcode(barcode: String): IncomeCargo? {
+    suspend fun getIncomeCargoByBarcode(barcode: String): IncomeCargo? {
         return incomeRepository.getCargoInformationByBarcode(barcode)
     }
 
-    fun getCargoByBarcode(barcode: String): Cargo? {
+    suspend fun getCargoByBarcode(barcode: String): Cargo? {
         return incomeRepository.getCargoByBarcode(barcode)
     }
 
@@ -94,7 +94,7 @@ class IncomeListViewModel @Inject constructor(
         roadRepository.loadCargoIntoRoadOrWarehouse(warehouseId = warehouseId, cargoBarcode = barcode, onError = onError, onSuccess = onSuccess)
     }
 
-    fun editCargo(barcode: String, cargoDimensionsModel: CargoDimensionsModel) {
+    fun editCargo(barcode: String, cargoDimensionsModel: CargoDimensionsModel) = viewModelScope.launch {
         incomeRepository.editCargo(barcode, cargoDimensionsModel)
     }
 

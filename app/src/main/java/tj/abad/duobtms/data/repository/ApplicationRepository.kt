@@ -233,7 +233,22 @@ open class ApplicationRepository(
     }
 
     suspend fun getUnsyncedApplications(): List<tj.abad.duobtms.data.local.model.ApplicationEntity> {
+        // First, recover any stuck SYNCING items (older than 5 minutes)
+        recoverStuckSyncingApplications()
         return db.applicationDao().getUnsyncedApplications()
+    }
+    
+    private suspend fun recoverStuckSyncingApplications() {
+        val fiveMinutesAgo = System.currentTimeMillis() - (5 * 60 * 1000) // 5 minutes in milliseconds
+        val stuckApplications = db.applicationDao().getStuckSyncingApplications(
+            SyncStatus.SYNCING,
+            fiveMinutesAgo
+        )
+        
+        if (stuckApplications.isNotEmpty()) {
+            val ids = stuckApplications.map { it.id }
+            db.applicationDao().updateSyncStatus(ids, SyncStatus.NOT_SYNCED)
+        }
     }
 
     suspend fun syncApplication(applicationId: String?, isUpdating: Boolean) {

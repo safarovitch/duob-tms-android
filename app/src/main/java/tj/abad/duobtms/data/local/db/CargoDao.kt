@@ -46,4 +46,10 @@ interface CargoDao {
 
     @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} WHERE deleted = 0 AND (syncStatus != :syncedStatus OR syncStatus IS NULL)")
     suspend fun getUnsyncedCargos(syncedStatus: SyncStatus = SyncStatus.SYNCED): List<CargoEntity>
+    
+    @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} WHERE deleted = 0 AND syncStatus = :syncStatus AND lastSyncAttempt IS NOT NULL AND lastSyncAttempt < :timeThreshold")
+    suspend fun getStuckSyncingCargos(syncStatus: SyncStatus, timeThreshold: Long): List<CargoEntity>
+    
+    @Query("UPDATE ${CargoEntity.TABLE_NAME} SET syncStatus = :newStatus WHERE id IN (:ids)")
+    suspend fun updateSyncStatus(ids: List<String>, newStatus: SyncStatus)
 }

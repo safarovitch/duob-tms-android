@@ -6,6 +6,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.*
@@ -59,7 +61,13 @@ fun RoadLoadingPage(
     val isEmptyIncomeCargo by roadLoadingViewModel.isEmptyIncomeCargo.observeAsState()
     val isLoadingSuccess by roadLoadingViewModel.isLoadingSuccess.observeAsState()
     val isRoadHasIncomeCargo by roadLoadingViewModel.isRoadHasIncomeCargo.observeAsState()
+    val loadedCargos by roadLoadingViewModel.loadedCargos.observeAsState(initial = listOf())
+    val writer = remember { MultiFormatWriter() }
 
+    // Load cargos when page opens
+    LaunchedEffect(roadId) {
+        roadLoadingViewModel.refreshLoadedCargos(roadId)
+    }
 
     // adding barcode scanner listener
     val barcodeReadListener = ReadListener { DecodeResult ->
@@ -192,14 +200,35 @@ fun RoadLoadingPage(
                         color = androidx.compose.ui.graphics.Color.Blue,
                         modifier = Modifier.padding(horizontal = 10.dp)
                     )
-//                    Text(text = "Количество грузов в рейсе: $cargoListCount",
-//                        modifier = Modifier.padding(top = 10.dp), fontWeight = FontWeight.Bold)
-//                    Text(text = "Объём: $cargoListVolume м³",
-//                        modifier = Modifier.padding(horizontal = 10.dp), fontWeight = FontWeight.Bold)
-//                    Text(text = "Вес: $cargoListWeight кг",
-//                        modifier = Modifier.padding(horizontal = 10.dp), fontWeight = FontWeight.Bold)
-
-
+                    
+                    // Display list of loaded cargos
+                    if (loadedCargos.isNotEmpty()) {
+                        Text(
+                            text = "Загруженные грузы (${loadedCargos.size}):",
+                            style = MaterialTheme.typography.subtitle1,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp)
+                        )
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f)
+                                .padding(horizontal = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            itemsIndexed(loadedCargos) { index, cargo ->
+                                LoadCargoCard(
+                                    cargo = cargo,
+                                    index = index,
+                                    writer = writer,
+                                    hasDelete = false
+                                )
+                            }
+                        }
+                    } else {
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
                 }
 
                 if (isEmptyIncomeCargo!!) {
@@ -256,6 +285,14 @@ fun LoadCargoCard(
     hasDelete: Boolean,
     onDelete: (IncomeCargo) -> Unit = {}
 ) {
+    if (cargo.cargoDtos.isEmpty()) {
+        // Don't render if no cargo DTOs
+        return@LoadCargoCard
+    }
+    
+    val firstCargo = cargo.cargoDtos[0]
+    val barcode = firstCargo.barcode
+    
     Card(
         modifier = Modifier
             .padding(bottom = 8.dp)
@@ -268,15 +305,21 @@ fun LoadCargoCard(
                 .padding(8.dp),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-
-            val bm = writer.encode(cargo.cargoDtos[0].barcode, BarcodeFormat.CODE_128, 196, 48)
-            val imageBitmap = Bitmap.createBitmap(196, 48, Bitmap.Config.ARGB_8888)
-
-            for (i in 0 until 196) { //width
-                for (j in 0 until 48) { //height
-                    imageBitmap.setPixel(i, j, if (bm[i, j]) Color.BLACK else Color.WHITE)
+            val barcodeBitmap = remember(barcode) {
+                try {
+                    val bm = writer.encode(barcode, BarcodeFormat.CODE_128, 196, 48)
+                    val imageBitmap = Bitmap.createBitmap(196, 48, Bitmap.Config.ARGB_8888)
+                    for (i in 0 until 196) { //width
+                        for (j in 0 until 48) { //height
+                            imageBitmap.setPixel(i, j, if (bm[i, j]) Color.BLACK else Color.WHITE)
+                        }
+                    }
+                    imageBitmap.asImageBitmap()
+                } catch (e: Exception) {
+                    null
                 }
             }
+            
             val backgroundColor = if (MaterialTheme.colors.isLight) {
                 MaterialTheme.colors.onSurface.copy(alpha = 0.04f)
             } else {
@@ -299,8 +342,10 @@ fun LoadCargoCard(
                 )
             }
             Column(modifier = Modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-                Image(imageBitmap.asImageBitmap(), cargo.cargoDtos[0].barcode)
-                Text(text = cargo.cargoDtos[0].barcode, fontSize = 7.sp)
+                if (barcodeBitmap != null) {
+                    Image(barcodeBitmap, barcode)
+                }
+                Text(text = barcode, fontSize = 7.sp)
             }
             if (hasDelete) {
                 IconButton(onClick = { onDelete(cargo) }) {

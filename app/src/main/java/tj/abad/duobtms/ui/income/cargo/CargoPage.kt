@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
@@ -30,6 +31,8 @@ import com.google.zxing.MultiFormatWriter
 import kotlinx.coroutines.launch
 import tj.abad.duobtms.R
 import tj.abad.duobtms.data.remote.model.CargoStatus
+import tj.abad.duobtms.data.remote.model.IncomeCargo
+import tj.abad.duobtms.data.remote.model.Cargo
 import tj.abad.duobtms.ui.InsetAwareTopAppBar
 import tj.abad.duobtms.ui.bottomsheet.*
 import tj.abad.duobtms.ui.income.list.IncomeListViewModel
@@ -46,14 +49,19 @@ fun CargoPage(
     openSheet: () -> Unit
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val incomeCargo = remember {
-        mutableStateOf(listViewModel.getIncomeCargoByBarcode(barcode))
+        mutableStateOf<IncomeCargo?>(null)
     }
     val cargo = remember {
-        mutableStateOf(listViewModel.getCargoByBarcode(barcode))
+        mutableStateOf<Cargo?>(null)
+    }
+    
+    LaunchedEffect(barcode) {
+        incomeCargo.value = listViewModel.getIncomeCargoByBarcode(barcode)
+        cargo.value = listViewModel.getCargoByBarcode(barcode)
     }
     val isSuccess = remember { mutableStateOf(true) }
-    val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     val warehouseId by listViewModel.warehouseId.observeAsState()
     val printCount = remember { mutableStateOf(TextFieldValue()) }
@@ -69,12 +77,12 @@ fun CargoPage(
     val openMovementDialog = remember { mutableStateOf(false) }
 
     val readListener = ReadListener { DecodeResult ->
-        val ic = listViewModel.getIncomeCargoByBarcode(DecodeResult.text.dropLast(1))
-        if (ic != null) {
-            incomeCargo.value = ic
-            cargo.value = listViewModel.getCargoByBarcode(DecodeResult.text.dropLast(1))
-        } else {
-            scope.launch {
+        scope.launch {
+            val ic = listViewModel.getIncomeCargoByBarcode(DecodeResult.text.dropLast(1))
+            if (ic != null) {
+                incomeCargo.value = ic
+                cargo.value = listViewModel.getCargoByBarcode(DecodeResult.text.dropLast(1))
+            } else {
                 isSuccess.value = false
                 snackbarHostState.showSnackbar("Данного груза нет в базе, возможно удален или возвращен!")
             }

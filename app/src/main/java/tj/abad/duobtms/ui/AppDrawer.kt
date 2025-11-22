@@ -33,7 +33,8 @@ fun AppDrawer(
     logoutUser: () -> Unit,
     syncApp: () -> Unit,
     userName: String,
-    userImageUrl: String
+    userImageUrl: String,
+    syncStatus: tj.abad.duobtms.data.local.model.SyncState = tj.abad.duobtms.data.local.model.SyncState.IDLE
 ) {
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -95,7 +96,9 @@ fun AppDrawer(
             action = {
                 syncApp()
                 closeDrawer()
-            }
+            },
+            showBadge = true,
+            badgeState = syncStatus
         )
     }
 }
@@ -158,7 +161,9 @@ private fun DrawerButton(
     label: String,
     isSelected: Boolean,
     action: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showBadge: Boolean = false,
+    badgeState: tj.abad.duobtms.data.local.model.SyncState = tj.abad.duobtms.data.local.model.SyncState.IDLE
 ) {
     val colors = MaterialTheme.colors
     val imageAlpha = if (isSelected) {
@@ -189,23 +194,42 @@ private fun DrawerButton(
             onClick = action,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Row(
-                horizontalArrangement = Arrangement.Start,
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Image(
-                    imageVector = icon,
-                    contentDescription = null, // decorative
-                    colorFilter = ColorFilter.tint(textIconColor),
-                    alpha = imageAlpha
-                )
-                Spacer(Modifier.width(16.dp))
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.body2,
-                    color = textIconColor
-                )
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    horizontalArrangement = Arrangement.Start,
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Box {
+                        Image(
+                            imageVector = icon,
+                            contentDescription = null, // decorative
+                            colorFilter = ColorFilter.tint(textIconColor),
+                            alpha = imageAlpha
+                        )
+                        // Status badge
+                        if (showBadge && badgeState != tj.abad.duobtms.data.local.model.SyncState.IDLE) {
+                            val badgeColor = when (badgeState) {
+                                tj.abad.duobtms.data.local.model.SyncState.SYNCING -> Color(0xFFFF9800) // Orange
+                                tj.abad.duobtms.data.local.model.SyncState.SUCCESS -> Color(0xFF4CAF50) // Green
+                                tj.abad.duobtms.data.local.model.SyncState.FAILED -> Color(0xFFF44336) // Red
+                                else -> Color.Transparent
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .size(12.dp)
+                                    .align(Alignment.TopEnd)
+                                    .background(badgeColor, CircleShape)
+                            )
+                        }
+                    }
+                    Spacer(Modifier.width(16.dp))
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.body2,
+                        color = textIconColor
+                    )
+                }
             }
         }
     }

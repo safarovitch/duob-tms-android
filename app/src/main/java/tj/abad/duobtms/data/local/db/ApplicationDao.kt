@@ -38,4 +38,10 @@ interface ApplicationDao {
 
     @Query("SELECT * FROM ${ApplicationEntity.TABLE_NAME} WHERE deleted = 0 AND (syncStatus != :syncedStatus OR syncStatus IS NULL)")
     suspend fun getUnsyncedApplications(syncedStatus: SyncStatus = SyncStatus.SYNCED): List<ApplicationEntity>
+    
+    @Query("SELECT * FROM ${ApplicationEntity.TABLE_NAME} WHERE deleted = 0 AND syncStatus = :syncStatus AND lastSyncAttempt IS NOT NULL AND lastSyncAttempt < :timeThreshold")
+    suspend fun getStuckSyncingApplications(syncStatus: SyncStatus, timeThreshold: Long): List<ApplicationEntity>
+    
+    @Query("UPDATE ${ApplicationEntity.TABLE_NAME} SET syncStatus = :newStatus WHERE id IN (:ids)")
+    suspend fun updateSyncStatus(ids: List<String>, newStatus: SyncStatus)
 }

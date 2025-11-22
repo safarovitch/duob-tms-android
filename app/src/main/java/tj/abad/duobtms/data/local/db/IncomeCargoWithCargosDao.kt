@@ -105,6 +105,12 @@ interface IncomeCargoWithCargosDao {
 
     @Query("SELECT * FROM ${IncomeCargoEntity.TABLE_NAME} WHERE deleted = 0 AND (syncStatus != :syncedStatus OR syncStatus IS NULL)")
     suspend fun getUnsyncedIncomeCargos(syncedStatus: SyncStatus = SyncStatus.SYNCED): List<IncomeCargoEntity>
+    
+    @Query("SELECT * FROM ${IncomeCargoEntity.TABLE_NAME} WHERE deleted = 0 AND syncStatus = :syncStatus AND lastSyncAttempt IS NOT NULL AND lastSyncAttempt < :timeThreshold")
+    suspend fun getStuckSyncingIncomeCargos(syncStatus: SyncStatus, timeThreshold: Long): List<IncomeCargoEntity>
+    
+    @Query("UPDATE ${IncomeCargoEntity.TABLE_NAME} SET syncStatus = :newStatus WHERE UUID IN (:ids)")
+    suspend fun updateSyncStatus(ids: List<String>, newStatus: SyncStatus)
 //    @Transaction
 //    @Query("SELECT * FROM ${CargoEntity.TABLE_NAME} WHERE incomeCargoId = :incomeId")
 //    fun getCargosByIncomeCargoId(incomeId: Long): List<CargoEntity>

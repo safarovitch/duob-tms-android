@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
@@ -32,44 +33,52 @@ fun HomeScreen(
     onNavigateToIncomeFromRoad: () -> Unit,
     onNavigateToSync: () -> Unit,
     onNavigateToLogout: () -> Unit,
-    userName: String = ""
+    userName: String = "",
+    syncStatus: tj.abad.duobtms.data.local.model.SyncState = tj.abad.duobtms.data.local.model.SyncState.IDLE
 ) {
     val menuItems = listOf(
         MenuItem(
             title = stringResource(id = R.string.income_cargo_list),
             icon = Icons.Filled.Home,
             color = MaterialTheme.colors.primary,
-            onClick = onNavigateToIncomeCargo
+            onClick = onNavigateToIncomeCargo,
+            showBadge = false
         ),
         MenuItem(
             title = stringResource(id = R.string.applications),
             icon = Icons.Filled.SettingsApplications,
             color = MaterialTheme.colors.secondary,
-            onClick = onNavigateToApplications
+            onClick = onNavigateToApplications,
+            showBadge = false
         ),
         MenuItem(
             title = stringResource(id = R.string.road_loading_create),
             icon = Icons.Filled.ListAlt,
             color = Color(0xFF4CAF50),
-            onClick = onNavigateToRoadLoading
+            onClick = onNavigateToRoadLoading,
+            showBadge = false
         ),
         MenuItem(
             title = stringResource(id = R.string.income_from_road),
             icon = Icons.Filled.Download,
             color = Color(0xFF2196F3),
-            onClick = onNavigateToIncomeFromRoad
+            onClick = onNavigateToIncomeFromRoad,
+            showBadge = false
         ),
         MenuItem(
             title = stringResource(id = R.string.sync),
             icon = Icons.Filled.Sync,
             color = Color(0xFFFF9800),
-            onClick = onNavigateToSync
+            onClick = onNavigateToSync,
+            showBadge = true,
+            badgeState = syncStatus
         ),
         MenuItem(
             title = stringResource(id = R.string.logout),
             icon = Icons.Filled.Logout,
             color = Color(0xFFF44336),
-            onClick = onNavigateToLogout
+            onClick = onNavigateToLogout,
+            showBadge = false
         )
     )
 
@@ -149,7 +158,9 @@ fun HomeScreen(
                         title = item.title,
                         icon = item.icon,
                         color = item.color,
-                        onClick = item.onClick
+                        onClick = item.onClick,
+                        showBadge = item.showBadge,
+                        badgeState = item.badgeState
                     )
                 }
             }
@@ -162,7 +173,9 @@ private fun MenuTile(
     title: String,
     icon: ImageVector,
     color: Color,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    showBadge: Boolean = false,
+    badgeState: tj.abad.duobtms.data.local.model.SyncState = tj.abad.duobtms.data.local.model.SyncState.IDLE
 ) {
     Card(
         modifier = Modifier
@@ -171,7 +184,7 @@ private fun MenuTile(
         elevation = 4.dp,
         shape = RoundedCornerShape(12.dp)
     ) {
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .clickable { 
@@ -181,27 +194,50 @@ private fun MenuTile(
                 .background(
                     color.copy(alpha = 0.1f)
                 )
-                .padding(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+                .padding(12.dp)
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(32.dp),
-                tint = color
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                text = title,
-                style = MaterialTheme.typography.caption,
-                fontWeight = FontWeight.Medium,
-                textAlign = TextAlign.Center,
-                color = MaterialTheme.colors.onSurface,
-                lineHeight = 14.sp,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
+            Column(
+                modifier = Modifier
+                    .fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Box {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(32.dp),
+                        tint = color
+                    )
+                    // Status badge
+                    if (showBadge && badgeState != tj.abad.duobtms.data.local.model.SyncState.IDLE) {
+                        val badgeColor = when (badgeState) {
+                            tj.abad.duobtms.data.local.model.SyncState.SYNCING -> Color(0xFFFF9800) // Orange
+                            tj.abad.duobtms.data.local.model.SyncState.SUCCESS -> Color(0xFF4CAF50) // Green
+                            tj.abad.duobtms.data.local.model.SyncState.FAILED -> Color(0xFFF44336) // Red
+                            else -> Color.Transparent
+                        }
+                        Box(
+                            modifier = Modifier
+                                .size(12.dp)
+                                .align(Alignment.TopEnd)
+                                .offset(x = 4.dp, y = (-4).dp)
+                                .background(badgeColor, androidx.compose.foundation.shape.CircleShape)
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.caption,
+                    fontWeight = FontWeight.Medium,
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colors.onSurface,
+                    lineHeight = 14.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
 }
@@ -210,5 +246,7 @@ private data class MenuItem(
     val title: String,
     val icon: ImageVector,
     val color: Color,
-    val onClick: () -> Unit
+    val onClick: () -> Unit,
+    val showBadge: Boolean = false,
+    val badgeState: tj.abad.duobtms.data.local.model.SyncState = tj.abad.duobtms.data.local.model.SyncState.IDLE
 )

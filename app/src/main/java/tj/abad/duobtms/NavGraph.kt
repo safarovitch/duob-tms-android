@@ -50,6 +50,7 @@ fun NavGraph(
         composable(MainDestinations.HOME_ROUTE) {
             val homeViewModel = hiltViewModel<BaseViewModel>()
             val userName by homeViewModel.userName.observeAsState()
+            val syncStatus by homeViewModel.syncStateLiveData.observeAsState(tj.abad.duobtms.data.local.model.SyncState.IDLE)
             HomeScreen(
                 onNavigateToIncomeCargo = actions.navigateToIncomeCargo,
                 onNavigateToApplications = actions.navigateToApplications,
@@ -63,7 +64,8 @@ fun NavGraph(
                     android.util.Log.d("NavGraph", "Logout button clicked")
                     homeViewModel.logOutUser() 
                 },
-                userName = userName ?: ""
+                userName = userName ?: "",
+                syncStatus = syncStatus
             )
         }
 

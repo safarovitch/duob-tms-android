@@ -2,7 +2,7 @@ package tj.abad.duobtms.work.workers
 
 import android.content.Context
 import androidx.hilt.work.HiltWorker
-import androidx.work.Worker
+import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
@@ -14,14 +14,14 @@ class SyncRoadToServerWorker @AssistedInject constructor(
     @Assisted val context: Context,
     @Assisted workerParameters: WorkerParameters,
     private val roadRepository: RoadRepository
-) : Worker(context, workerParameters) {
+) : CoroutineWorker(context, workerParameters) {
 
     companion object {
         internal const val IDENTIFIER = "sites-worker"
         private const val MAX_RETRY_ATTEMPTS = 5
     }
 
-    override fun doWork(): Result {
+    override suspend fun doWork(): Result {
         return try {
             val id = inputData.getLong("id", 0L)
             

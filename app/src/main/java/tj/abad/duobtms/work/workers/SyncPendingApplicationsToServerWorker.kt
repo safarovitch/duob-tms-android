@@ -28,24 +28,37 @@ class SyncPendingApplicationsToServerWorker @AssistedInject constructor(
             
             Timber.d("SyncPendingApplicationsToServerWorker: Found ${unsyncedApplications.size} pending applications")
             
+            var successCount = 0
+            var failureCount = 0
+            
             unsyncedApplications.forEach { application ->
                 try {
-                    // For NOT_SYNCED, use POST (isUpdating=false)
-                    // For FAILED, try POST first - if it already exists, backend will handle it
-                    // Note: We can't determine if it was POSTed before from syncStatus alone
-                    val isUpdating = false
+                    // Determine if this is an update or new application
+                    // If syncStatus is FAILED and lastSyncAttempt exists, it was likely synced before, so use PUT
+                    // Otherwise, use POST for new applications
+                    val isUpdating = application.syncStatus == tj.abad.duobtms.data.local.model.SyncStatus.FAILED &&
+                            (application.lastSyncAttempt ?: 0) > 0
+                    
                     applicationRepository.syncApplication(application.id, isUpdating)
+                    successCount++
                     Timber.d("SyncPendingApplicationsToServerWorker: Successfully synced application ${application.id}")
                 } catch (e: Exception) {
+                    failureCount++
                     Timber.e(e, "SyncPendingApplicationsToServerWorker: Failed to sync application ${application.id}")
                     // Continue with other applications even if one fails
                 }
             }
             
-            Timber.d("SyncPendingApplicationsToServerWorker: Completed syncing pending applications")
+            Timber.d("SyncPendingApplicationsToServerWorker: Completed syncing pending applications - Success: $successCount, Failed: $failureCount")
+            // Return success even if some items failed - they will be retried in next sync
             Result.success()
         } catch (e: Exception) {
-            Timber.e(e, "SyncPendingApplicationsToServerWorker: Failed to sync pending applications")
+            Timber.e(e, "SyncPendingApplicationsToServerWorker: Critical error during sync")
+            // Only retry on critical errors that prevent the entire sync from running
+            if (runAttemptCount >= 3) {
+                Timber.e("SyncPendingApplicationsToServerWorker: Max retry attempts reached for critical error")
+                return Result.failure()
+            }
             Result.retry()
         }
     }

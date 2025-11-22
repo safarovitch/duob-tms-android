@@ -3,9 +3,7 @@ package tj.abad.duobtms.data.repository
 import android.content.Context
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.work.*
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
 import tj.abad.duobtms.data.cache.CacheManager
 import tj.abad.duobtms.data.local.db.AppDatabase
 import tj.abad.duobtms.data.local.model.SyncStatus
@@ -65,6 +63,11 @@ open class RoadRepository(
             }
             db.cargoDao().insert(cargo)
 
+            // Invalidate cache for this road if cargo was loaded into a road
+            if (roadId != null) {
+                invalidateCargosCache(roadId)
+            }
+
             val constraint = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
                 .setRequiresBatteryNotLow(true).build()
             val cargoBarcodeData = workDataOf("CARGO_BARCODE" to cargoBarcode)
@@ -97,27 +100,21 @@ open class RoadRepository(
         onSuccess()
     }
 
-    fun syncRoadToServer(roadId: Long) {
-        runBlocking(Dispatchers.IO) {
-            api.updateRoadStatus(roadId)
-        }
+    suspend fun syncRoadToServer(roadId: Long) {
+        api.updateRoadStatus(roadId)
     }
 
-    fun getNewRoads() {
-        runBlocking(Dispatchers.IO) {
-            dataStoreManager.storeValue(IS_LOADING, true)
-            val lastPoint = dataStoreManager.roadLastPoint.first()
-            val roads = api.getRoads(lastPoint)
-            db.roadDao().insert(roads.map { it.toEntity() })
-            dataStoreManager.storeValue(
-                longPreferencesKey("road_last_point"),
-                if (roads.isNotEmpty()) roads.last().syncDate else lastPoint
-            )
-            dataStoreManager.storeValue(IS_LOADING, false)
-        }
-        runBlocking(Dispatchers.IO) {
-            db.roadDao().deleteArchived()
-        }
+    suspend fun getNewRoads() {
+        dataStoreManager.storeValue(IS_LOADING, true)
+        val lastPoint = dataStoreManager.roadLastPoint.first()
+        val roads = api.getRoads(lastPoint)
+        db.roadDao().insert(roads.map { it.toEntity() })
+        dataStoreManager.storeValue(
+            longPreferencesKey("road_last_point"),
+            if (roads.isNotEmpty()) roads.last().syncDate else lastPoint
+        )
+        dataStoreManager.storeValue(IS_LOADING, false)
+        db.roadDao().deleteArchived()
     }
 
     suspend fun getRoads(isIncomeProcess: Boolean): List<Road> {
@@ -148,6 +145,11 @@ open class RoadRepository(
         return incomesCargos
     }
 
+    suspend fun invalidateCargosCache(roadId: Long) {
+        val cacheKey = "cargos_road_$roadId"
+        cacheManager.listCache.remove(cacheKey)
+    }
+
     suspend fun updateCargosForRoad(cargoIds: List<String>, roadId: Long, status: CargoStatus) {
         db.cargoDao().updateCargosForRoad(cargoIds, roadId, status)
     }
@@ -159,40 +161,47 @@ open class RoadRepository(
         val icOrNull = db.incomeCargoWithCargosDao().getCargoInformationByBarcode(barcode)
         return if (icOrNull != null) {
             val ic = icOrNull.toDto()
-            ic.cargoDtos = cargoDtos ?: listOf(db.cargoDao().getCargoByBarcode(barcode)!!.toDto())
+            if (cargoDtos != null) {
+                ic.cargoDtos = cargoDtos
+            } else {
+                val cargoEntity = db.cargoDao().getCargoByBarcode(barcode)
+                if (cargoEntity != null) {
+                    ic.cargoDtos = listOf(cargoEntity.toDto())
+                } else {
+                    ic.cargoDtos = listOf()
+                }
+            }
             ic
         } else null
     }
 
-    fun syncCargo(barcode: String?) {
+    suspend fun syncCargo(barcode: String?) {
         if (barcode != null) {
-            runBlocking(Dispatchers.IO) {
-                val cargoEntity = db.incomeCargoWithCargosDao().getCargoEntityByBarcodeForSync(barcode)
-                if (cargoEntity != null) {
-                    val cargo = cargoEntity.toDto()
+            val cargoEntity = db.incomeCargoWithCargosDao().getCargoEntityByBarcodeForSync(barcode)
+            if (cargoEntity != null) {
+                val cargo = cargoEntity.toDto()
+                
+                // Mark as syncing
+                cargoEntity.syncStatus = SyncStatus.SYNCING
+                cargoEntity.lastSyncAttempt = System.currentTimeMillis()
+                db.cargoDao().insert(cargoEntity)
+                
+                try {
+                    api.updateCargo(cargo)
                     
-                    // Mark as syncing
-                    cargoEntity.syncStatus = SyncStatus.SYNCING
+                    // Mark as synced on success
+                    cargoEntity.syncStatus = SyncStatus.SYNCED
                     cargoEntity.lastSyncAttempt = System.currentTimeMillis()
                     db.cargoDao().insert(cargoEntity)
-                    
-                    try {
-                        api.updateCargo(cargo)
-                        
-                        // Mark as synced on success
-                        cargoEntity.syncStatus = SyncStatus.SYNCED
-                        cargoEntity.lastSyncAttempt = System.currentTimeMillis()
-                        db.cargoDao().insert(cargoEntity)
-                    } catch (e: Exception) {
-                        // Mark as failed on error
-                        cargoEntity.syncStatus = SyncStatus.FAILED
-                        cargoEntity.lastSyncAttempt = System.currentTimeMillis()
-                        db.cargoDao().insert(cargoEntity)
-                        throw e
-                    }
-                } else {
-                    throw Exception("Cargo not found for barcode: $barcode")
+                } catch (e: Exception) {
+                    // Mark as failed on error
+                    cargoEntity.syncStatus = SyncStatus.FAILED
+                    cargoEntity.lastSyncAttempt = System.currentTimeMillis()
+                    db.cargoDao().insert(cargoEntity)
+                    throw e
                 }
+            } else {
+                throw Exception("Cargo not found for barcode: $barcode")
             }
         } else {
             throw Exception("Cargo barcode is null")
@@ -200,39 +209,52 @@ open class RoadRepository(
     }
 
     suspend fun getUnsyncedCargos(): List<tj.abad.duobtms.data.local.model.CargoEntity> {
+        // First, recover any stuck SYNCING items (older than 5 minutes)
+        recoverStuckSyncingCargos()
         return db.cargoDao().getUnsyncedCargos()
     }
+    
+    private suspend fun recoverStuckSyncingCargos() {
+        val fiveMinutesAgo = System.currentTimeMillis() - (5 * 60 * 1000) // 5 minutes in milliseconds
+        val stuckCargos = db.cargoDao().getStuckSyncingCargos(
+            SyncStatus.SYNCING,
+            fiveMinutesAgo
+        )
+        
+        if (stuckCargos.isNotEmpty()) {
+            val ids = stuckCargos.map { it.id }
+            db.cargoDao().updateSyncStatus(ids, SyncStatus.NOT_SYNCED)
+        }
+    }
 
-    fun syncIncomeCargo(incomeCargoId: String?) {
+    suspend fun syncIncomeCargo(incomeCargoId: String?) {
         if (incomeCargoId != null) {
-            runBlocking(Dispatchers.IO) {
-                val incomeCargoEntity =
-                    db.incomeCargoWithCargosDao().getIncomeCargoEntityByUUIDForSync(incomeCargoId)
-                if (incomeCargoEntity != null) {
-                    val incomeCargo = incomeCargoEntity.toDto()
+            val incomeCargoEntity =
+                db.incomeCargoWithCargosDao().getIncomeCargoEntityByUUIDForSync(incomeCargoId)
+            if (incomeCargoEntity != null) {
+                val incomeCargo = incomeCargoEntity.toDto()
+                
+                // Mark as syncing
+                incomeCargoEntity.syncStatus = SyncStatus.SYNCING
+                incomeCargoEntity.lastSyncAttempt = System.currentTimeMillis()
+                db.incomeCargoWithCargosDao().insert(incomeCargoEntity)
+                
+                try {
+                    api.updateIncomeCargo(incomeCargo)
                     
-                    // Mark as syncing
-                    incomeCargoEntity.syncStatus = SyncStatus.SYNCING
+                    // Mark as synced on success
+                    incomeCargoEntity.syncStatus = SyncStatus.SYNCED
                     incomeCargoEntity.lastSyncAttempt = System.currentTimeMillis()
                     db.incomeCargoWithCargosDao().insert(incomeCargoEntity)
-                    
-                    try {
-                        api.updateIncomeCargo(incomeCargo)
-                        
-                        // Mark as synced on success
-                        incomeCargoEntity.syncStatus = SyncStatus.SYNCED
-                        incomeCargoEntity.lastSyncAttempt = System.currentTimeMillis()
-                        db.incomeCargoWithCargosDao().insert(incomeCargoEntity)
-                    } catch (e: Exception) {
-                        // Mark as failed on error
-                        incomeCargoEntity.syncStatus = SyncStatus.FAILED
-                        incomeCargoEntity.lastSyncAttempt = System.currentTimeMillis()
-                        db.incomeCargoWithCargosDao().insert(incomeCargoEntity)
-                        throw e
-                    }
-                } else {
-                    throw Exception("Income cargo not found for UUID: $incomeCargoId")
+                } catch (e: Exception) {
+                    // Mark as failed on error
+                    incomeCargoEntity.syncStatus = SyncStatus.FAILED
+                    incomeCargoEntity.lastSyncAttempt = System.currentTimeMillis()
+                    db.incomeCargoWithCargosDao().insert(incomeCargoEntity)
+                    throw e
                 }
+            } else {
+                throw Exception("Income cargo not found for UUID: $incomeCargoId")
             }
         } else {
             throw Exception("Income cargo ID is null")

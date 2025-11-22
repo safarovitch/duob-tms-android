@@ -4,9 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.work.*
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
 import tj.abad.duobtms.data.local.db.AppDatabase
 import tj.abad.duobtms.data.local.model.SyncStatus
 import tj.abad.duobtms.data.local.store.DataStoreManager
@@ -76,59 +74,66 @@ open class IncomeRepository(
     }
 
     suspend fun getUnsyncedIncomeCargos(): List<tj.abad.duobtms.data.local.model.IncomeCargoEntity> {
+        // First, recover any stuck SYNCING items (older than 5 minutes)
+        recoverStuckSyncingIncomeCargos()
         return db.incomeCargoWithCargosDao().getUnsyncedIncomeCargos()
     }
-
-    fun syncIncomeFromLocalToServer(incomeId: String) {
-        runBlocking(Dispatchers.IO) {
-            val income = db.incomeCargoWithCargosDao().getIncomeCargoById(incomeId)
-            val incomeCargoEntity = income.incomeCargoEntity
-            val cargoDtos = income.cargo.map { it.toDto() }
-            val incomeDto = incomeCargoEntity.toDto()
-            incomeDto.cargoDtos = cargoDtos
-            
-            // Mark as syncing
-            incomeCargoEntity.syncStatus = SyncStatus.SYNCING
-            incomeCargoEntity.lastSyncAttempt = System.currentTimeMillis()
-            db.incomeCargoWithCargosDao().insert(incomeCargoEntity)
-            
-            try {
-                api.postIncomeCargo(incomeDto)
-                
-                // Mark as synced on success
-                incomeCargoEntity.syncStatus = SyncStatus.SYNCED
-                incomeCargoEntity.lastSyncAttempt = System.currentTimeMillis()
-                db.incomeCargoWithCargosDao().insert(incomeCargoEntity)
-            } catch (e: Exception) {
-                // Mark as failed on error
-                incomeCargoEntity.syncStatus = SyncStatus.FAILED
-                incomeCargoEntity.lastSyncAttempt = System.currentTimeMillis()
-                db.incomeCargoWithCargosDao().insert(incomeCargoEntity)
-                throw e
-            }
+    
+    private suspend fun recoverStuckSyncingIncomeCargos() {
+        val fiveMinutesAgo = System.currentTimeMillis() - (5 * 60 * 1000) // 5 minutes in milliseconds
+        val stuckIncomeCargos = db.incomeCargoWithCargosDao().getStuckSyncingIncomeCargos(
+            SyncStatus.SYNCING,
+            fiveMinutesAgo
+        )
+        
+        if (stuckIncomeCargos.isNotEmpty()) {
+            val ids = stuckIncomeCargos.map { it.UUID }
+            db.incomeCargoWithCargosDao().updateSyncStatus(ids, SyncStatus.NOT_SYNCED)
         }
     }
 
-    fun getCargoInformationByBarcode(barcode: String): IncomeCargo? {
-        val icOrNull = runBlocking(Dispatchers.IO) {
-            db.incomeCargoWithCargosDao().getCargoInformationByBarcode(barcode)
+    suspend fun syncIncomeFromLocalToServer(incomeId: String) {
+        val income = db.incomeCargoWithCargosDao().getIncomeCargoById(incomeId)
+        val incomeCargoEntity = income.incomeCargoEntity
+        val cargoDtos = income.cargo.map { it.toDto() }
+        val incomeDto = incomeCargoEntity.toDto()
+        incomeDto.cargoDtos = cargoDtos
+        
+        // Mark as syncing
+        incomeCargoEntity.syncStatus = SyncStatus.SYNCING
+        incomeCargoEntity.lastSyncAttempt = System.currentTimeMillis()
+        db.incomeCargoWithCargosDao().insert(incomeCargoEntity)
+        
+        try {
+            api.postIncomeCargo(incomeDto)
+            
+            // Mark as synced on success
+            incomeCargoEntity.syncStatus = SyncStatus.SYNCED
+            incomeCargoEntity.lastSyncAttempt = System.currentTimeMillis()
+            db.incomeCargoWithCargosDao().insert(incomeCargoEntity)
+        } catch (e: Exception) {
+            // Mark as failed on error
+            incomeCargoEntity.syncStatus = SyncStatus.FAILED
+            incomeCargoEntity.lastSyncAttempt = System.currentTimeMillis()
+            db.incomeCargoWithCargosDao().insert(incomeCargoEntity)
+            throw e
         }
+    }
+
+    suspend fun getCargoInformationByBarcode(barcode: String): IncomeCargo? {
+        val icOrNull = db.incomeCargoWithCargosDao().getCargoInformationByBarcode(barcode)
 
         return if (icOrNull != null) {
             val ic = icOrNull.toDto()
-            runBlocking(Dispatchers.IO) {
-                ic.clientDto = db.clientDao().getClient(ic.clientId)?.toDto()
-                ic.tariffDto = db.tariffDao().getTariffById(ic.tariffId)?.toDto()
-                ic.cargoTypeDto = db.cargoTypeDao().getCargoTypeById(ic.cargoTypeId)?.toDto()
-            }
+            ic.clientDto = db.clientDao().getClient(ic.clientId)?.toDto()
+            ic.tariffDto = db.tariffDao().getTariffById(ic.tariffId)?.toDto()
+            ic.cargoTypeDto = db.cargoTypeDao().getCargoTypeById(ic.cargoTypeId)?.toDto()
             ic
         } else null
     }
 
-    fun getCargoByBarcode(barcode: String): Cargo? {
-        return runBlocking(Dispatchers.IO) {
-            db.cargoDao().getCargoByBarcode(barcode)?.toDto()
-        }
+    suspend fun getCargoByBarcode(barcode: String): Cargo? {
+        return db.cargoDao().getCargoByBarcode(barcode)?.toDto()
     }
 
     suspend fun returnCargo(cargo: Cargo, onSuccess: () -> Unit) {
@@ -153,47 +158,45 @@ open class IncomeRepository(
         onSuccess()
     }
 
-    fun editCargo(barcode: String, cargoDimensionsModel: CargoDimensionsModel) {
-        runBlocking(Dispatchers.IO) {
-            val incomeCargo = db.incomeCargoWithCargosDao().getCargoInformationByBarcode(barcode)
-            val tariff = db.tariffDao().getTariffById(incomeCargo!!.tariffId)
-            val cargoType = db.cargoTypeDao().getCargoTypeById(incomeCargo.cargoTypeId)
-            cargoDimensionsModel.groupCargo = incomeCargo.groupCargo
-            cargoDimensionsModel.quantity = incomeCargo.qtyInGroup.toString()
-            val calc = getCargoCalculations(
-                cargoType = cargoType!!.toDto(),
-                dimensions = cargoDimensionsModel,
-                calcType = incomeCargo.typeCalculation,
-                tariff = tariff!!.toDto(),
-                manualPrice = incomeCargo.priceOne,
-            )
-            val updateBy = runBlocking(Dispatchers.IO) { dataStoreManager.userName.first() }
-            incomeCargo.cWeight = cargoDimensionsModel.cWeight.toDoubleOrNull() ?: 0.0
-            incomeCargo.cLength = cargoDimensionsModel.cLength.toDoubleOrNull() ?: 0.0
-            incomeCargo.cWidth = cargoDimensionsModel.cWidth.toDoubleOrNull() ?: 0.0
-            incomeCargo.cHeight = cargoDimensionsModel.cHeight.toDoubleOrNull() ?: 0.0
-            incomeCargo.priceOne = calc.priceOne
-            incomeCargo.totalWeight = calc.totalWeight
-            incomeCargo.priceOneVolume = calc.priceOneVolume
-            incomeCargo.updatedDate = LocalDateTime.now()
-            incomeCargo.totalVolume = calc.totalVolume
-            incomeCargo.updatedBy = updateBy
-            incomeCargo.amount =
-                if (incomeCargo.groupCargo) calc.totalPrice else (calc.totalPrice / incomeCargo.qtyInGroup)
-            incomeCargo.discount = calc.discount
-            db.incomeCargoWithCargosDao().insert(incomeCargo)
-            val incomeCargoData = workDataOf("id" to incomeCargo.UUID)
-            val constraint =
-                Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
-                    .setRequiresBatteryNotLow(true).build()
+    suspend fun editCargo(barcode: String, cargoDimensionsModel: CargoDimensionsModel) {
+        val incomeCargo = db.incomeCargoWithCargosDao().getCargoInformationByBarcode(barcode)
+        val tariff = db.tariffDao().getTariffById(incomeCargo!!.tariffId)
+        val cargoType = db.cargoTypeDao().getCargoTypeById(incomeCargo.cargoTypeId)
+        cargoDimensionsModel.groupCargo = incomeCargo.groupCargo
+        cargoDimensionsModel.quantity = incomeCargo.qtyInGroup.toString()
+        val calc = getCargoCalculations(
+            cargoType = cargoType!!.toDto(),
+            dimensions = cargoDimensionsModel,
+            calcType = incomeCargo.typeCalculation,
+            tariff = tariff!!.toDto(),
+            manualPrice = incomeCargo.priceOne,
+        )
+        val updateBy = dataStoreManager.userName.first()
+        incomeCargo.cWeight = cargoDimensionsModel.cWeight.toDoubleOrNull() ?: 0.0
+        incomeCargo.cLength = cargoDimensionsModel.cLength.toDoubleOrNull() ?: 0.0
+        incomeCargo.cWidth = cargoDimensionsModel.cWidth.toDoubleOrNull() ?: 0.0
+        incomeCargo.cHeight = cargoDimensionsModel.cHeight.toDoubleOrNull() ?: 0.0
+        incomeCargo.priceOne = calc.priceOne
+        incomeCargo.totalWeight = calc.totalWeight
+        incomeCargo.priceOneVolume = calc.priceOneVolume
+        incomeCargo.updatedDate = LocalDateTime.now()
+        incomeCargo.totalVolume = calc.totalVolume
+        incomeCargo.updatedBy = updateBy
+        incomeCargo.amount =
+            if (incomeCargo.groupCargo) calc.totalPrice else (calc.totalPrice / incomeCargo.qtyInGroup)
+        incomeCargo.discount = calc.discount
+        db.incomeCargoWithCargosDao().insert(incomeCargo)
+        val incomeCargoData = workDataOf("id" to incomeCargo.UUID)
+        val constraint =
+            Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
+                .setRequiresBatteryNotLow(true).build()
 
-            val incomeWorkRequest = OneTimeWorkRequestBuilder<SyncIncomeCargoWorker>()
-                .setConstraints(constraint)
-                .setInputData(incomeCargoData)
-                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, java.util.concurrent.TimeUnit.SECONDS)
-                .build()
-            WorkManager.getInstance(context).enqueue(incomeWorkRequest)
-        }
+        val incomeWorkRequest = OneTimeWorkRequestBuilder<SyncIncomeCargoWorker>()
+            .setConstraints(constraint)
+            .setInputData(incomeCargoData)
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, java.util.concurrent.TimeUnit.SECONDS)
+            .build()
+        WorkManager.getInstance(context).enqueue(incomeWorkRequest)
     }
 
     suspend fun deleteCargo(cargo: Cargo, onSuccess: () -> Unit) {
@@ -235,59 +238,51 @@ open class IncomeRepository(
     }
 
 
-    fun syncIncomeCargoFromServerToLocal() {
-        runBlocking(Dispatchers.IO) {
-            dataStoreManager.storeValue(IS_LOADING, true)
-            val incomeCargoLastPoint = dataStoreManager.incomeCargoLastPoint.first()
-            val pages = api.getIncomesCargosPages(incomeCargoLastPoint)
-            var i = 0
-            while (i < pages.pages) {
-                i++
-                val incomeEntity = api.getIncomesCargos(incomeCargoLastPoint, i)
-                db.incomeCargoWithCargosDao()
-                    .insertAllIncomeCargos(incomeEntity.map { it.toEntity() })
-                dataStoreManager.storeValue(
-                    longPreferencesKey("income_cargos_last_point"),
-                    if (incomeEntity.isNotEmpty()) incomeEntity.last().syncDate else incomeCargoLastPoint
-                )
-            }
-            dataStoreManager.storeValue(IS_LOADING, false)
+    suspend fun syncIncomeCargoFromServerToLocal() {
+        dataStoreManager.storeValue(IS_LOADING, true)
+        val incomeCargoLastPoint = dataStoreManager.incomeCargoLastPoint.first()
+        val pages = api.getIncomesCargosPages(incomeCargoLastPoint)
+        var i = 0
+        while (i < pages.pages) {
+            i++
+            val incomeEntity = api.getIncomesCargos(incomeCargoLastPoint, i)
+            db.incomeCargoWithCargosDao()
+                .insertAllIncomeCargos(incomeEntity.map { it.toEntity() })
+            dataStoreManager.storeValue(
+                longPreferencesKey("income_cargos_last_point"),
+                if (incomeEntity.isNotEmpty()) incomeEntity.last().syncDate else incomeCargoLastPoint
+            )
         }
-        runBlocking(Dispatchers.IO) {
-            db.incomeCargoWithCargosDao().deleteArchived()
-        }
+        dataStoreManager.storeValue(IS_LOADING, false)
+        db.incomeCargoWithCargosDao().deleteArchived()
     }
 
-    fun syncCargoFromServerToLocal() {
-        runBlocking(Dispatchers.IO) {
-            dataStoreManager.storeValue(IS_LOADING, true)
-            val cargoLastPoint = dataStoreManager.cargoLastPoint.first()
-            val pages = api.getIncomesCargosPages(cargoLastPoint)
-            var i = 0
-            while (i < pages.pages) {
-                i++
-                val cargos = api.getCargos(cargoLastPoint,i)
-                db.incomeCargoWithCargosDao().insertAllCargos(cargos.map { it.toEntity() })
-                dataStoreManager.storeValue(
-                    longPreferencesKey("cargos_last_point"),
-                    if (cargos.isNotEmpty()) cargos.last().syncDate else cargoLastPoint
-                )
-            }
-            dataStoreManager.storeValue(IS_LOADING, false)
+    suspend fun syncCargoFromServerToLocal() {
+        dataStoreManager.storeValue(IS_LOADING, true)
+        val cargoLastPoint = dataStoreManager.cargoLastPoint.first()
+        val pages = api.getIncomesCargosPages(cargoLastPoint)
+        var i = 0
+        while (i < pages.pages) {
+            i++
+            val cargos = api.getCargos(cargoLastPoint,i)
+            db.incomeCargoWithCargosDao().insertAllCargos(cargos.map { it.toEntity() })
+            dataStoreManager.storeValue(
+                longPreferencesKey("cargos_last_point"),
+                if (cargos.isNotEmpty()) cargos.last().syncDate else cargoLastPoint
+            )
         }
-        runBlocking(Dispatchers.IO) {
-            db.cargoDao().deleteArchived()
-        }
+        dataStoreManager.storeValue(IS_LOADING, false)
+        db.cargoDao().deleteArchived()
     }
 
 
-    private fun createIncomeCargo(
+    private suspend fun createIncomeCargo(
         result: List<Answer<*>>,
         userId: Long,
         dimensions: CargoDimensionsModel,
         calculations: CargoCalculationModel
     ): IncomeCargo {
-        val warehouseId = runBlocking(Dispatchers.IO) { dataStoreManager.warehouseId.first() }
+        val warehouseId = dataStoreManager.warehouseId.first()
         return IncomeCargo(
             id = null,
             deleted = false,
@@ -316,16 +311,14 @@ open class IncomeRepository(
     }
 
     @SuppressLint("DefaultLocale")
-    private fun getIncomeCargo(result: List<Answer<*>>): MutableList<IncomeCargo> {
+    private suspend fun getIncomeCargo(result: List<Answer<*>>): MutableList<IncomeCargo> {
         val dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
-        val warehouseId = runBlocking(Dispatchers.IO) { dataStoreManager.warehouseId.first() }
+        val warehouseId = dataStoreManager.warehouseId.first()
         val dimensions =
             if (warehouseId != 0L) (result[6] as Answer.Dimensions).answer else (result[7] as Answer.Dimensions).answer
         val calculations =
             if (warehouseId != 0L) (result[7] as Answer.Calculations).answer else (result[8] as Answer.Calculations).answer
-        val userId = runBlocking(Dispatchers.IO) {
-            dataStoreManager.userId.first()
-        }
+        val userId = dataStoreManager.userId.first()
 
         val incomes = mutableListOf<IncomeCargo>()
         val cargoDtos = mutableListOf<Cargo>()

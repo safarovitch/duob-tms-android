@@ -23,6 +23,7 @@ class RoadLoadingViewModel @Inject constructor(
     val isEmptyIncomeCargo = MutableLiveData(false)
     val isLoadingSuccess = MutableLiveData(false)
     val isRoadHasIncomeCargo = MutableLiveData(false)
+    val loadedCargos = MutableLiveData<List<IncomeCargo>>(listOf())
 
     init {
         if (KeyCharacterMap.deviceHasKey(BarcodeManager.KEYCODE_BARCODE)) {
@@ -44,18 +45,27 @@ class RoadLoadingViewModel @Inject constructor(
 
     fun getIncomeCargoByBarcode(barcode: String, roadId: Long, onError: (msg: String) -> Unit) =
         viewModelScope.launch {
-            val ic = roadRepository.getCargoInformationByBarcode(barcode)
-            if (ic?.cargoDtos?.get(0)?.roadId == roadId) {
-                isRoadHasIncomeCargo.postValue(true)
-                return@launch
-            }
-            if (ic != null) {
-                loadCargoIntoRoad(barcode, roadId, onError) {
-                    isLoadingSuccess.postValue(true)
-                    isEmptyIncomeCargo.postValue(false)
+            try {
+                val ic = roadRepository.getCargoInformationByBarcode(barcode)
+                if (ic != null && ic.cargoDtos.isNotEmpty()) {
+                    // Check if cargo is already in this road
+                    if (ic.cargoDtos[0].roadId == roadId) {
+                        isRoadHasIncomeCargo.postValue(true)
+                        return@launch
+                    }
+                    // Load cargo into road
+                    loadCargoIntoRoad(barcode, roadId, onError) {
+                        isLoadingSuccess.postValue(true)
+                        isEmptyIncomeCargo.postValue(false)
+                        // Refresh the list of loaded cargos
+                        refreshLoadedCargos(roadId)
+                    }
+                } else {
+                    isEmptyIncomeCargo.postValue(true)
                 }
-            } else {
-                isEmptyIncomeCargo.postValue(true)
+            } catch (e: Exception) {
+                android.util.Log.e("RoadLoadingViewModel", "Error scanning barcode: $barcode", e)
+                onError("Ошибка при сканировании: ${e.message ?: "Неизвестная ошибка"}")
             }
         }
 
@@ -83,5 +93,12 @@ class RoadLoadingViewModel @Inject constructor(
                 roadRepository.loadRoad(roadId, onSuccess)
             }
         }
+
+    fun refreshLoadedCargos(roadId: Long) = viewModelScope.launch {
+        // Invalidate cache and reload
+        roadRepository.invalidateCargosCache(roadId)
+        val cargos = roadRepository.getAllCargosByRoadId(roadId)
+        loadedCargos.postValue(cargos)
+    }
 
 }
